@@ -1,0 +1,171 @@
+.hero {
+  display: flex;
+  min-height:60vh;
+  font-family: "Playfair Display", serif;
+  margin-top: 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.collection {
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: #000;
+}
+
+.hero-left h1 {
+  font-size: 64px;
+  font-weight: 600;
+  margin: 20px 0;
+  line-height: 1.1;
+  color: #000;
+}
+
+.subtitle {
+  max-width: 420px;
+  font-size: 16px;
+  color: #333;
+  margin-bottom: 30px;
+}
+/* LEFT SECTION */
+.hero-left {
+  width: 50%;
+  background-color: #ceb7a3;
+  padding: 60px;
+  /* Add these three lines to stack content vertically */
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start; 
+}
+
+.hero-image-left {
+  /* Remove position: absolute and bottom: 0 */
+  position: relative; 
+  margin-top: 20px; /* This controls the exact gap between text and image */
+  margin-left: 10%; /* Adjust this to slide the image left or right */
+  
+  width: 350px;
+  height: 400px;
+  border-top-left-radius: 175px; 
+  border-top-right-radius: 175px;
+  overflow: hidden;
+}
+
+.hero-image-left img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* Ensure the image fills the container */
+}
+
+
+
+/* RIGHT */
+.hero-right {
+  width: 50%;
+  background-color: #000;
+  color: #fff;
+  padding: 80px;
+  position: relative;
+}
+.circle-image {
+  width: 400px;
+  aspect-ratio: 400 / 450; /* keep container proportional as width changes */
+  
+  
+  /* Top-left Top-right Bottom-right Bottom-left */
+  border-radius: 0 0 200px 200px; 
+  
+  overflow: hidden;
+  /* pull the circle up so its top aligns with the bottom of the header */
+  margin: -110px auto 0;
+  position: relative;
+  z-index: 1; /* ensure visible above header background if needed */
+}
+
+.circle-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.digital-text {
+  text-align: center;
+  font-size: 14px;
+  max-width: 520px;
+  margin: 40px auto;
+  color: #e5e5e5;
+}
+.small-images {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  padding-bottom: 0; /* Remove any bottom padding */
+  margin-bottom: 0; /* Remove any bottom margin */
+}
+
+.small-images img {
+  width: 200px; /* Slightly bigger images */
+  height: 200px; /* Maintain aspect ratio */
+  border-radius: 12px;
+  transform: rotate(5deg); /* Tilt the image slightly to the right */
+  border-top-left-radius: 50%; /* Curve the top-left corner */
+  border-top-right-radius: 50%; /* Curve the top-right corner */
+  object-fit: cover; /* Ensure the image fills the container */
+  overflow: hidden; /* Hide any part of the image outside the container */
+}
+
+/* Make images fluid/responsive */
+.hero-image-left, .circle-image {
+  width: clamp(220px, 30vw, 450px);
+  height: auto;
+}
+.hero-image-left img, .circle-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.small-images img {
+  width: clamp(80px, 12vw, 200px);
+  height: auto;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+  .hero {
+    flex-direction: column;
+    height: auto;
+    align-items: stretch;
+  }
+  .hero-left, .hero-right {
+    width: 100%;
+    padding: 40px 20px;
+  }
+  .circle-image {
+    width: 320px;
+    aspect-ratio: 320 / 360;
+    margin: -40px auto 0;
+  }
+  .hero-image-left {
+    position: relative;
+    left: 0;
+    bottom: 0;
+    width: 320px;
+    margin: 20px auto 0;
+  }
+  .small-images, .small-images img {
+    position: relative;
+    bottom: 0;
+    transform: none;
+    width: auto;
+    height: 140px;
+  }
+}
+
+@media (max-width: 480px) {
+  .hero-left h1 { font-size: 32px; }
+  .subtitle { max-width: 100%; font-size: 14px; }
+  .circle-image { width: 220px; aspect-ratio: 220 / 240; margin: -40px auto 0; }
+  .hero-image-left { width: 220px; height: 260px; left: 20px; }
+  .small-images img { width: 100px; height: 100px; }
+  .hero { overflow: visible; }
+}

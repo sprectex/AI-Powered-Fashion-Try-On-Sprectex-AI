@@ -1,0 +1,44 @@
+import { RouterProvider, createBrowserRouter } from "react-router-dom";
+import {
+  HomeLayout,
+  Landing,
+  Shop,
+  VirtualStudio,
+  QuickTryOn,
+  Search,
+  Cart,
+  OrderConfirmation,
+  Checkout,
+  OrderHistory,
+} from "./pages";
+
+const router = createBrowserRouter([
+  {
+    path: "/",
+    element: <HomeLayout />,
+    children: [
+      { index: true, element: <Landing /> },
+      { path: "shop", element: <Shop /> },
+      { path: "shop/:category", element: <Shop /> },
+      { path: "virtual-studio", element: <VirtualStudio /> },
+      { path: "quick-try-on", element: <QuickTryOn /> },
+      { path: "search", element: <Search /> },
+      { path: "cart", element: <Cart /> },
+      {
+        path: "order-confirmation", 
+        element: <OrderConfirmation />,
+      },
+      {
+        path: "/order-history", 
+        element: <OrderHistory />,
+      },
+      { path: "checkout", element: <Checkout /> },
+    ],
+  },
+]);
+
+function App() {
+  return <RouterProvider router={router} />;
+}
+
+export default App;
