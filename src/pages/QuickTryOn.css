@@ -180,3 +180,72 @@
   align-items: center;
   gap: 8px;
 }
+/* --- Mobile Layout Transformation (Details First) --- */
+@media (max-width: 1024px) {
+  .studio {
+    grid-template-columns: 1fr; /* Split khatam, single column */
+    height: auto; 
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 1. Product Details Panel (Top) */
+  .product-detail-panel {
+    order: 1; /* Pehle details */
+    padding: 30px 20px;
+    background: #fbf4ee; /* Clean background for details */
+    width: 100%;
+    gap: 20px;
+  }
+
+  .full-dress-view {
+    height: 380px; /* Mobile par image size adjust kiya */
+    margin-bottom: 10px;
+  }
+
+  .serif-title {
+    font-size: 28px;
+    text-align: left;
+  }
+
+  /* 2. Mirror Workspace / Input Box (Bottom) */
+  .workspace {
+    order: 2; /* Phir input box/mirror */
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #f6efe9, #e6dbcf);
+    width: 100%;
+  }
+
+  .mirror {
+    height: 65vh; /* Mirror height for mobile usage */
+    max-width: 100%;
+    margin: 0 auto;
+  }
+
+  /* Buttons & Interactions */
+  .purchase-actions {
+    flex-direction: column; 
+    width: 100%;
+    gap: 12px;
+  }
+
+  .buy-btn {
+    width: 100%;
+  }
+
+  .size-grid {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+}
+
+/* Extra small screens fix */
+@media (max-width: 480px) {
+  .product-detail-panel {
+    padding: 20px 15px;
+  }
+  .serif-title {
+    font-size: 24px;
+  }
+}

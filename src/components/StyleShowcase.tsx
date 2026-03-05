@@ -9,11 +9,11 @@ const StyleShowcase: React.FC = () => {
     <section className="style-showcase-wrapper">
       <div className="showcase-grid">
         
-        {/* Left Card - Timeless Elegance */}
+        {/* Left Card - Timeless Elegance (Linked to Shop) */}
         <motion.div 
-          initial={{ opacity: 0, x: -20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
           viewport={{ once: true }}
           className="showcase-card light-theme group"
           onClick={() => navigate("/shop")}
@@ -32,17 +32,17 @@ const StyleShowcase: React.FC = () => {
           <div className="image-wrapper">
             <img
               src="/assets/card.png"
-              alt="Timeless Elegance"
+              alt="Timeless Elegance Collection"
               className="showcase-image"
             />
           </div>
         </motion.div>
 
-        {/* Right Card - Chic Styles */}
+        {/* Right Card - Chic Styles (Linked to Virtual Studio) */}
         <motion.div 
-          initial={{ opacity: 0, x: 20 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8 }}
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
           viewport={{ once: true }}
           className="showcase-card dark-theme group"
           onClick={() => navigate("/virtual-studio")}
@@ -61,7 +61,7 @@ const StyleShowcase: React.FC = () => {
           <div className="image-wrapper">
             <img
               src="/assets/hero.png"
-              alt="Chic Style Outfit"
+              alt="Chic Style Virtual Try-on"
               className="showcase-image"
             />
           </div>
@@ -70,28 +70,30 @@ const StyleShowcase: React.FC = () => {
 
       <style>{`
         .style-showcase-wrapper {
-          background: #f2e8da; /* Matching your theme */
-          padding: 100px 40px;
+          background: #f2e8da;
+          padding: clamp(60px, 10vw, 120px) 20px;
         }
 
         .showcase-grid {
           display: grid;
-          grid-template-columns: repeat(2, 1fr);
-          gap: 30px;
+          /* Automatically switches from 2 columns to 1 on mobile */
+          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+          gap: 25px;
           max-width: 1400px;
           margin: 0 auto;
         }
 
         .showcase-card {
           position: relative;
-          height: 700px;
-          padding: 60px;
+          height: clamp(450px, 70vh, 750px);
+          padding: clamp(30px, 5vw, 60px);
           overflow: hidden;
           cursor: pointer;
           display: flex;
           flex-direction: column;
           justify-content: flex-start;
-          transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+          transition: all 0.6s cubic-bezier(0.165, 0.84, 0.44, 1);
+          z-index: 1;
         }
 
         .light-theme {
@@ -107,19 +109,19 @@ const StyleShowcase: React.FC = () => {
         /* Content Styling */
         .card-tag {
           display: block;
-          font-size: 10px;
+          font-size: clamp(9px, 1.5vw, 11px);
           text-transform: uppercase;
           letter-spacing: 4px;
           font-weight: 700;
           margin-bottom: 20px;
-          opacity: 0.6;
+          opacity: 0.7;
         }
 
         .text-accent { color: #C5A059; opacity: 1; }
 
         .card-title {
           font-family: "Playfair Display", serif;
-          font-size: 3.5rem;
+          font-size: clamp(2.2rem, 4vw, 4rem);
           font-weight: 400;
           line-height: 1.1;
           letter-spacing: -1px;
@@ -127,7 +129,6 @@ const StyleShowcase: React.FC = () => {
 
         .italic-font {
           font-style: italic;
-          font-family: "Playfair Display", serif;
           font-weight: 300;
         }
 
@@ -140,66 +141,66 @@ const StyleShowcase: React.FC = () => {
           background: none;
           border: none;
           border-bottom: 1px solid currentColor;
-          padding-bottom: 5px;
+          padding-bottom: 8px;
+          width: fit-content;
           transition: all 0.3s ease;
         }
 
         .premium-link .arrow {
           display: inline-block;
           transition: transform 0.3s ease;
+          margin-left: 10px;
         }
 
         .showcase-card:hover .premium-link .arrow {
-          transform: translateX(8px);
+          transform: translateX(10px);
         }
 
-        /* Image Positioning - Overlapping effect */
+        /* Image Positioning - Fully Responsive */
         .image-wrapper {
           position: absolute;
           bottom: 0;
           right: 0;
-          width: 80%;
-          height: 60%;
+          width: 85%;
+          height: 65%;
           display: flex;
           justify-content: flex-end;
           align-items: flex-end;
           pointer-events: none;
+          z-index: -1;
         }
 
         .showcase-image {
-          height: 110%;
+          height: 100%;
           width: auto;
+          max-width: 100%;
           object-fit: contain;
           transition: transform 0.8s cubic-bezier(0.165, 0.84, 0.44, 1);
-          transform-origin: bottom;
+          transform-origin: bottom right;
         }
 
         .showcase-card:hover .showcase-image {
-          transform: scale(1.05) translateY(-10px);
+          transform: scale(1.08) translateY(-15px);
         }
 
-        /* Background Hover Effect */
-        .showcase-card::after {
-          content: "";
-          position: absolute;
-          top: 0; left: 0; width: 100%; height: 100%;
-          background: rgba(197, 160, 89, 0.05);
-          opacity: 0;
-          transition: opacity 0.3s ease;
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+          .showcase-card { height: 550px; }
         }
 
-        .showcase-card:hover::after {
-          opacity: 1;
+        @media (max-width: 768px) {
+          .style-showcase-wrapper { padding: 60px 20px; }
+          .showcase-card { 
+            height: 500px; 
+            padding: 40px; 
+          }
+          .image-wrapper { width: 90%; height: 55%; }
         }
 
-        @media (max-width: 1100px) {
-          .card-title { font-size: 2.5rem; }
-          .showcase-card { height: 600px; }
-        }
-
-        @media (max-width: 900px) {
-          .showcase-grid { grid-template-columns: 1fr; }
-          .style-showcase-wrapper { padding: 40px 20px; }
+        @media (max-width: 480px) {
+          .showcase-card { height: 420px; }
+          .card-title { font-size: 2rem; }
+          .premium-link { font-size: 10px; }
         }
       `}</style>
     </section>

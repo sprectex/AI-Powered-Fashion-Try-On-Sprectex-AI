@@ -1,603 +1,262 @@
 {
   "products": [
     {
-      "id": "1",
-      "title": "Luxury Dress",
-      "image": "product image 1.jpg",
-      "category": "special-edition",
-      "price": 3500,
-      "popularity": 5,
-      "stock": 10
-    },
-    {
-      "id": "2",
-      "title": "Luxury Black Clothing",
-      "image": "product image 2.jpg",
-      "category": "luxury-collection",
-      "price": 1050,
-      "popularity": 4,
-      "stock": 20
-    },
-    {
-      "id": "3",
-      "title": "Luxury Blue Dress",
-      "image": "product image 3.jpg",
-      "category": "summer-edition",
-      "price": 5000,
-      "popularity": 3,
-      "stock": 5
-    },
-    {
-      "id": "4",
-      "title": "Special Brown Dress",
-      "image": "product image 4.jpg",
-      "category": "unique-collection",
-      "price": 2500,
-      "popularity": 2,
-      "stock": 15
-    },
-    {
-      "id": "5",
-      "title": "Special Luxury Dress",
-      "image": "product image 5.jpg",
-      "category": "unique-collection",
-      "price": 5200,
-      "popularity": 1,
-      "stock": 0
-    },
-    {
-      "id": "6",
-      "title": "Super Luxury Dress",
-      "image": "product image 6.jpg",
-      "category": "luxury-collection",
-      "price": 8500,
-      "popularity": 20,
-      "stock": 20
-    },
-    {
-      "id": "7",
-      "title": "Luxury Brown Dress",
-      "image": "product image 7.jpg",
-      "category": "luxury-collection",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
-    },
-    {
-      "id": "8",
-      "title": "Premium Brown Dress",
-      "image": "product image 8.jpg",
-      "category": "unique-collection",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
-    },
-    {
-      "id": "9",
-      "title": "Luxury White Dress",
-      "image": "product image 9.jpg",
-      "category": "luxury-collection",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
-    },
-    {
       "id": "10",
-      "title": "Brown Limited Collection",
-      "image": "product image 10.jpg",
-      "category": "unique-collection",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
+      "title": "Royal Pink Gharara",
+      "price": "350",
+      "image": "pink.png",
+      "category": "TRADITIONAL WEAR"
     },
     {
       "id": "11",
-      "title": "Golden Premium T-shirt",
-      "image": "product image 11.jpg",
-      "category": "luxury-collection",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
+      "title": "Embroidered Kurta",
+      "price": "180",
+      "image": "shalwar.png",
+      "category": "TRADITIONAL WEAR"
     },
     {
       "id": "12",
-      "title": "Golden T-shirt",
-      "image": "product image 12.jpg",
-      "category": "summer-edition",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
+      "title": "Classic Lehnga",
+      "price": "550",
+      "image": "lehnga.png",
+      "category": "TRADITIONAL WEAR"
     },
     {
       "id": "13",
-      "title": "White Premium T-shirt",
-      "image": "product image 13.jpg",
-      "category": "special-edition",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
+      "title": "Midnight Tuxedo",
+      "price": "499",
+      "image": "greysuit.png",
+      "category": "FORMAL WEAR"
     },
     {
       "id": "14",
-      "title": "Brown Premium T-shirt",
-      "image": "product image 14.jpg",
-      "category": "special-edition",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
+      "title": "White Blazer",
+      "price": "145",
+      "image": "white.png",
+      "category": "FORMAL WEAR"
     },
     {
       "id": "15",
-      "title": "Brown Special Clothing",
-      "image": "product image 15.jpg",
-      "category": "special-edition",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
+      "title": "Charcoal Wool Blazer",
+      "price": "275",
+      "image": "NavyBlazer.png",
+      "category": "FORMAL WEAR"
     },
     {
       "id": "16",
-      "title": "White Special Clothing",
-      "image": "product image 16.jpg",
-      "category": "special-edition",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
+      "title": "Linen Day Dress",
+      "price": "120",
+      "image": "kurti2.png",
+      "category": "CASUAL WEAR"
     },
     {
       "id": "17",
-      "title": "Dark Special Clothing",
-      "image": "product image 17.jpg",
-      "category": "special-edition",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
+      "title": "Minimalist Tunic",
+      "price": "95",
+      "image": "kurti4.png",
+      "category": "CASUAL WEAR"
     },
     {
       "id": "18",
-      "title": "Brown Premium Clothing",
-      "image": "product image 18.jpg",
-      "category": "unique-collection",
-      "price": 4500,
-      "popularity": 5,
-      "stock": 500
+      "title": "Knitted Cardigan",
+      "price": "110",
+      "image": "kurti3.png",
+      "category": "CASUAL WEAR"
+    },
+    {
+      "id": "19",
+      "title": "Sequined Bodycon Dress",
+      "price": "299",
+      "image": "BlackDress.png",
+      "category": "PARTY WEAR"
+    },
+    {
+      "id": "20",
+      "title": "Emerald Velvet Wrap",
+      "price": "380",
+      "image": "redvelvet.png",
+      "category": "PARTY WEAR"
+    },
+    {
+      "id": "21",
+      "title": "Ivory Satin Blouse",
+      "price": "420",
+      "image": "Silk.png",
+      "category": "PARTY WEAR"
     }
   ],
   "orders": [
     {
+      "id": "b6a3",
       "data": {
-        "emailAddress": "bc22@gmail.com",
-        "firstName": "Bojan",
-        "lastName": "Cesnak",
-        "company": "BC",
-        "address": "B2",
-        "apartment": "123",
-        "city": "Belgrade",
-        "country": "United States",
-        "region": "Serbia",
-        "postalCode": "11080",
-        "phone": "06123123132",
-        "paymentType": "on",
-        "cardNumber": "12313212",
-        "nameOnCard": "123123",
-        "expirationDate": "123123",
-        "cvc": "12312"
+        "emailAddress": "khalidshamaim@gmail.com",
+        "firstName": "Syeda",
+        "lastName": "Fatima",
+        "company": "N/A",
+        "address": "646M khayaban e ameen lahore",
+        "apartment": "N/A",
+        "city": "Lahore",
+        "country": "Pakistan",
+        "region": "N/A",
+        "postalCode": "N/A",
+        "phone": "03209467807",
+        "paymentType": "cod",
+        "cardNumber": "N/A",
+        "nameOnCard": "Syeda Fatima",
+        "expirationDate": "N/A",
+        "cvc": "N/A"
       },
       "products": [
         {
-          "id": "2xsblack",
-          "image": "product image 2.jpg",
-          "title": "Luxury Black Clothing",
-          "category": "luxury-collection",
-          "price": 1050,
-          "quantity": 3,
-          "size": "xs",
-          "color": "black",
-          "popularity": 4,
-          "stock": 20
-        }
-      ],
-      "subtotal": 3150,
-      "user": {
-        "email": "bc22@gmail.com",
-        "id": 2
-      },
-      "id": 1
-    },
-    {
-      "data": {
-        "emailAddress": "bc22@gmail.com",
-        "firstName": "Bojan",
-        "lastName": "Cesnak",
-        "company": "asd",
-        "address": "asd",
-        "apartment": "123",
-        "city": "Belgrade",
-        "country": "United States",
-        "region": "123",
-        "postalCode": "123",
-        "phone": "123",
-        "paymentType": "on",
-        "cardNumber": "123",
-        "nameOnCard": "123",
-        "expirationDate": "123",
-        "cvc": "123"
-      },
-      "products": [
-        {
-          "id": "2xlblack",
-          "image": "product image 2.jpg",
-          "title": "Luxury Black Clothing",
-          "category": "luxury-collection",
-          "price": 1050,
-          "quantity": 3,
-          "size": "xl",
-          "color": "black",
-          "popularity": 4,
-          "stock": 20
-        }
-      ],
-      "subtotal": 3150,
-      "user": {
-        "email": "bc22@gmail.com",
-        "id": 2
-      },
-      "orderStatus": "Processing",
-      "orderDate": "2024-08-31T06:54:38.482Z",
-      "id": 2
-    },
-    {
-      "data": {
-        "emailAddress": "a@gmail.com",
-        "firstName": "Aca",
-        "lastName": "Kuzma",
-        "company": "Bojan Cesnak",
-        "address": "Marka Markovic 22",
-        "apartment": "123",
-        "city": "Belgrade",
-        "country": "United States",
-        "region": "Serbia",
-        "postalCode": "11080",
-        "phone": "06123123132",
-        "paymentType": "on",
-        "cardNumber": "123",
-        "nameOnCard": "123",
-        "expirationDate": "123",
-        "cvc": "123"
-      },
-      "products": [
-        {
-          "id": "1xlblack",
-          "image": "product image 1.jpg",
-          "title": "Luxury Dress",
-          "category": "special-edition",
-          "price": 3500,
+          "id": "15",
+          "title": "Charcoal Wool Blazer",
+          "price": "275",
+          "image": "NavyBlazer.png",
           "quantity": 1,
-          "size": "xl",
-          "color": "black",
-          "popularity": 5,
-          "stock": 10
-        },
-        {
-          "id": "4xlblack",
-          "image": "product image 4.jpg",
-          "title": "Special Brown Dress",
-          "category": "unique-collection",
-          "price": 2500,
-          "quantity": 1,
-          "size": "xl",
-          "color": "black",
-          "popularity": 2,
-          "stock": 15
+          "stock": true
         }
       ],
-      "subtotal": 6000,
-      "user": {
-        "email": "aleksandarkuzmanovic021@gmail.com",
-        "id": 1
-      },
+      "subtotal": 280,
       "orderStatus": "Processing",
-      "orderDate": "2024-08-31T07:01:32.959Z",
-      "id": 3
+      "orderDate": "2026-03-05T16:29:40.067Z"
     },
     {
+      "id": "2c80",
       "data": {
-        "emailAddress": "a@gmail.com",
-        "firstName": "Aca",
-        "lastName": "Kuzma",
-        "company": "123",
-        "address": "123",
-        "apartment": "123",
-        "city": "Belgrade",
-        "country": "United States",
-        "region": "Serbia",
-        "postalCode": "11080",
-        "phone": "123",
-        "paymentType": "on",
-        "cardNumber": "123",
-        "nameOnCard": "123",
-        "expirationDate": "123",
-        "cvc": "123"
+        "emailAddress": "amna@786gmail.com",
+        "firstName": "Amna",
+        "lastName": "khalid",
+        "company": "N/A",
+        "address": "234m Model Town ",
+        "apartment": "N/A",
+        "city": "Islamabad",
+        "country": "Pakistan",
+        "region": "N/A",
+        "postalCode": "N/A",
+        "phone": "03367894223",
+        "paymentType": "cod",
+        "cardNumber": "N/A",
+        "nameOnCard": "Amna khalid",
+        "expirationDate": "N/A",
+        "cvc": "N/A"
       },
       "products": [
         {
-          "id": "1xlblack",
-          "image": "product image 1.jpg",
-          "title": "Luxury Dress",
-          "category": "special-edition",
-          "price": 3500,
+          "id": "13",
+          "title": "Midnight Tuxedo",
+          "price": "499",
+          "image": "greysuit.png",
+          "quantity": 1,
+          "stock": true
+        }
+      ],
+      "subtotal": 504,
+      "orderStatus": "Processing",
+      "orderDate": "2026-03-05T16:39:21.842Z"
+    },
+    {
+      "id": "24c1",
+      "data": {
+        "emailAddress": "khalidshamaim@gmail.com",
+        "firstName": "Syeda",
+        "lastName": "Fatima",
+        "company": "N/A",
+        "address": "646M khayaban e ameen lahore",
+        "apartment": "N/A",
+        "city": "Lahore",
+        "country": "Pakistan",
+        "region": "N/A",
+        "postalCode": "N/A",
+        "phone": "+923209467807",
+        "paymentType": "cod",
+        "cardNumber": "N/A",
+        "nameOnCard": "Syeda Fatima",
+        "expirationDate": "N/A",
+        "cvc": "N/A"
+      },
+      "products": [
+        {
+          "id": "20",
+          "title": "Emerald Velvet Wrap",
+          "price": "380",
+          "image": "redvelvet.png",
+          "quantity": 1,
+          "stock": true
+        }
+      ],
+      "subtotal": 385,
+      "orderStatus": "Processing",
+      "orderDate": "2026-03-05T16:40:34.882Z"
+    },
+    {
+      "id": "LM-3597",
+      "userEmail": "khalidshamaim@gmail.com",
+      "orderDate": "2026-03-05T16:54:48.800Z",
+      "products": [
+        {
+          "id": 5,
+          "title": "Urban Elegance Skirt Set",
+          "price": "180",
+          "image": "skirt.png",
           "quantity": 2,
-          "size": "xl",
-          "color": "black",
-          "popularity": 5,
-          "stock": 10
+          "stock": true
         }
       ],
-      "subtotal": 7000,
-      "user": {
-        "email": "aleksandarkuzmanovic021@gmail.com",
-        "id": 1
-      },
-      "orderStatus": "Processing",
-      "orderDate": "2024-08-31T07:07:37.188Z",
-      "id": 4
+      "total": 370,
+      "customerDetails": {
+        "firstName": "Syeda",
+        "lastName": "Fatima",
+        "emailAddress": "khalidshamaim@gmail.com",
+        "address": "646M khayaban e ameen lahore",
+        "city": "Lahore"
+      }
     },
     {
-      "data": {
-        "emailAddress": "bc22@gmail.com",
-        "firstName": "Bojan",
-        "lastName": "Cesnak",
-        "company": "Bojan Cesnak",
-        "address": "Marka Markovic 22",
-        "apartment": "123",
-        "city": "Belgrade",
-        "country": "United States",
-        "region": "Serbia",
-        "postalCode": "11080",
-        "phone": "06123123132",
-        "paymentType": "on",
-        "cardNumber": "123",
-        "nameOnCard": "123",
-        "expirationDate": "123",
-        "cvc": "123"
-      },
+      "id": "LM-3506",
+      "userEmail": "khalidshamaim@gmail.com",
+      "orderDate": "2026-03-05T16:55:52.109Z",
       "products": [
         {
-          "id": "6xlblack",
-          "image": "product image 6.jpg",
-          "title": "Super Luxury Dress",
-          "category": "luxury-collection",
-          "price": 8500,
+          "id": 10,
+          "title": "Royal Pink Gharara",
+          "price": "350",
+          "image": "pink.png",
           "quantity": 1,
-          "size": "xl",
-          "color": "black",
-          "popularity": 20,
-          "stock": 20
-        },
-        {
-          "id": "5xlblack",
-          "image": "product image 5.jpg",
-          "title": "Special Luxury Dress",
-          "category": "unique-collection",
-          "price": 5200,
-          "quantity": 1,
-          "size": "xl",
-          "color": "black",
-          "popularity": 1,
-          "stock": 0
-        },
-        {
-          "id": "4xlblack",
-          "image": "product image 4.jpg",
-          "title": "Special Brown Dress",
-          "category": "unique-collection",
-          "price": 2500,
-          "quantity": 1,
-          "size": "xl",
-          "color": "black",
-          "popularity": 2,
-          "stock": 15
-        },
-        {
-          "id": "3xlblack",
-          "image": "product image 3.jpg",
-          "title": "Luxury Blue Dress",
-          "category": "summer-edition",
-          "price": 5000,
-          "quantity": 1,
-          "size": "xl",
-          "color": "black",
-          "popularity": 3,
-          "stock": 5
-        },
-        {
-          "id": "2xlblack",
-          "image": "product image 2.jpg",
-          "title": "Luxury Black Clothing",
-          "category": "luxury-collection",
-          "price": 1050,
-          "quantity": 1,
-          "size": "xl",
-          "color": "black",
-          "popularity": 4,
-          "stock": 20
-        },
-        {
-          "id": "1xlblack",
-          "image": "product image 1.jpg",
-          "title": "Luxury Dress",
-          "category": "special-edition",
-          "price": 3500,
-          "quantity": 1,
-          "size": "xl",
-          "color": "black",
-          "popularity": 5,
-          "stock": 10
+          "stock": true
         }
       ],
-      "subtotal": 25750,
-      "user": {
-        "email": "bc22@gmail.com",
-        "id": 2
-      },
-      "orderStatus": "Processing",
-      "orderDate": "2024-08-31T07:12:42.805Z",
-      "id": 5
+      "total": 360,
+      "customerDetails": {
+        "firstName": "Syeda",
+        "lastName": "Fatima",
+        "emailAddress": "khalidshamaim@gmail.com",
+        "address": "646M khayaban e ameen lahore",
+        "city": "Lahore"
+      }
     },
     {
-      "data": {
-        "emailAddress": "a@gmail.com",
-        "firstName": "Aca",
-        "lastName": "Cesnak",
-        "company": "Bojan Cesnak",
-        "address": "Marka Markovic 22",
-        "apartment": "123",
-        "city": "Belgrade",
-        "country": "United States",
-        "region": "Serbia",
-        "postalCode": "11080",
-        "phone": "06123123132",
-        "paymentType": "on",
-        "cardNumber": "123",
-        "nameOnCard": "321",
-        "expirationDate": "123",
-        "cvc": "321"
-      },
+      "id": "LM-AN2VWK",
+      "userEmail": "ahmad@gmail.com",
+      "orderDate": "2026-03-05T17:01:29.725Z",
       "products": [
         {
-          "id": "2xlblack",
-          "image": "product image 2.jpg",
-          "title": "Luxury Black Clothing",
-          "category": "luxury-collection",
-          "price": 1050,
+          "id": 11,
+          "title": "Embroidered Kurta",
+          "price": "180",
+          "image": "shalwar.png",
           "quantity": 1,
-          "size": "xl",
-          "color": "black",
-          "popularity": 4,
-          "stock": 20
+          "stock": true
         }
       ],
-      "subtotal": 1050,
-      "orderStatus": "Processing",
-      "orderDate": "8/31/2024",
-      "id": 6
-    },
-    {
-      "data": {
-        "emailAddress": "a@gmail.com",
-        "firstName": "Aca",
-        "lastName": "Cesnak",
-        "company": "Bojan Cesnak",
-        "address": "Marka Markovic 22",
-        "apartment": "123",
-        "city": "asd",
-        "country": "United States",
-        "region": "Serbia",
-        "postalCode": "11080",
-        "phone": "06123123132",
-        "paymentType": "on",
-        "cardNumber": "123",
-        "nameOnCard": "321",
-        "expirationDate": "123",
-        "cvc": "321"
-      },
-      "products": [
-        {
-          "id": "2xlblack",
-          "image": "product image 2.jpg",
-          "title": "Luxury Black Clothing",
-          "category": "luxury-collection",
-          "price": 1050,
-          "quantity": 1,
-          "size": "xl",
-          "color": "black",
-          "popularity": 4,
-          "stock": 20
-        }
-      ],
-      "subtotal": 1050,
-      "user": {
-        "email": "a@gmail.com",
-        "id": 3
-      },
-      "orderStatus": "Processing",
-      "orderDate": "2024-08-31T07:47:13.076Z",
-      "id": 7
-    },
-    {
-      "data": {
-        "emailAddress": "lebronjames@gmail.com",
-        "firstName": "Lebron",
-        "lastName": "James",
-        "company": "NBA",
-        "address": "NBA Street",
-        "apartment": "212",
-        "city": "Cleveland",
-        "country": "United States",
-        "region": "USA",
-        "postalCode": "1123012",
-        "phone": "123123",
-        "paymentType": "on",
-        "cardNumber": "123",
-        "nameOnCard": "123",
-        "expirationDate": "123",
-        "cvc": "123"
-      },
-      "products": [
-        {
-          "id": "2smblue",
-          "image": "product image 2.jpg",
-          "title": "Luxury Black Clothing",
-          "category": "luxury-collection",
-          "price": 1050,
-          "quantity": 3,
-          "size": "sm",
-          "color": "blue",
-          "popularity": 4,
-          "stock": 20
-        }
-      ],
-      "subtotal": 3150,
-      "user": {
-        "email": "lebronjames@gmail.com",
-        "id": 4
-      },
-      "orderStatus": "Processing",
-      "orderDate": "2024-08-31T09:54:07.549Z",
-      "id": 8
+      "total": 190,
+      "customerDetails": {
+        "firstName": "ahmad",
+        "lastName": "shahzad",
+        "emailAddress": "ahmad@gmail.com",
+        "address": "135 ",
+        "city": "mirpur ajk"
+      }
     }
   ],
-  "users": [
-    {
-      "name": "Aleksandar",
-      "lastname": "Kuzmanovic",
-      "email": "aleksandarkuzmanovic021@gmail.com",
-      "password": "1233214321",
-      "id": 1
-    },
-    {
-      "name": "Bojan",
-      "lastname": "Cesnak",
-      "email": "bc22@gmail.com",
-      "password": "123321",
-      "confirmPassword": "123321",
-      "id": 2
-    },
-    {
-      "name": "A",
-      "lastname": "A",
-      "email": "a@gmail.com",
-      "password": "123321",
-      "confirmPassword": "123321",
-      "id": 3
-    },
-    {
-      "name": "Lebron",
-      "lastname": "James",
-      "email": "lebronjames@gmail.com",
-      "password": "1233214321",
-      "confirmPassword": "1233214321",
-      "id": 4
-    }
-  ]
+  "users": []
 }

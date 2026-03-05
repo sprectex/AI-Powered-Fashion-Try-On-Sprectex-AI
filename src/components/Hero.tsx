@@ -42,7 +42,7 @@ const Hero: React.FC = () => {
           transition={{ duration: 1, delay: 0.7, ease: "easeOut" }}
           className="hero-image-left"
         >
-          <img src="/assets/heroto.png" alt="Elegant outfit" />
+          <img src="/assets/hero2.png" alt="Elegant outfit" />
         </motion.div>
       </div>
 

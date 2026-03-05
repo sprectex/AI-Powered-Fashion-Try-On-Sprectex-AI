@@ -1,65 +1,71 @@
 .virtual-mirror-section {
   background-color: #f2e8da;
-  padding: 120px 20px;
+  padding: clamp(60px, 8vw, 120px) 20px; /* Tablet/Mobile ke liye kam padding */
   overflow: hidden;
 }
 
 .mirror-title {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(42px, 10vw, 92px);
+  font-size: clamp(32px, 8vw, 92px); /* Mobile par chota hoga */
   font-weight: 700;
   text-align: center;
-  margin-bottom: 80px;
+  margin-bottom: clamp(40px, 5vw, 80px);
 }
 
 .mirror-grid {
-  display: flex;
-  justify-content: center;
+  display: grid;
+  /* Mobile: 1 col, Tablet: 2 cols, Desktop: 3 cols */
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  justify-items: center;
   align-items: flex-end;
-  gap: 20px;
+  gap: 30px;
   max-width: 1200px;
   margin: 0 auto;
 }
 
 .arch-card {
-  flex: 1;
+  width: 100%;
   max-width: 350px;
 }
 
 .arch-frame {
   position: relative;
-  border-radius: 500px 500px 0 0; /* Important for the Arch shape */
+  border-radius: 500px 500px 0 0;
   border: 1px solid #d4af37;
   overflow: hidden;
-  height: 480px;
+  height: clamp(350px, 50vw, 480px); /* Screen size ke sath frame height change hogi */
   background: #e9decb;
 }
 
-.main-arch .arch-frame {
-  height: 580px; /* Taller focal point */
-  border-width: 2px;
-}
-
-.arch-frame img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+/* Tablet aur Desktop par main arch ko bada rakhein */
+@media (min-width: 768px) {
+  .main-arch .arch-frame {
+    height: 580px;
+    border-width: 2px;
+  }
 }
 
 .see-me-now-btn {
   position: absolute;
-  bottom: 40px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
   background: #000;
   color: #fff;
-  padding: 18px 45px;
+  padding: 12px 30px; /* Mobile par chota button */
   border-radius: 100px;
-  font-size: 12px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 3px;
+  letter-spacing: 2px;
   text-transform: uppercase;
   border: none;
   cursor: pointer;
   white-space: nowrap;
+}
+
+/* Mobile par button ko zyada readable banayein */
+@media (max-width: 480px) {
+  .see-me-now-btn {
+    padding: 15px 30px;
+  }
 }

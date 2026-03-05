@@ -176,3 +176,49 @@
 
 .history-item img { width: 100%; height: 100%; object-fit: cover; }
 .muted-text { font-size: 12px; color: #999; text-align: center; padding-top: 20px; }
+/* --- Mobile & Tablet Layout Transformation --- */
+@media (max-width: 1024px) {
+  .studio-30-50-20 {
+    display: flex; /* Grid se Flex mein tabdeel */
+    flex-direction: column; /* Vertical stack logic */
+    height: auto; /* Fixed 100vh khatam taake scroll ho sake */
+    overflow-y: auto;
+    padding: 16px;
+    gap: 20px;
+  }
+
+  /* Saare panels ko full width kar diya */
+  .panel-left, 
+  .panel-right, 
+  .workspace-center {
+    width: 100%;
+    max-height: none; 
+    order: unset;
+  }
+
+  /* Mobile par Mirror Frame ki height adjust ki */
+  .mirror-frame {
+    height: 50vh; 
+    border-radius: 25px;
+  }
+
+  /* History Stack ko horizontal scroll mein badal diya taake page lamba na ho */
+  .history-stack {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 15px;
+    gap: 12px;
+  }
+
+  .history-item {
+    min-width: 130px;
+    height: 100px;
+    flex-shrink: 0;
+  }
+
+  /* Buttons mobile par touch-friendly rahenge */
+  .control-bar {
+    margin-top: 20px;
+    gap: 10px;
+  }
+}

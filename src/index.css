@@ -2,52 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
-body {
-  font-family: "Merriweather", serif;
+/* Global Reset to remove unexpected gaps */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
 }
 
+body {
+  font-family: "Merriweather", serif;
+  overflow-x: hidden; /* Horizontal scroll se bachne ke liye */
+  background: #f2e8da; /* Aapka theme background */
+}
+
+/* Fixed height ki bajaye min-height use karein */
 .StyleShowcase {
-  height: 800px;
+  min-height: 100vh; /* Pura viewport cover karega */
+  width: 100%;
+  display: flex;
+  align-items: center;
   background: linear-gradient(
       0deg,
       rgba(0, 0, 0, 0.25) 0%,
       rgba(0, 0, 0, 0.15) 100%
     ),
     url("/assets/StyleShowcase1.jpg") lightgray 50% / cover no-repeat;
-  background-position: 10% 25%;
+  background-position: center; /* Behtar alignment */
+  margin: 0; /* Extra margin khatam */
 }
 
-.shop-StyleShowcase {
-  background: linear-gradient(
-      0deg,
-      rgba(0, 0, 0, 0.25) 0%,
-      rgba(0, 0, 0, 0.25) 100%
-    ),
-    url("/assets/shopStyleShowcase1.png") lightgray 3.589px 1.817px / 100% 197.462%
-      no-repeat;
-}
-
-/* Add these styles to your CSS file */
-.sidebar-enter {
-  transform: translateX(-100%);
-  transition: transform 0.3s ease-in-out;
-}
-.sidebar-enter-active {
-  transform: translateX(0);
-}
-.sidebar-exit {
-  transform: translateX(0);
-  transition: transform 0.3s ease-in-out;
-}
-.sidebar-exit-active {
-  transform: translateX(-100%);
-}
-
-
-.singleOrder-table td{
-  text-align: left;
-}
-
-.singleOrder-table th{
-  text-align: left;
-}
