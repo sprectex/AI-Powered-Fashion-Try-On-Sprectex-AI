@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { toast } from "react-hot-toast";
-import { Upload, Sparkles, RotateCcw, Download } from "lucide-react";
+import { Sparkles, RotateCcw, Download } from "lucide-react";
 import "./VirtualStudio.css";
 
 const bestSellers = [

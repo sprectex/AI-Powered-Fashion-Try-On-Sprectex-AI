@@ -1,7 +1,7 @@
 import React, { useState, useRef } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { ArrowLeft, Upload, Sparkles, ShoppingBag } from "lucide-react";
+import { ArrowLeft, Sparkles, ShoppingBag } from "lucide-react";
 import "./QuickTryOn.css";
 
 const QuickTryOn: React.FC = () => {

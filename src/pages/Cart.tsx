@@ -1,8 +1,7 @@
 import {
-  HiCheck as CheckIcon,
   HiXMark as XMarkIcon,
   HiQuestionMarkCircle as QuestionMarkCircleIcon,
-} from "react-icons/hi2";
+} from "react-icons/hi2"; // Removed unused CheckIcon
 import { useAppDispatch, useAppSelector } from "../hooks";
 import { Link } from "react-router-dom";
 import {

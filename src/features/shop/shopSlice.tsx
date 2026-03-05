@@ -76,12 +76,5 @@ export const shopSlice = createSlice({
   },
 });
 
-export const { 
-  setShowingProducts, 
-  setTotalProducts, 
-  setSortCriteria, 
-  filterByCategory, 
-  showMore 
-} = shopSlice.actions;
-
+export const { setShowingProducts, setTotalProducts, setSortCriteria, filterByCategory, showMore } = shopSlice.actions;
 export default shopSlice.reducer;

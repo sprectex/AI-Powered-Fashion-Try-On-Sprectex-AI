@@ -10,6 +10,7 @@ import {
   OrderConfirmation,
   Checkout,
   OrderHistory,
+  SingleProduct
 } from "./pages";
 
 const router = createBrowserRouter([
@@ -24,15 +25,10 @@ const router = createBrowserRouter([
       { path: "quick-try-on", element: <QuickTryOn /> },
       { path: "search", element: <Search /> },
       { path: "cart", element: <Cart /> },
-      {
-        path: "order-confirmation", 
-        element: <OrderConfirmation />,
-      },
-      {
-        path: "/order-history", 
-        element: <OrderHistory />,
-      },
+      { path: "order-confirmation", element: <OrderConfirmation /> },
+      { path: "order-history", element: <OrderHistory /> },
       { path: "checkout", element: <Checkout /> },
+      { path: "product/:id", element: <SingleProduct /> },
     ],
   },
 ]);
