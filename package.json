@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@gradio/client": "^2.1.0",
     "@headlessui/react": "^2.1.2",
     "@reduxjs/toolkit": "^2.2.7",
     "@tailwindcss/forms": "^0.5.7",
