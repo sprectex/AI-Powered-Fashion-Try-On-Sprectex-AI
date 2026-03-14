@@ -17,20 +17,20 @@ interface Product {
 const products: Product[] = [
   // TRADITIONAL WEAR
   { id: 10, title: "Royal Pink Gharara", price: "350", image: "pink.png", category: "TRADITIONAL WEAR" },
-  { id: 11, title: "Embroidered Kurta", price: "180", image: "shalwar.png", category: "TRADITIONAL WEAR" },
+  { id: 11, title: "Embroidered Kurta", price: "180", image: "shalwar.jpg", category: "TRADITIONAL WEAR" },
   { id: 12, title: "Classic Lehnga", price: "550", image: "lehnga.png", category: "TRADITIONAL WEAR" },
   // FORMAL WEAR
-  { id: 13, title: "Midnight Tuxedo", price: "499", image: "greysuit.png", category: "FORMAL WEAR" },
+  { id: 13, title: "Midnight Tuxedo", price: "499", image: "grey.png", category: "FORMAL WEAR" },
   { id: 14, title: "White Blazer", price: "145", image: "white.png", category: "FORMAL WEAR" },
   { id: 15, title: "Charcoal Wool Blazer", price: "275", image: "NavyBlazer.png", category: "FORMAL WEAR" },
   // CASUAL WEAR
-  { id: 16, title: "Linen Day Dress", price: "120", image: "kurti2.png", category: "CASUAL WEAR" },
+  { id: 16, title: "Linen Day Dress", price: "120", image: "kurti1.png", category: "CASUAL WEAR" },
   { id: 17, title: "Minimalist Tunic", price: "95", image: "kurti4.png", category: "CASUAL WEAR" },
   { id: 18, title: "Knitted Cardigan", price: "110", image: "kurti3.png", category: "CASUAL WEAR" },
   // PARTY WEAR
   { id: 19, title: "Sequined Bodycon Dress", price: "299", image: "BlackDress.png", category: "PARTY WEAR" },
   { id: 20, title: "Emerald Velvet Wrap", price: "380", image: "redvelvet.png", category: "PARTY WEAR" },
-  { id: 21, title: "Ivory Satin Blouse", price: "420", image: "Silk.png", category: "PARTY WEAR" },
+  { id: 21, title: "Ivory Satin Blouse", price: "420", image: "Silk.jpg", category: "PARTY WEAR" },
 ];
 
 const categories = ["FORMAL WEAR", "CASUAL WEAR", "PARTY WEAR", "TRADITIONAL WEAR"];

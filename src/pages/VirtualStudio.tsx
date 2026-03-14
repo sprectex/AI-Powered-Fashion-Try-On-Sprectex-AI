@@ -4,10 +4,10 @@ import { Sparkles, RotateCcw, Download } from "lucide-react";
 import "./VirtualStudio.css";
 
 const bestSellers = [
-  { id: 1, name: "Classic Beige Suit", image: "/assets/kurti1.png" },
-  { id: 2, name: "Traditional Gharara", image: "/assets/gharara.png" },
-  { id: 3, name: "Modern Grey Suit", image: "/assets/greysuit.png" },
-  { id: 4, name: "Elegant Gold Outfit", image: "/assets/gold.png" },
+  { id: 1, name: "Solid Pink T-Shirt", image: "/assets/tshirt.jpg" },
+  { id: 2, name: "Denim Frock", image: "/assets/frok.jpg" },
+  { id: 3, name: "Floral Long Top", image: "/assets/top.jpg" },
+  { id: 4, name: "Grey Croptop", image: "/assets/croptop.jpg" },
 ];
 
 const VirtualStudio: React.FC = () => {
