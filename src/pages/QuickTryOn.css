@@ -1,167 +1,253 @@
-/* AI SIZE RECOMMENDATION */
-
-.ai-size-box {
-margin-top: 25px;
-padding: 20px;
-border-radius: 16px;
-background: rgba(255,255,255,0.65);
-border: 1px solid #eee;
-backdrop-filter: blur(6px);
-}
-
-.ai-title {
-font-family: 'Playfair Display', serif;
-font-size: 20px;
-margin-bottom: 15px;
-}
-
-.ai-form {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 12px;
-}
-
-.ai-form input,
-.ai-form select {
-padding: 12px;
-border-radius: 10px;
-border: 1px solid #ddd;
-font-size: 13px;
-background: white;
-}
-
-.ai-btn {
-margin-top: 12px;
-width: 100%;
-}
-
-.ai-result {
-margin-top: 12px;
-font-size: 14px;
-color: #333;
-}
-/* Layout Base */
+/* Quick Try On — cream studio, white product card, serif headings (reference UI) */
 .studio {
-  height: 100vh;
+  --qt-cream: #f7f5f1;
+  --qt-white: #ffffff;
+  --qt-tan: #a8825c;
+  --qt-text: #1a1a1a;
+  --qt-muted: #5c5c5c;
+  --qt-border: #e8e4de;
+  --qt-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --qt-sans: "DM Sans", system-ui, -apple-system, sans-serif;
+
+  min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
-  grid-template-columns: 1fr 1fr; /* Exact 50/50 Split */
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto;
+  align-items: start;
   gap: 0;
-  background: linear-gradient(135deg, #f6efe9, #e6dbcf);
-  overflow: hidden;
+  background: var(--qt-cream);
+  overflow-x: hidden;
+  overflow-y: visible;
+  font-family: var(--qt-sans);
+  color: var(--qt-text);
 }
 
-/* LEFT PANEL (Product Details) */
+/* LEFT — product column (no inner scrollbar — full block scrolls with page) */
 .product-detail-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
-  padding: 40px 60px;
-  overflow-y: auto;
+  background: var(--qt-cream);
+  padding: 48px clamp(32px, 5vw, 72px) 56px;
+  overflow: visible;
   display: flex;
   flex-direction: column;
-  gap: 30px;
+  align-items: center;
+  gap: 0;
 }
-/* QuickTryOn.css */
 
+/* White rounded card — product photo */
 .full-dress-view {
+  --catalog-aspect: 3 / 4;
   width: 100%;
-  height: 550px; /* Isay pixels mein bada rakhein */
-  border-radius: 20px;
+  max-width: 400px;
+  aspect-ratio: var(--catalog-aspect);
+  max-height: min(42vh, 440px);
+  border-radius: 24px;
   overflow: hidden;
-  background: #ffffff; 
+  background: var(--qt-white);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05);
-  margin-bottom: 25px;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  border: 1px solid rgba(0, 0, 0, 0.04);
+  margin-bottom: 24px;
+  flex-shrink: 0;
 }
 
 .main-dress-img {
   width: 100%;
   height: 100%;
-  object-fit: contain; /* Puri dress bina kate dikhegi */
-  padding: 10px; /* Taake edges se touch na ho */
+  object-fit: contain;
+  object-position: center;
+  padding: clamp(12px, 3vw, 24px);
+  display: block;
 }
 
-/* Mobile par image size adjust karein */
-@media (max-width: 1024px) {
-  .full-dress-view {
-    height: 400px;
-  }
-}
-.serif-title {
-  font-family: 'Playfair Display', serif;
-  font-size: 38px;
-  margin: 5px 0;
+/* Copy block — left-aligned column */
+.product-text-content {
+  width: 100%;
+  max-width: 400px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
 }
 
 .product-category {
+  font-family: var(--qt-sans);
   font-size: 11px;
-  letter-spacing: 3px;
-  color: #ceb7a3;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: var(--qt-tan);
   text-transform: uppercase;
+  margin: 0;
+}
+
+.serif-title {
+  font-family: var(--qt-serif);
+  font-size: clamp(28px, 4vw, 40px);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--qt-text);
 }
 
 .price-tag {
-  font-size: 24px;
-  font-weight: 300;
-  color: #333;
+  font-family: var(--qt-serif);
+  font-size: clamp(22px, 3vw, 28px);
+  font-weight: 400;
+  color: var(--qt-text);
+  margin: 0;
 }
 
-.description {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #666;
+.size-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-/* Size Grid Styling */
+.select-size-label,
+.size-section .label {
+  font-family: var(--qt-sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--qt-text);
+}
+
 .size-grid {
   display: flex;
-  gap: 12px;
-  margin-top: 10px;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .size-btn {
   width: 48px;
   height: 48px;
-  border: 1px solid #ddd;
-  border-radius: 12px;
-  background: white;
+  border: 1px solid var(--qt-border);
+  border-radius: 14px;
+  background: var(--qt-white);
+  color: var(--qt-text);
+  font-family: var(--qt-sans);
+  font-size: 14px;
+  font-weight: 600;
   cursor: pointer;
-  transition: 0.3s;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.size-btn:hover:not(.active) {
+  border-color: #ccc;
 }
 
 .size-btn.active {
-  background: black;
-  color: white;
-  border-color: black;
+  background: #0a0a0a;
+  color: var(--qt-white);
+  border-color: #0a0a0a;
+}
+
+/* AI Personal Tailor — white inset card */
+.ai-size-box {
+  margin-top: 4px;
+  padding: 18px 18px;
+  border-radius: 18px;
+  background: var(--qt-white);
+  border: 1px solid var(--qt-border);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+}
+
+.ai-title {
+  font-family: var(--qt-serif);
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0 0 16px;
+  color: var(--qt-text);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-title svg {
+  flex-shrink: 0;
+  opacity: 0.85;
+}
+
+.ai-form {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 10px;
+}
+
+.ai-form input {
+  flex: 1;
+  min-width: 72px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--qt-border);
+  font-family: var(--qt-sans);
+  font-size: 13px;
+  color: var(--qt-text);
+  background: #fdfcfb;
+}
+
+.ai-form input::placeholder {
+  color: #9a9a9a;
+}
+
+.ai-calc-btn {
+  padding: 12px 22px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  font-family: var(--qt-sans) !important;
+  border-radius: 999px !important;
+  white-space: nowrap;
 }
 
 .purchase-actions {
   display: flex;
-  gap: 15px;
+  gap: 12px;
+  margin-top: 8px;
 }
 
-.buy-btn { flex: 1; padding: 18px !important; }
+.buy-btn {
+  flex: 1;
+  padding: 16px 20px !important;
+  font-family: var(--qt-sans) !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.06em;
+}
 
-/* RIGHT PANEL (Mirror Workspace) */
+.description {
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--qt-muted);
+}
+
+/* RIGHT — mirror */
 .workspace {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: 40px;
+  justify-content: flex-start;
+  padding: 48px clamp(24px, 4vw, 48px) 56px;
+  background: var(--qt-cream);
+  overflow: visible;
+  min-height: 0;
 }
 
 .mirror {
+  --mirror-aspect: 3 / 4;
   width: 100%;
-  max-width: 450px;
-  height: 70vh;
-  border-radius: 36px;
-  background: white;
+  max-width: min(100%, 400px);
+  aspect-ratio: var(--mirror-aspect);
+  max-height: min(52vh, 520px);
+  border-radius: 28px;
+  background: var(--qt-white);
   position: relative;
   overflow: hidden;
-  box-shadow: 0 25px 50px rgba(0,0,0,0.1), inset 0 0 0 2px #d6c3af;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  flex-shrink: 0;
 }
 
 .upload-zone {
@@ -170,17 +256,19 @@ color: #333;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  color: #777;
+  color: var(--qt-muted);
   cursor: pointer;
+  font-family: var(--qt-sans);
+  font-size: 14px;
 }
 
 .upload-plus {
-  width: 72px;
-  height: 72px;
+  width: 64px;
+  height: 64px;
   border-radius: 50%;
-  background: black;
-  color: white;
-  font-size: 36px;
+  background: #0a0a0a;
+  color: var(--qt-white);
+  font-size: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -190,131 +278,87 @@ color: #333;
 .preview {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+  background: var(--qt-white);
 }
 
-/* AI SCAN ANIMATION */
 .scanner {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, transparent, rgba(206, 183, 163, 0.6), transparent);
-  height: 20%;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(168, 130, 92, 0.15),
+    transparent
+  );
+  height: 22%;
   animation: scan 2.5s infinite linear;
+  pointer-events: none;
 }
 
 @keyframes scan {
-  0% { transform: translateY(-100%); }
-  100% { transform: translateY(500%); }
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(500%);
+  }
 }
 
-/* REUSABLE BUTTONS */
 .btn {
   padding: 12px 28px;
   border-radius: 999px;
   font-weight: 600;
   border: none;
   cursor: pointer;
-  transition: 0.3s;
+  transition: opacity 0.2s, transform 0.2s;
 }
 
-.btn.primary { background: black; color: white; }
-.btn.ghost { background: white; border: 1px solid #ddd; }
+.btn.primary {
+  background: #0a0a0a;
+  color: var(--qt-white);
+}
+
+.btn.primary:hover:not(:disabled) {
+  opacity: 0.92;
+}
+
+.btn.ghost {
+  background: var(--qt-white);
+  border: 1px solid var(--qt-border);
+}
 
 .back-btn {
   position: absolute;
-  top: 25px;
-  left: 25px;
+  top: 22px;
+  left: 22px;
   z-index: 10;
-  background: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 50px;
+  background: var(--qt-white);
+  border: 1px solid var(--qt-border);
+  padding: 10px 18px;
+  border-radius: 999px;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
   display: flex;
   align-items: center;
   gap: 8px;
-}
-/* --- Mobile Layout Transformation (Details First) --- */
-@media (max-width: 1024px) {
-  .studio {
-    grid-template-columns: 1fr; /* Split khatam, single column */
-    height: auto; 
-    overflow-y: auto;
-    display: flex;
-    flex-direction: column;
-  }
-
-  /* 1. Product Details Panel (Top) */
-  .product-detail-panel {
-    order: 1; /* Pehle details */
-    padding: 30px 20px;
-    background: #fbf4ee; /* Clean background for details */
-    width: 100%;
-    gap: 20px;
-  }
-
-  .full-dress-view {
-    height: 380px; /* Mobile par image size adjust kiya */
-    margin-bottom: 10px;
-  }
-
-  .serif-title {
-    font-size: 28px;
-    text-align: left;
-  }
-
-  /* 2. Mirror Workspace / Input Box (Bottom) */
-  .workspace {
-    order: 2; /* Phir input box/mirror */
-    padding: 40px 20px;
-    background: linear-gradient(135deg, #f6efe9, #e6dbcf);
-    width: 100%;
-  }
-
-  .mirror {
-    height: 65vh; /* Mirror height for mobile usage */
-    max-width: 100%;
-    margin: 0 auto;
-  }
-
-  /* Buttons & Interactions */
-  .purchase-actions {
-    flex-direction: column; 
-    width: 100%;
-    gap: 12px;
-  }
-
-  .buy-btn {
-    width: 100%;
-  }
-
-  .size-grid {
-    justify-content: flex-start;
-    flex-wrap: wrap;
-  }
+  font-family: var(--qt-sans);
+  font-size: 14px;
+  color: var(--qt-text);
 }
 
-/* Extra small screens fix */
-@media (max-width: 480px) {
-  .product-detail-panel {
-    padding: 20px 15px;
-  }
-  .serif-title {
-    font-size: 24px;
-  }
-}
-
-/* Update your .action-hub for the 3 buttons */
 .action-hub {
-  margin-top: 30px;
+  margin-top: 28px;
   display: flex;
   align-items: center;
-  gap: 20px;
-  background: white;
-  padding: 10px 25px;
+  gap: 16px;
+  background: var(--qt-white);
+  padding: 12px 20px;
   border-radius: 100px;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+  border: 1px solid var(--qt-border);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
 }
 
 .action-icon-btn {
@@ -324,20 +368,20 @@ color: #333;
   background: none;
   border: none;
   cursor: pointer;
-  color: #666;
+  color: var(--qt-muted);
   font-size: 10px;
   font-weight: 600;
+  font-family: var(--qt-sans);
   text-transform: uppercase;
-  transition: 0.2s;
+  transition: color 0.2s;
 }
 
 .action-icon-btn:hover:not(:disabled) {
-  color: black;
-  transform: translateY(-2px);
+  color: var(--qt-text);
 }
 
 .action-icon-btn:disabled {
-  opacity: 0.3;
+  opacity: 0.35;
   cursor: not-allowed;
 }
 
@@ -345,38 +389,119 @@ color: #333;
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 15px 40px !important;
-  font-size: 15px;
-  letter-spacing: 0.5px;
+  padding: 14px 32px !important;
+  font-size: 14px !important;
+  font-family: var(--qt-sans) !important;
+  letter-spacing: 0.03em;
 }
 
-/* AI Size Suggestion Pulse */
 .recommendation.pulse {
-  color: #8b6e56;
+  color: var(--qt-tan);
   animation: softPulse 2s infinite;
 }
 
 @keyframes softPulse {
-  0% { opacity: 0.6; }
-  50% { opacity: 1; }
-  100% { opacity: 0.6; }
+  0%,
+  100% {
+    opacity: 0.65;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
-/* AI Form Row Layout */
-.ai-form {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+.ai-result {
+  margin-top: 12px;
+  font-size: 13px;
+  color: var(--qt-muted);
+  font-family: var(--qt-sans);
 }
 
-.ai-form input, .ai-form select {
-  flex: 1;
-  min-width: 80px;
-  border: 1px solid #e0e0e0;
-  background: #fdfdfd;
+/* Short viewports: shrink hero image so title, sizes, AI tailor & CTA stay on screen together */
+@media (max-height: 760px) {
+  .full-dress-view {
+    max-height: min(34vh, 300px);
+    margin-bottom: 18px;
+  }
+
+  .mirror {
+    max-height: min(44vh, 400px);
+  }
+
+  .product-detail-panel {
+    padding-top: 32px;
+  }
 }
 
-.ai-calc-btn {
-  padding: 10px 20px !important;
-  font-size: 12px;
+@media (max-width: 1024px) {
+  .studio {
+    grid-template-columns: 1fr;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: hidden;
+    overflow-y: visible;
+  }
+
+  .product-detail-panel {
+    order: 1;
+    padding: 24px 20px 28px;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .full-dress-view {
+    max-height: min(38vh, 340px);
+    max-width: 100%;
+    margin-bottom: 20px;
+  }
+
+  .serif-title {
+    font-size: 28px;
+  }
+
+  .workspace {
+    order: 2;
+    padding: 24px 20px 40px;
+    width: 100%;
+    overflow: visible;
+  }
+
+  .mirror {
+    max-width: 100%;
+    max-height: min(48vh, 420px);
+  }
+
+  .purchase-actions {
+    flex-direction: column;
+  }
+
+  .buy-btn {
+    width: 100%;
+  }
+
+  .ai-form {
+    flex-direction: column;
+  }
+
+  .ai-calc-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .product-detail-panel {
+    padding: 20px 16px;
+  }
+
+  .serif-title {
+    font-size: 24px;
+  }
+
+  .action-hub {
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 20px;
+  }
 }

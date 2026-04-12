@@ -4,24 +4,54 @@ import { toast } from "react-hot-toast";
 import { ArrowLeft, Sparkles, Download, RotateCcw } from "lucide-react";
 import { useAppDispatch } from "../hooks"; // Path apne project ke hisab se check karlein
 import { addProductToTheCart } from "../features/cart/cartSlice"; // Path check karlein
+import {
+  requestVirtualTryOn,
+  resolveCatalogueImageUrl,
+  type LightxSegmentationType,
+} from "../utils/lightxClient";
 import "./QuickTryOn.css";
+
+type ProductState = {
+  id: number | string;
+  image: string;
+  title: string;
+  category?: string;
+  price: string | number;
+};
+
+/** Absolute URL for LightX (catalogue under /assets or full product URL). */
+function getStyleImageUrlForTryOn(product: ProductState): string {
+  const raw = product.image.trim();
+  if (/^https?:\/\//i.test(raw)) return raw;
+  const path = raw.startsWith("/") ? raw : `/assets/${raw.replace(/^\/?assets\//, "")}`;
+  return resolveCatalogueImageUrl(path);
+}
+
+/** LightX: 0 upper, 1 lower, 2 full — heuristic from title/category. */
+function guessSegmentation(product: ProductState): LightxSegmentationType {
+  const t = `${product.category ?? ""} ${product.title ?? ""}`.toLowerCase();
+  if (/\b(jean|jeans|pant|trouser|skirt|short|bottom)\b/i.test(t)) return 1;
+  if (/\b(dress|gown|jumpsuit|frock|midi|maxi)\b/i.test(t)) return 2;
+  if (/\b(shirt|tee|top|blouse|sweater|knit|jacket|coat|hoodie|crop)\b/i.test(t)) return 0;
+  return 2;
+}
 
 const QuickTryOn: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   
-  const { product } = location.state || {
-    product: {
-      id: Date.now(),
-      image: "pink.png",
-      title: "Signature Collection",
-      category: "Premium Wear",
-      price: "$129.00"
-    }
+  const { product } = (location.state as { product?: ProductState } | null) || {};
+  const productResolved: ProductState = product ?? {
+    id: Date.now(),
+    image: "pink.png",
+    title: "Signature Collection",
+    category: "Premium Wear",
+    price: "$129.00",
   };
 
   const [userImg, setUserImg] = useState<string | null>(null);
+  const [resultImage, setResultImage] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState("M");
   const [isProcessing, setIsProcessing] = useState(false);
   const [height, setHeight] = useState("");
@@ -34,23 +64,42 @@ const QuickTryOn: React.FC = () => {
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) setUserImg(URL.createObjectURL(file));
+    if (!file) return;
+    if (userImg) URL.revokeObjectURL(userImg);
+    setResultImage(null);
+    setUserImg(URL.createObjectURL(file));
   };
 
-  const startAI = () => {
+  const startAI = async () => {
     if (!userImg) return toast.error("Please upload your photo first");
     setIsProcessing(true);
-    setTimeout(() => {
+    toast.loading("LightX try-on — often 15–90s, please wait…", { id: "quick-try-processing" });
+    try {
+      const personRes = await fetch(userImg);
+      const personBlob = await personRes.blob();
+      const styleImageUrl = getStyleImageUrlForTryOn(productResolved);
+      const { outputUrl } = await requestVirtualTryOn({
+        personBlob,
+        styleImageUrl,
+        segmentationType: guessSegmentation(productResolved),
+      });
+      setResultImage(outputUrl);
+      toast.success("AI styling complete! ✨");
+    } catch (err) {
+      console.error(err);
+      toast.error(err instanceof Error ? err.message : "Virtual try-on failed");
+    } finally {
       setIsProcessing(false);
-      toast.success("AI Styling Complete! ✨");
-    }, 3500);
+      toast.dismiss("quick-try-processing");
+    }
   };
 
   const handleSave = () => {
-    if (!userImg) return toast.error("Nothing to save!");
+    const src = resultImage || userImg;
+    if (!src) return toast.error("Nothing to save!");
     const link = document.createElement("a");
-    link.href = userImg;
-    link.download = `my-style-${product?.title.replace(/\s+/g, '-').toLowerCase()}.png`;
+    link.href = src;
+    link.download = `my-style-${String(productResolved.title).replace(/\s+/g, "-").toLowerCase()}.png`;
     link.click();
     toast.success("Saved to gallery!");
   };
@@ -58,14 +107,14 @@ const QuickTryOn: React.FC = () => {
   // Cart logic
   const handleAddToBag = () => {
     dispatch(addProductToTheCart({
-      id: product.id,
-      title: product.title,
-      price: product.price.toString().replace('$', ''),
-      image: product.image.replace('/assets/', ''),
+      id: typeof productResolved.id === "number" ? productResolved.id : Number(productResolved.id) || Date.now(),
+      title: productResolved.title,
+      price: String(productResolved.price).replace("$", ""),
+      image: productResolved.image.replace("/assets/", ""),
       quantity: 1,
       stock: true
     }));
-    toast.success(`${product.title} added to bag! 🛍️`);
+    toast.success(`${productResolved.title} added to bag! 🛍️`);
   };
 
   const getAISize = () => {
@@ -87,21 +136,26 @@ const QuickTryOn: React.FC = () => {
 
       <aside className="panel product-detail-panel">
         <div className="full-dress-view">
-          <img 
-            src={product.image.startsWith('http') ? product.image : `/assets/${product.image.replace('/assets/', '')}`} 
-            alt={product.title} 
+          <img
+            src={
+              productResolved.image.startsWith("http")
+                ? productResolved.image
+                : `/assets/${productResolved.image.replace("/assets/", "")}`
+            }
+            alt={productResolved.title}
             className="main-dress-img"
-            style={{ width: '100%', height: '100%', objectFit: 'contain' }} 
+            loading="eager"
+            decoding="async"
           />
         </div>
 
         <div className="product-text-content">
-          <span className="product-category">{product.category}</span>
-          <h1 className="serif-title">{product.title}</h1>
-          <p className="price-tag">{product.price}</p>
+          <span className="product-category">{productResolved.category}</span>
+          <h1 className="serif-title">{productResolved.title}</h1>
+          <p className="price-tag">{productResolved.price}</p>
 
           <div className="size-section">
-            <span className="label">Select Size</span>
+            <span className="label select-size-label">Select Size</span>
             <div className="size-grid">
               {sizes.map((s) => (
                 <button
@@ -140,20 +194,36 @@ const QuickTryOn: React.FC = () => {
               <p>Upload photo to try on</p>
             </div>
           ) : (
-            <img src={userImg} className="preview" alt="User" />
+            <img
+              src={resultImage || userImg}
+              className="preview"
+              alt="Try-on result"
+              loading="eager"
+              decoding="async"
+            />
           )}
           {isProcessing && <div className="scanner" />}
         </div>
 
         <div className="action-hub">
-          <button className="action-icon-btn" onClick={() => setUserImg(null)}><RotateCcw size={20} /><span>Reset</span></button>
+          <button
+            className="action-icon-btn"
+            onClick={() => {
+              if (userImg) URL.revokeObjectURL(userImg);
+              setUserImg(null);
+              setResultImage(null);
+            }}
+          >
+            <RotateCcw size={20} />
+            <span>Reset</span>
+          </button>
           
           <button className="btn primary generate-btn" onClick={startAI} disabled={isProcessing || !userImg}>
             <Sparkles size={18} />
             {isProcessing ? "Styling..." : "Generate AI Look"}
           </button>
 
-          <button className="action-icon-btn" onClick={handleSave} disabled={!userImg}>
+          <button className="action-icon-btn" onClick={handleSave} disabled={!userImg && !resultImage}>
             <Download size={20} />
             <span>Save</span>
           </button>
