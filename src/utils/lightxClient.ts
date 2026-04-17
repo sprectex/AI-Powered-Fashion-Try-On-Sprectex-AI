@@ -36,7 +36,8 @@ export type LightxSegmentationType = 0 | 1 | 2;
 
 export async function requestVirtualTryOn(params: {
   personBlob: Blob;
-  styleImageUrl: string;
+  styleImageUrl?: string;
+  styleBlob?: Blob;
   /** Defaults to 2 (full body). */
   segmentationType?: LightxSegmentationType;
 }): Promise<LightxTryOnResult> {
@@ -46,6 +47,8 @@ export async function requestVirtualTryOn(params: {
 
   const personImageBase64 = await blobToBase64(params.personBlob);
   const personMimeType = params.personBlob.type || "image/jpeg";
+  const styleImageBase64 = params.styleBlob ? await blobToBase64(params.styleBlob) : undefined;
+  const styleMimeType = params.styleBlob?.type || "image/jpeg";
 
   const r = await fetch(endpoint, {
     method: "POST",
@@ -54,6 +57,8 @@ export async function requestVirtualTryOn(params: {
       personImageBase64,
       personMimeType,
       styleImageUrl: params.styleImageUrl,
+      styleImageBase64,
+      styleMimeType,
       segmentationType: params.segmentationType ?? 2,
     }),
   });

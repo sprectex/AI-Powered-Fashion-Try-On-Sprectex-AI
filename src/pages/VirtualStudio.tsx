@@ -11,22 +11,12 @@ import "./VirtualStudio.css";
 
 type PoseStatus = "idle" | "loading" | "ok" | "none" | "error";
 
-const bestSellers: { id: number; name: string; image: string; hem: HemMode }[] = [
+type DressOption = { id: number; name: string; image: string; hem: HemMode; file?: File };
+
+const bestSellers: DressOption[] = [
   { id: 1, name: "Solid Pink T-Shirt", image: "/assets/tshirt.png", hem: "hip" },
   { id: 2, name: "Denim Frock", image: "/assets/frok.jpg", hem: "knee" },
   { id: 3, name: "Floral Long Top", image: "/assets/top.jpg", hem: "waist" },
-  { id: 4, name: "Grey Croptop", image: "/assets/croptop.jpg", hem: "crop" },
-  { id: 5, name: "Brown Knit Sweater", image: "/assets/brown-knit-tryon.png", hem: "waist" },
-  { id: 6, name: "Classic White Tee", image: "/assets/tshirt.png", hem: "hip" },
-  { id: 7, name: "Rose Garden Blouse", image: "/assets/top.jpg", hem: "waist" },
-  { id: 8, name: "Sporty Crop Tank", image: "/assets/croptop.jpg", hem: "crop" },
-  { id: 9, name: "Tiered Denim Dress", image: "/assets/frok.jpg", hem: "knee" },
-  { id: 10, name: "Cable Knit Pullover", image: "/assets/brown-knit-tryon.png", hem: "hip" },
-  { id: 11, name: "Editorial Cut-out Dress", image: "/assets/WhatsApp_Image_2026-04-10_at_9.59.30_PM-removebg-preview.png", hem: "knee" },
-  { id: 12, name: "Everyday Crew Neck", image: "/assets/tshirt.png", hem: "hip" },
-  { id: 13, name: "Boho Floral Tunic", image: "/assets/top.jpg", hem: "waist" },
-  { id: 14, name: "Minimal Crop", image: "/assets/croptop.jpg", hem: "crop" },
-  { id: 15, name: "Weekend Denim Midi", image: "/assets/frok.jpg", hem: "knee" },
 ];
 
 /** LightX segmentationType: 0 upper, 1 lower, 2 full — maps catalogue hem hints. */
@@ -55,15 +45,27 @@ const VirtualStudio: React.FC = () => {
   const [isProcessing, setIsProcessing] = useState(false);
   const [recentTries, setRecentTries] = useState<string[]>([]);
   const [selectedStyle, setSelectedStyle] = useState<string | null>(null);
+  const [uploadedDress, setUploadedDress] = useState<DressOption | null>(null);
   const [poseStatus, setPoseStatus] = useState<PoseStatus>("idle");
   const [garmentApplying, setGarmentApplying] = useState(false);
+  const [mannequinYaw, setMannequinYaw] = useState(0);
+  const [mannequinZoom, setMannequinZoom] = useState(1);
+  const [mannequinAutoSpin, setMannequinAutoSpin] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const dressInputRef = useRef<HTMLInputElement>(null);
   const imageContainerRef = useRef<HTMLDivElement>(null);
   const previewImageRef = useRef<HTMLImageElement>(null);
   const garmentCanvasRef = useRef<HTMLCanvasElement>(null);
   const poseCanvasRef = useRef<HTMLCanvasElement>(null);
   const landmarksRef = useRef<NormalizedLandmark[] | null>(null);
+  const mannequinDragRef = useRef<{ active: boolean; x: number }>({ active: false, x: 0 });
+
+  const getSelectedDress = useCallback((): DressOption | null => {
+    if (!selectedStyle) return null;
+    if (uploadedDress && selectedStyle === uploadedDress.name) return uploadedDress;
+    return bestSellers.find((b) => b.name === selectedStyle) ?? null;
+  }, [selectedStyle, uploadedDress]);
 
   const applyGarmentLayer = useCallback((lm: NormalizedLandmark[] | null) => {
     const container = imageContainerRef.current;
@@ -84,7 +86,7 @@ const VirtualStudio: React.FC = () => {
       restorePoseSkeleton();
       return;
     }
-    const item = bestSellers.find((b) => b.name === selectedStyle);
+    const item = getSelectedDress();
     if (!item) {
       clearGarmentCanvas(gCanvas);
       restorePoseSkeleton();
@@ -107,7 +109,7 @@ const VirtualStudio: React.FC = () => {
       toast.error("Could not load outfit image (check public /assets files).");
     };
     g.src = item.image;
-  }, [selectedStyle]);
+  }, [selectedStyle, getSelectedDress]);
 
   const redrawPose = useCallback(() => {
     const container = imageContainerRef.current;
@@ -138,6 +140,26 @@ const VirtualStudio: React.FC = () => {
     setUserImage(url);
     setResultImage(null);
     toast.success("Photo uploaded successfully");
+  };
+
+  const handleDressUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadedDress((prev) => {
+      if (prev?.image.startsWith("blob:")) URL.revokeObjectURL(prev.image);
+      return prev;
+    });
+    const url = URL.createObjectURL(file);
+    const uploaded: DressOption = {
+      id: 4,
+      name: file.name.replace(/\.[^/.]+$/, "") || "Uploaded Dress",
+      image: url,
+      hem: "hip",
+      file,
+    };
+    setUploadedDress(uploaded);
+    setSelectedStyle(uploaded.name);
+    toast.success("Dress uploaded and selected");
   };
 
   const runPoseOnPreview = useCallback(async () => {
@@ -189,6 +211,21 @@ const VirtualStudio: React.FC = () => {
     applyGarmentLayer(landmarksRef.current);
   }, [selectedStyle, applyGarmentLayer]);
 
+  useEffect(() => {
+    return () => {
+      if (userImage) URL.revokeObjectURL(userImage);
+      if (uploadedDress?.image.startsWith("blob:")) URL.revokeObjectURL(uploadedDress.image);
+    };
+  }, [userImage, uploadedDress]);
+
+  useEffect(() => {
+    if (!mannequinAutoSpin) return;
+    const timer = window.setInterval(() => {
+      setMannequinYaw((prev) => (prev >= 180 ? -180 : prev + 2));
+    }, 40);
+    return () => window.clearInterval(timer);
+  }, [mannequinAutoSpin]);
+
   const handleStyleSelect = (name: string) => {
     setSelectedStyle((prev) => {
       if (prev === name) {
@@ -211,7 +248,7 @@ const VirtualStudio: React.FC = () => {
   const handleProcess = async () => {
     if (!userImage) return toast.error("Please upload your photo first");
     if (!selectedStyle) return toast.error("Select an outfit from Best Sellers");
-    const item = bestSellers.find((b) => b.name === selectedStyle);
+    const item = getSelectedDress();
     if (!item) return toast.error("Invalid outfit selection");
 
     setIsProcessing(true);
@@ -220,9 +257,10 @@ const VirtualStudio: React.FC = () => {
     try {
       const personRes = await fetch(userImage);
       const personBlob = await personRes.blob();
-      const styleImageUrl = resolveCatalogueImageUrl(item.image);
+      const styleImageUrl = item.file ? undefined : resolveCatalogueImageUrl(item.image);
       const { outputUrl } = await requestVirtualTryOn({
         personBlob,
+        styleBlob: item.file,
         styleImageUrl,
         segmentationType: hemToSegmentation(item.hem),
       });
@@ -251,12 +289,17 @@ const VirtualStudio: React.FC = () => {
   const aiWorking =
     Boolean(userImage) &&
     (poseStatus === "loading" || isProcessing || garmentApplying);
+  const mannequinImage = resultImage || userImage;
 
   return (
-    <div className="studio-30-50-20">
-      {/* 30% - BEST SELLERS */}
-      <aside className="panel-left">
-        <h4 className="panel-title">Best Sellers</h4>
+    <div className="virtual-studio-page">
+      <div className="studio-30-50-20">
+        {/* 30% - BEST SELLERS */}
+        <aside className="panel-left">
+        <div className="panel-heading">
+          <h4 className="panel-title">Best Sellers</h4>
+          <p className="panel-subtitle">Pick one outfit or upload your own dress</p>
+        </div>
         <div className="cards-grid">
           {bestSellers.map((item) => (
             <div
@@ -268,11 +311,52 @@ const VirtualStudio: React.FC = () => {
               <span>{item.name}</span>
             </div>
           ))}
+          <div
+            className={`style-card style-card-upload ${
+              uploadedDress && selectedStyle === uploadedDress.name ? "active" : ""
+            }`}
+            onClick={() => {
+              if (uploadedDress) {
+                handleStyleSelect(uploadedDress.name);
+                return;
+              }
+              dressInputRef.current?.click();
+            }}
+          >
+            {uploadedDress ? (
+              <>
+                <img src={uploadedDress.image} alt={uploadedDress.name} />
+                <span>{uploadedDress.name}</span>
+                <button
+                  type="button"
+                  className="upload-card-action"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    dressInputRef.current?.click();
+                  }}
+                >
+                  Change image
+                </button>
+              </>
+            ) : (
+              <div className="upload-style-placeholder">
+                <div className="upload-style-plus">+</div>
+                <span>Upload Dress</span>
+              </div>
+            )}
+            <input
+              ref={dressInputRef}
+              type="file"
+              hidden
+              accept="image/*"
+              onChange={handleDressUpload}
+            />
+          </div>
         </div>
-      </aside>
+        </aside>
 
-      {/* 50% - MIRROR WORKSPACE */}
-      <main className="workspace-center">
+        {/* 50% - MIRROR WORKSPACE */}
+        <main className="workspace-center">
         <div
           className={`mirror-frame ${isProcessing ? "is-scanning" : ""} ${aiWorking ? "mirror-frame--ai-active" : ""}`}
         >
@@ -382,11 +466,14 @@ const VirtualStudio: React.FC = () => {
             <Download size={20} />
           </button>
         </div>
-      </main>
+        </main>
 
-      {/* 20% - HISTORY */}
-      <aside className="panel-right">
-        <h4 className="panel-title">Recent History</h4>
+        {/* 20% - HISTORY */}
+        <aside className="panel-right">
+        <div className="panel-heading">
+          <h4 className="panel-title">Recent History</h4>
+          <p className="panel-subtitle">Your last generated looks</p>
+        </div>
         <div className="history-stack">
           {recentTries.length === 0 ? <p className="muted-text">No history available</p> : 
             recentTries.map((img, i) => (
@@ -396,7 +483,117 @@ const VirtualStudio: React.FC = () => {
             ))
           }
         </div>
-      </aside>
+        </aside>
+      </div>
+
+      <section className="mannequin-section">
+        <div className="mannequin-copy">
+          <p className="mannequin-kicker">Interactive Preview</p>
+          <h2>Virtual Try-On Experience</h2>
+          <p>
+            A studio-grade viewing experience designed for confident outfit decisions. Inspect
+            structure, drape, and silhouette with cleaner controls and a premium preview surface.
+          </p>
+          <div className="mannequin-highlights">
+            <div className="mannequin-highlight-card">
+              <span className="mannequin-highlight-label">Studio Mode</span>
+              <strong>Precision Preview</strong>
+              <p>Balanced framing and neutral lighting for cleaner evaluation.</p>
+            </div>
+            <div className="mannequin-highlight-card">
+              <span className="mannequin-highlight-label">Fit Focus</span>
+              <strong>Detail Ready</strong>
+              <p>Fine zoom and angle presets tuned for neckline and hem checks.</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="mannequin-stage-wrap">
+          <div
+            className="mannequin-stage"
+            onPointerDown={(e) => {
+              if (!mannequinImage) return;
+              mannequinDragRef.current = { active: true, x: e.clientX };
+              setMannequinAutoSpin(false);
+              (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              if (!mannequinDragRef.current.active || !mannequinImage) return;
+              const deltaX = e.clientX - mannequinDragRef.current.x;
+              mannequinDragRef.current.x = e.clientX;
+              setMannequinYaw((prev) => {
+                const next = prev + deltaX * 0.28;
+                return Math.max(-55, Math.min(55, next));
+              });
+            }}
+            onPointerUp={(e) => {
+              mannequinDragRef.current.active = false;
+              (e.currentTarget as HTMLDivElement).releasePointerCapture(e.pointerId);
+            }}
+            onPointerCancel={() => {
+              mannequinDragRef.current.active = false;
+            }}
+          >
+            {mannequinImage ? (
+              <img
+                src={mannequinImage}
+                alt="AI mannequin preview"
+                className="mannequin-image"
+                style={{
+                  transform: `perspective(1300px) rotateY(${mannequinYaw}deg) scale(${mannequinZoom})`,
+                }}
+              />
+            ) : (
+              <div className="mannequin-empty">
+                Generate an AI look and it will appear here as a vertical preview.
+              </div>
+            )}
+            {mannequinImage && <p className="mannequin-drag-hint">Drag left or right to rotate</p>}
+          </div>
+
+          <div className="mannequin-controls">
+            <button
+              type="button"
+              className="mannequin-btn"
+              onClick={() => setMannequinYaw(0)}
+            >
+              Front
+            </button>
+            <button
+              type="button"
+              className="mannequin-btn"
+              onClick={() => setMannequinYaw(-35)}
+            >
+              Left
+            </button>
+            <button
+              type="button"
+              className="mannequin-btn"
+              onClick={() => setMannequinYaw(35)}
+            >
+              Right
+            </button>
+            <label className="mannequin-zoom">
+              Zoom
+              <input
+                type="range"
+                min={0.8}
+                max={1.35}
+                step={0.01}
+                value={mannequinZoom}
+                onChange={(e) => setMannequinZoom(Number(e.target.value))}
+              />
+            </label>
+            <button
+              type="button"
+              className={`mannequin-btn ${mannequinAutoSpin ? "is-active" : ""}`}
+              onClick={() => setMannequinAutoSpin((prev) => !prev)}
+            >
+              {mannequinAutoSpin ? "Stop Spin" : "Auto Spin"}
+            </button>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
