@@ -97,7 +97,7 @@ const StyleShowcase: React.FC = () => {
         }
 
         .light-theme {
-          background: #fbf4ee;
+          background: #f2e8da;
           color: #1a1a1a;
         }
 

@@ -1,9 +1,20 @@
-import React, { useState, useRef } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
-import { ArrowLeft, Sparkles, Download, RotateCcw } from "lucide-react";
-import { useAppDispatch } from "../hooks"; // Path apne project ke hisab se check karlein
-import { addProductToTheCart } from "../features/cart/cartSlice"; // Path check karlein
+import {
+  ArrowLeft,
+  Sparkles,
+  Download,
+  RotateCcw,
+  Heart,
+  ShieldCheck,
+  RefreshCcw,
+  Ruler,
+  Shirt,
+  X,
+} from "lucide-react";
+import { useAppDispatch } from "../hooks";
+import { addProductToTheCart } from "../features/cart/cartSlice";
 import {
   requestVirtualTryOn,
   resolveCatalogueImageUrl,
@@ -14,10 +25,21 @@ import "./QuickTryOn.css";
 type ProductState = {
   id: number | string;
   image: string;
+  images?: string[];
   title: string;
   category?: string;
   price: string | number;
 };
+
+type SavedItem = {
+  id: string;
+  title: string;
+  image: string;
+  price: string;
+  category?: string;
+};
+
+const SAVED_ITEMS_KEY = "lamsah_saved_items";
 
 /** Absolute URL for LightX (catalogue under /assets or full product URL). */
 function getStyleImageUrlForTryOn(product: ProductState): string {
@@ -34,6 +56,33 @@ function guessSegmentation(product: ProductState): LightxSegmentationType {
   if (/\b(dress|gown|jumpsuit|frock|midi|maxi)\b/i.test(t)) return 2;
   if (/\b(shirt|tee|top|blouse|sweater|knit|jacket|coat|hoodie|crop)\b/i.test(t)) return 0;
   return 2;
+}
+
+function formatPriceUSD(price: string | number): string {
+  const cleaned = String(price).replace(/[^\d.]/g, "");
+  const parsed = Number(cleaned);
+  if (Number.isFinite(parsed) && parsed > 0) {
+    return `$${parsed.toFixed(2)}`;
+  }
+  return String(price).trim().startsWith("$")
+    ? String(price).trim()
+    : `$${String(price).trim()}`;
+}
+
+function normalizeAssetPath(rawPath: string): string {
+  if (!rawPath) return "";
+  if (/^https?:\/\//i.test(rawPath)) return rawPath;
+  if (rawPath.startsWith("/assets/")) return rawPath;
+  return `/assets/${rawPath.replace(/^\/?assets\//, "")}`;
+}
+
+async function imageExists(src: string): Promise<boolean> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = src;
+  });
 }
 
 const QuickTryOn: React.FC = () => {
@@ -58,9 +107,23 @@ const QuickTryOn: React.FC = () => {
   const [weight, setWeight] = useState("");
   const [age, setAge] = useState(""); // Age state
   const [aiSize, setAiSize] = useState<string | null>(null);
+  const [galleryImages, setGalleryImages] = useState<string[]>([]);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const sizes = ["XS", "S", "M", "L", "XL"];
+  const previewGallery = useMemo(
+    () =>
+      galleryImages.length
+        ? galleryImages
+        : [normalizeAssetPath(productResolved.image)],
+    [galleryImages, productResolved.image]
+  );
+  const [activeThumb, setActiveThumb] = useState(0);
+  const displayPrice = formatPriceUSD(productResolved.price);
+  const [isSizeGuideOpen, setIsSizeGuideOpen] = useState(false);
+  const [isSaved, setIsSaved] = useState(false);
+
+  const productKey = String(productResolved.id);
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -104,16 +167,20 @@ const QuickTryOn: React.FC = () => {
     toast.success("Saved to gallery!");
   };
 
-  // Cart logic
   const handleAddToBag = () => {
-    dispatch(addProductToTheCart({
-      id: typeof productResolved.id === "number" ? productResolved.id : Number(productResolved.id) || Date.now(),
-      title: productResolved.title,
-      price: String(productResolved.price).replace("$", ""),
-      image: productResolved.image.replace("/assets/", ""),
-      quantity: 1,
-      stock: true
-    }));
+    dispatch(
+      addProductToTheCart({
+        id:
+          typeof productResolved.id === "number"
+            ? productResolved.id
+            : Number(productResolved.id) || Date.now(),
+        title: productResolved.title,
+        price: String(productResolved.price).replace("$", ""),
+        image: productResolved.image.replace("/assets/", ""),
+        quantity: 1,
+        stock: true,
+      })
+    );
     toast.success(`${productResolved.title} added to bag! 🛍️`);
   };
 
@@ -128,39 +195,181 @@ const QuickTryOn: React.FC = () => {
     toast.success(`AI recommends size ${size} for age ${a}`);
   };
 
+  const openSizeGuide = () => setIsSizeGuideOpen(true);
+  const closeSizeGuide = () => setIsSizeGuideOpen(false);
+
+  const readSavedItems = (): SavedItem[] => {
+    try {
+      const raw = localStorage.getItem(SAVED_ITEMS_KEY);
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const writeSavedItems = (items: SavedItem[]) => {
+    localStorage.setItem(SAVED_ITEMS_KEY, JSON.stringify(items));
+  };
+
+  const toggleSavedItem = () => {
+    const savedItems = readSavedItems();
+    const exists = savedItems.some((item) => item.id === productKey);
+
+    if (exists) {
+      const next = savedItems.filter((item) => item.id !== productKey);
+      writeSavedItems(next);
+      setIsSaved(false);
+      toast.success("Removed from saved items");
+      return;
+    }
+
+    const nextItem: SavedItem = {
+      id: productKey,
+      title: productResolved.title,
+      image: normalizeAssetPath(productResolved.image),
+      price: displayPrice,
+      category: productResolved.category,
+    };
+    writeSavedItems([nextItem, ...savedItems]);
+    setIsSaved(true);
+    toast.success("Added to saved items");
+  };
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    const loadGallery = async () => {
+      if (productResolved.images?.length) {
+        const normalized = productResolved.images.map(normalizeAssetPath);
+        if (!isCancelled) {
+          setGalleryImages(normalized);
+          setActiveThumb(0);
+        }
+        return;
+      }
+
+      const main = normalizeAssetPath(productResolved.image);
+      if (/^https?:\/\//i.test(main)) {
+        if (!isCancelled) {
+          setGalleryImages([main]);
+          setActiveThumb(0);
+        }
+        return;
+      }
+
+      const clean = main.replace(/^\/assets\//, "");
+      const dot = clean.lastIndexOf(".");
+      const base = dot > -1 ? clean.slice(0, dot) : clean;
+      const ext = dot > -1 ? clean.slice(dot) : "";
+
+      // Auto-gallery naming convention in /assets:
+      // dress.png, dress-1.png, dress-2.png, dress-3.png ...
+      // (supports both "base file" and "-1" naming styles)
+      const candidates = [
+        `/assets/${base}${ext}`,
+        ...Array.from({ length: 8 }, (_, i) => `/assets/${base}-${i + 1}${ext}`),
+      ];
+
+      const checks = await Promise.all(candidates.map((src) => imageExists(src)));
+      const existing = candidates.filter((_, idx) => checks[idx]);
+      const uniqueExisting = Array.from(new Set(existing));
+
+      if (!isCancelled) {
+        setGalleryImages(uniqueExisting.length ? uniqueExisting : [main]);
+        setActiveThumb(0);
+      }
+    };
+
+    loadGallery();
+    return () => {
+      isCancelled = true;
+    };
+  }, [productResolved.image, productResolved.images]);
+
+  useEffect(() => {
+    if (activeThumb >= previewGallery.length) {
+      setActiveThumb(0);
+    }
+  }, [activeThumb, previewGallery.length]);
+
+  useEffect(() => {
+    const savedItems = readSavedItems();
+    setIsSaved(savedItems.some((item) => item.id === productKey));
+  }, [productKey]);
+
   return (
-    <div className="studio">
-      <button className="back-btn" onClick={() => navigate(-1)}>
-        <ArrowLeft size={18} /> Back
-      </button>
-
-      <aside className="panel product-detail-panel">
-        <div className="full-dress-view">
-          <img
-            src={
-              productResolved.image.startsWith("http")
-                ? productResolved.image
-                : `/assets/${productResolved.image.replace("/assets/", "")}`
-            }
-            alt={productResolved.title}
-            className="main-dress-img"
-            loading="eager"
-            decoding="async"
-          />
+    <div className="quicktry">
+      <div className="quicktry-shell">
+        <div className="qt-page-actions">
+          <button className="qt-back-btn" onClick={() => navigate(-1)}>
+            <ArrowLeft size={16} />
+            Back
+          </button>
+          <button className="qt-saved-btn" onClick={() => navigate("/saved-items")}>
+            <Heart size={14} />
+            Saved
+          </button>
         </div>
+        <section className="qt-product-stage">
+          <div className="qt-thumb-rail">
+            {previewGallery.map((img, idx) => (
+              <button
+                key={`${img}-${idx}`}
+                className={`qt-thumb ${activeThumb === idx ? "is-active" : ""}`}
+                onClick={() => setActiveThumb(idx)}
+                aria-label={`View image ${idx + 1}`}
+              >
+                <img src={img} alt={`${productResolved.title} thumbnail`} />
+              </button>
+            ))}
+          </div>
 
-        <div className="product-text-content">
-          <span className="product-category">{productResolved.category}</span>
-          <h1 className="serif-title">{productResolved.title}</h1>
-          <p className="price-tag">{productResolved.price}</p>
+          <div className="qt-main-image-card">
+            <button
+              className={`qt-like-float ${isSaved ? "is-saved" : ""}`}
+              onClick={toggleSavedItem}
+              aria-label={isSaved ? "remove from saved items" : "add to saved items"}
+            >
+              <Heart size={15} fill={isSaved ? "currentColor" : "none"} />
+            </button>
+            <img
+              src={previewGallery[activeThumb]}
+              alt={productResolved.title}
+              className="qt-main-image"
+              loading="eager"
+              decoding="async"
+            />
+          </div>
+        </section>
 
-          <div className="size-section">
-            <span className="label select-size-label">Select Size</span>
-            <div className="size-grid">
+        <section className="qt-product-copy">
+          <p className="qt-category">{productResolved.category || "Formal Wear"}</p>
+          <h2 className="qt-title">{productResolved.title}</h2>
+          <div className="qt-rating-row">
+            <span className="qt-stars">★★★★☆</span>
+            <span className="qt-rating-text">4.8 (128 reviews)</span>
+          </div>
+          <p className="qt-price">{displayPrice}</p>
+          <p className="qt-description">
+            Sophisticated and timeless, this piece is crafted to flatter real
+            silhouettes with elegant structure and refined drape.
+          </p>
+
+          <div className="qt-size-block">
+            <div className="qt-size-row">
+              <span>Select Size</span>
+              <button className="qt-guide-btn" onClick={openSizeGuide}>
+                <Ruler size={14} />
+                Size Guide
+              </button>
+            </div>
+            <div className="qt-size-grid">
               {sizes.map((s) => (
                 <button
                   key={s}
-                  className={`size-btn ${selectedSize === s ? "active" : ""}`}
+                  className={`qt-size-btn ${selectedSize === s ? "active" : ""}`}
                   onClick={() => setSelectedSize(s)}
                 >
                   {s}
@@ -169,66 +378,148 @@ const QuickTryOn: React.FC = () => {
             </div>
           </div>
 
-          <div className="ai-size-box">
-            <h3 className="ai-title"><Sparkles size={16} /> AI Personal Tailor</h3>
-            <div className="ai-form">
-              <input type="number" placeholder="Ht (cm)" value={height} onChange={(e) => setHeight(e.target.value)} />
-              <input type="number" placeholder="Wt (kg)" value={weight} onChange={(e) => setWeight(e.target.value)} />
-              <input type="number" placeholder="Age" value={age} onChange={(e) => setAge(e.target.value)} />
-              <button className="btn primary ai-calc-btn" onClick={getAISize}>Match</button>
+          <div className="qt-tailor-card">
+            <h3 className="qt-tailor-title">
+              <Sparkles size={15} />
+              AI Personal Tailor
+            </h3>
+            <p className="qt-tailor-subtitle">Get the perfect fit. We tailor it for you.</p>
+            <div className="qt-tailor-form">
+              <input
+                type="number"
+                placeholder="Ht (cm)"
+                value={height}
+                onChange={(e) => setHeight(e.target.value)}
+              />
+              <input
+                type="number"
+                placeholder="Wt (kg)"
+                value={weight}
+                onChange={(e) => setWeight(e.target.value)}
+              />
+              <input
+                type="number"
+                placeholder="Age"
+                value={age}
+                onChange={(e) => setAge(e.target.value)}
+              />
+              <button className="qt-match-btn" onClick={getAISize}>
+                Match My Size
+              </button>
             </div>
+            <p className="qt-fit-accuracy">95% size accuracy</p>
+            {aiSize && <p className="qt-ai-result">Recommended size: {aiSize}</p>}
           </div>
 
-          <div className="purchase-actions">
-            <button className="btn primary buy-btn" onClick={handleAddToBag}>ADD TO BAG</button>
+          <button className="qt-add-bag-btn" onClick={handleAddToBag}>
+            <Shirt size={15} />
+            ADD TO BAG
+          </button>
+
+          <div className="qt-service-points">
+            <span>
+              <RefreshCcw size={14} /> Easy Returns
+            </span>
+            <span>
+              <ShieldCheck size={14} /> Secure Payment
+            </span>
           </div>
-        </div>
-      </aside>
+        </section>
 
-      <main className="workspace">
-        <div className={`mirror ${isProcessing ? "scanning" : ""}`}>
-          {!userImg ? (
-            <div className="upload-zone" onClick={() => fileInputRef.current?.click()}>
-              <input type="file" hidden ref={fileInputRef} onChange={handleUpload} accept="image/*" />
-              <div className="upload-plus">+</div>
-              <p>Upload photo to try on</p>
-            </div>
-          ) : (
-            <img
-              src={resultImage || userImg}
-              className="preview"
-              alt="Try-on result"
-              loading="eager"
-              decoding="async"
-            />
-          )}
-          {isProcessing && <div className="scanner" />}
-        </div>
+        <aside className="qt-ai-panel">
+          <h3 className="qt-ai-heading">AI LOOK PREVIEW</h3>
+          <div className={`qt-preview-frame ${isProcessing ? "scanning" : ""}`}>
+            {!userImg ? (
+              <div className="qt-upload-zone" onClick={() => fileInputRef.current?.click()}>
+                <input
+                  type="file"
+                  hidden
+                  ref={fileInputRef}
+                  onChange={handleUpload}
+                  accept="image/*"
+                />
+                <div className="qt-upload-plus">+</div>
+                <p>Upload photo to try on</p>
+              </div>
+            ) : (
+              <img
+                src={resultImage || userImg}
+                className="qt-preview-image"
+                alt="Try-on result"
+                loading="eager"
+                decoding="async"
+              />
+            )}
+            {isProcessing && <div className="qt-scanner" />}
+          </div>
 
-        <div className="action-hub">
           <button
-            className="action-icon-btn"
-            onClick={() => {
-              if (userImg) URL.revokeObjectURL(userImg);
-              setUserImg(null);
-              setResultImage(null);
-            }}
+            className="qt-generate-btn"
+            onClick={startAI}
+            disabled={isProcessing || !userImg}
           >
-            <RotateCcw size={20} />
-            <span>Reset</span>
-          </button>
-          
-          <button className="btn primary generate-btn" onClick={startAI} disabled={isProcessing || !userImg}>
-            <Sparkles size={18} />
-            {isProcessing ? "Styling..." : "Generate AI Look"}
+            <Sparkles size={15} />
+            {isProcessing ? "Generating..." : "Generate AI Look"}
           </button>
 
-          <button className="action-icon-btn" onClick={handleSave} disabled={!userImg && !resultImage}>
-            <Download size={20} />
-            <span>Save</span>
-          </button>
+          <div className="qt-preview-actions">
+            <button
+              className="qt-ghost-icon-btn"
+              onClick={() => {
+                if (userImg) URL.revokeObjectURL(userImg);
+                setUserImg(null);
+                setResultImage(null);
+              }}
+            >
+              <RotateCcw size={16} />
+              Reset
+            </button>
+            <button
+              className="qt-ghost-icon-btn"
+              onClick={handleSave}
+              disabled={!userImg && !resultImage}
+            >
+              <Download size={16} />
+              Save
+            </button>
+          </div>
+
+          <div className="qt-highlights">
+            <h4>Photo Guidelines</h4>
+            <ul>
+              <li>Use a full-body photo with your entire outfit visible.</li>
+              <li>Stand straight facing the camera in good lighting.</li>
+              <li>Avoid mirror selfies, heavy filters, or blurry shots.</li>
+              <li>Use a plain background for cleaner AI try-on results.</li>
+            </ul>
+          </div>
+        </aside>
+      </div>
+
+      {isSizeGuideOpen && (
+        <div className="qt-sizeguide-overlay" onClick={closeSizeGuide}>
+          <div
+            className="qt-sizeguide-modal"
+            onClick={(e) => e.stopPropagation()}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Size guide image"
+          >
+            <button
+              className="qt-sizeguide-close"
+              onClick={closeSizeGuide}
+              aria-label="Close size guide"
+            >
+              <X size={16} />
+            </button>
+            <img
+              src="/assets/sizeguide.png"
+              alt="Size guide"
+              className="qt-sizeguide-image"
+            />
+          </div>
         </div>
-      </main>
+      )}
     </div>
   );
 };

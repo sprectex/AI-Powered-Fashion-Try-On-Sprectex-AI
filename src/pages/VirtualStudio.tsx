@@ -14,9 +14,9 @@ type PoseStatus = "idle" | "loading" | "ok" | "none" | "error";
 type DressOption = { id: number; name: string; image: string; hem: HemMode; file?: File };
 
 const bestSellers: DressOption[] = [
-  { id: 1, name: "Solid Pink T-Shirt", image: "/assets/tshirt.png", hem: "hip" },
+  { id: 1, name: "Solid Brown Kameez", image: "/assets/shalwarkameez.jpg", hem: "hip" },
   { id: 2, name: "Denim Frock", image: "/assets/frok.jpg", hem: "knee" },
-  { id: 3, name: "Floral Long Top", image: "/assets/top.jpg", hem: "waist" },
+  { id: 3, name: "Floral Long Top", image: "/assets/redvelvet.png", hem: "waist" },
 ];
 
 /** LightX segmentationType: 0 upper, 1 lower, 2 full — maps catalogue hem hints. */

@@ -9,3 +9,4 @@ export { default as Checkout } from "./Checkout";
 export { default as Search } from "./Search";
 export { default as OrderConfirmation } from "./OrderConfirmation";
 export { default as OrderHistory } from "./OrderHistory";
+export { default as SavedItems } from "./SavedItems";

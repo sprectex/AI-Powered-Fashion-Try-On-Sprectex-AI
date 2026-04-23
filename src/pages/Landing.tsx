@@ -1,15 +1,23 @@
-import { Hero,VirtualMirror,StyleShowcase, HomeCollectionSection, AboutVirtualTryOn } from "../components";
+import {
+  Hero,
+  VirtualMirror,
+  StyleShowcase,
+  VirtualStudioTeaser,
+  HomeCollectionSection,
+  SocialProof,
+  AboutVirtualTryOn,
+} from "../components";
 
 const Landing = () => {
   return (
     <>
-<Hero />
-<VirtualMirror />
-<StyleShowcase/>
+      <Hero />
+      <VirtualMirror />
+      <VirtualStudioTeaser />
+      <StyleShowcase />
       <HomeCollectionSection />
+      <SocialProof />
       <AboutVirtualTryOn />
-      
-      
     </>
   );
 };

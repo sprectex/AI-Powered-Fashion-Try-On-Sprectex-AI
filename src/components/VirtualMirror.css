@@ -34,7 +34,7 @@
   border: 1px solid #d4af37;
   overflow: hidden;
   height: clamp(350px, 50vw, 480px); /* Screen size ke sath frame height change hogi */
-  background: #e9decb;
+  background: #f2e8da;
 }
 
 /* Tablet aur Desktop par main arch ko bada rakhein */

@@ -9,6 +9,8 @@ export { default as ProductItem } from "./ProductItem";
 export { default as ProductGrid } from "./ProductGrid";
 export { default as HomeCollectionSection } from "./HomeCollectionSection";
 export { default as AboutVirtualTryOn } from "./AboutVirtualTryOn";
+export { default as VirtualStudioTeaser } from "./VirtualStudioTeaser";
+export { default as SocialProof } from "./SocialProof";
 export { default as SocialMediaFooter } from "./SocialMediaFooter";
 export { default as ShopFilterAndSort } from "./ShopFilterAndSort";
 export { default as ShowingPagination } from "./ShowingPagination";
