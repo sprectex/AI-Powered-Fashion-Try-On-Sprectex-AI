@@ -40,6 +40,10 @@ type SavedItem = {
 };
 
 const SAVED_ITEMS_KEY = "lamsah_saved_items";
+const COLOR_OPTIONS = [
+  { key: "default", label: "Default", swatch: "#d6c7b4" },
+  { key: "black", label: "Black", swatch: "#181818" },
+];
 
 /** Absolute URL for LightX (catalogue under /assets or full product URL). */
 function getStyleImageUrlForTryOn(product: ProductState): string {
@@ -76,6 +80,16 @@ function normalizeAssetPath(rawPath: string): string {
   return `/assets/${rawPath.replace(/^\/?assets\//, "")}`;
 }
 
+function buildColorImagePath(rawPath: string, colorKey: string): string {
+  if (colorKey === "default") return normalizeAssetPath(rawPath);
+  if (!rawPath || /^https?:\/\//i.test(rawPath)) return rawPath;
+  const normalized = rawPath.replace(/^\/?assets\//, "");
+  const dot = normalized.lastIndexOf(".");
+  const base = dot > -1 ? normalized.slice(0, dot) : normalized;
+  const ext = dot > -1 ? normalized.slice(dot) : ".png";
+  return `/assets/${base}-${colorKey}${ext}`;
+}
+
 async function imageExists(src: string): Promise<boolean> {
   return new Promise((resolve) => {
     const img = new Image();
@@ -108,15 +122,20 @@ const QuickTryOn: React.FC = () => {
   const [age, setAge] = useState(""); // Age state
   const [aiSize, setAiSize] = useState<string | null>(null);
   const [galleryImages, setGalleryImages] = useState<string[]>([]);
+  const [selectedColor, setSelectedColor] = useState("default");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const sizes = ["XS", "S", "M", "L", "XL"];
+  const selectedColorBaseImage = useMemo(
+    () => buildColorImagePath(productResolved.image, selectedColor),
+    [productResolved.image, selectedColor]
+  );
   const previewGallery = useMemo(
     () =>
       galleryImages.length
         ? galleryImages
-        : [normalizeAssetPath(productResolved.image)],
-    [galleryImages, productResolved.image]
+        : [normalizeAssetPath(selectedColorBaseImage)],
+    [galleryImages, selectedColorBaseImage]
   );
   const [activeThumb, setActiveThumb] = useState(0);
   const displayPrice = formatPriceUSD(productResolved.price);
@@ -140,7 +159,9 @@ const QuickTryOn: React.FC = () => {
     try {
       const personRes = await fetch(userImg);
       const personBlob = await personRes.blob();
-      const styleImageUrl = getStyleImageUrlForTryOn(productResolved);
+      const styleImageUrl = /^https?:\/\//i.test(selectedColorBaseImage)
+        ? selectedColorBaseImage
+        : resolveCatalogueImageUrl(normalizeAssetPath(selectedColorBaseImage));
       const { outputUrl } = await requestVirtualTryOn({
         personBlob,
         styleImageUrl,
@@ -176,7 +197,7 @@ const QuickTryOn: React.FC = () => {
             : Number(productResolved.id) || Date.now(),
         title: productResolved.title,
         price: String(productResolved.price).replace("$", ""),
-        image: productResolved.image.replace("/assets/", ""),
+        image: normalizeAssetPath(selectedColorBaseImage).replace("/assets/", ""),
         quantity: 1,
         stock: true,
       })
@@ -228,7 +249,7 @@ const QuickTryOn: React.FC = () => {
     const nextItem: SavedItem = {
       id: productKey,
       title: productResolved.title,
-      image: normalizeAssetPath(productResolved.image),
+      image: normalizeAssetPath(selectedColorBaseImage),
       price: displayPrice,
       category: productResolved.category,
     };
@@ -242,15 +263,26 @@ const QuickTryOn: React.FC = () => {
 
     const loadGallery = async () => {
       if (productResolved.images?.length) {
-        const normalized = productResolved.images.map(normalizeAssetPath);
+        const normalized = productResolved.images.map((img) => {
+          if (/^https?:\/\//i.test(img)) return img;
+          if (selectedColor === "default") return normalizeAssetPath(img);
+          const clean = img.replace(/^\/?assets\//, "");
+          const dot = clean.lastIndexOf(".");
+          const base = dot > -1 ? clean.slice(0, dot) : clean;
+          const ext = dot > -1 ? clean.slice(dot) : ".png";
+          return normalizeAssetPath(`${base}-${selectedColor}${ext}`);
+        });
+        const checks = await Promise.all(normalized.map((src) => imageExists(src)));
+        const existing = normalized.filter((_, idx) => checks[idx]);
         if (!isCancelled) {
-          setGalleryImages(normalized);
+          setGalleryImages(existing.length ? existing : productResolved.images.map(normalizeAssetPath));
           setActiveThumb(0);
         }
         return;
       }
 
-      const main = normalizeAssetPath(productResolved.image);
+      const defaultMain = normalizeAssetPath(productResolved.image);
+      const main = normalizeAssetPath(selectedColorBaseImage);
       if (/^https?:\/\//i.test(main)) {
         if (!isCancelled) {
           setGalleryImages([main]);
@@ -259,21 +291,39 @@ const QuickTryOn: React.FC = () => {
         return;
       }
 
-      const clean = main.replace(/^\/assets\//, "");
-      const dot = clean.lastIndexOf(".");
-      const base = dot > -1 ? clean.slice(0, dot) : clean;
-      const ext = dot > -1 ? clean.slice(dot) : "";
+      const cleanDefault = defaultMain.replace(/^\/assets\//, "");
+      const dot = cleanDefault.lastIndexOf(".");
+      const base = dot > -1 ? cleanDefault.slice(0, dot) : cleanDefault;
+      const ext = dot > -1 ? cleanDefault.slice(dot) : "";
 
       // Auto-gallery naming convention in /assets:
-      // dress.png, dress-1.png, dress-2.png, dress-3.png ...
-      // (supports both "base file" and "-1" naming styles)
-      const candidates = [
-        `/assets/${base}${ext}`,
-        ...Array.from({ length: 8 }, (_, i) => `/assets/${base}-${i + 1}${ext}`),
-      ];
+      // default: dress.png, dress-1.png ...
+      // black: dress-black.png + both index styles:
+      //   dress-black-1.png and dress-1-black.png
+      const candidates =
+        selectedColor === "default"
+          ? [
+              `/assets/${base}${ext}`,
+              ...Array.from({ length: 8 }, (_, i) => `/assets/${base}-${i + 1}${ext}`),
+            ]
+          : [
+              `/assets/${base}-${selectedColor}${ext}`,
+              ...Array.from({ length: 8 }, (_, i) => `/assets/${base}-${selectedColor}-${i + 1}${ext}`),
+              ...Array.from({ length: 8 }, (_, i) => `/assets/${base}-${i + 1}-${selectedColor}${ext}`),
+            ];
 
       const checks = await Promise.all(candidates.map((src) => imageExists(src)));
-      const existing = candidates.filter((_, idx) => checks[idx]);
+      let existing = candidates.filter((_, idx) => checks[idx]);
+      if (!existing.length && selectedColor !== "default") {
+        const defaultBase = base;
+        const defaultExt = ext;
+        const fallbackCandidates = [
+          `/assets/${defaultBase}${defaultExt}`,
+          ...Array.from({ length: 8 }, (_, i) => `/assets/${defaultBase}-${i + 1}${defaultExt}`),
+        ];
+        const fallbackChecks = await Promise.all(fallbackCandidates.map((src) => imageExists(src)));
+        existing = fallbackCandidates.filter((_, idx) => fallbackChecks[idx]);
+      }
       const uniqueExisting = Array.from(new Set(existing));
 
       if (!isCancelled) {
@@ -286,7 +336,7 @@ const QuickTryOn: React.FC = () => {
     return () => {
       isCancelled = true;
     };
-  }, [productResolved.image, productResolved.images]);
+  }, [productResolved.image, productResolved.images, selectedColor, selectedColorBaseImage]);
 
   useEffect(() => {
     if (activeThumb >= previewGallery.length) {
@@ -356,6 +406,31 @@ const QuickTryOn: React.FC = () => {
             Sophisticated and timeless, this piece is crafted to flatter real
             silhouettes with elegant structure and refined drape.
           </p>
+
+          <div className="qt-size-block">
+            <div className="qt-size-row">
+              <span>Select Color</span>
+            </div>
+            <div className="qt-color-grid">
+              {COLOR_OPTIONS.map((color) => (
+                <button
+                  key={color.key}
+                  className={`qt-color-btn ${selectedColor === color.key ? "active" : ""}`}
+                  onClick={() => {
+                    setSelectedColor(color.key);
+                    setResultImage(null);
+                  }}
+                  aria-label={`Select ${color.label} color`}
+                >
+                  <span
+                    className="qt-color-swatch"
+                    style={{ backgroundColor: color.swatch }}
+                  />
+                  {color.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <div className="qt-size-block">
             <div className="qt-size-row">
