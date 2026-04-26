@@ -6,7 +6,45 @@ import { Search as SearchIcon, ShoppingBag, Sparkles, SlidersHorizontal } from "
 import toast from "react-hot-toast";
 import { useAppDispatch } from "../hooks";
 import { addProductToTheCart } from "../features/cart/cartSlice";
-import { CATALOG_PRODUCTS, type ShopCatalogProduct } from "../features/shop/shopSlice";
+import { type ShopCatalogProduct } from "../features/shop/shopSlice";
+import { HOME_COLLECTION_PRODUCTS } from "../components/HomeCollectionSection";
+import { SHOP_PAGE_PRODUCTS } from "./Shop";
+
+/** Shop catalogue row + optional multi-image set from home. */
+type SearchCatalogProduct = ShopCatalogProduct & { images?: string[] };
+
+function toSearchCatalogProduct(p: {
+  id: number;
+  title: string;
+  price: string;
+  image: string;
+  category: string;
+  images?: string[];
+}): SearchCatalogProduct {
+  const priceStr = p.price.trim().startsWith("$") ? p.price.trim() : `$${p.price.trim()}`;
+  const raw = p.image.trim();
+  const image =
+    raw.startsWith("/assets/") || raw.startsWith("http")
+      ? raw
+      : `/assets/${raw.replace(/^\/?assets\//, "")}`;
+  const base: SearchCatalogProduct = {
+    id: p.id,
+    title: p.title,
+    price: priceStr,
+    image,
+    category: p.category,
+  };
+  return p.images?.length ? { ...base, images: p.images } : base;
+}
+
+/**
+ * Exactly Shop (12) + Home Autumn collection (6) = 18. No shopSlice / extra catalogue rows.
+ * Order: shop first, then home (stable for “Featured” sort).
+ */
+const SEARCH_CATALOG: SearchCatalogProduct[] = [
+  ...SHOP_PAGE_PRODUCTS.map(toSearchCatalogProduct),
+  ...HOME_COLLECTION_PRODUCTS.map(toSearchCatalogProduct),
+];
 
 const SORT_OPTIONS = [
   { value: "default", label: "Featured" },
@@ -24,7 +62,7 @@ function parsePrice(price: string): number {
 /** Must exist under `public/assets/` — used if a catalogue path 404s. */
 const FALLBACK_PRODUCT_IMAGE = "/assets/tshirt.png";
 
-function productImageSrc(p: ShopCatalogProduct): string {
+function productImageSrc(p: SearchCatalogProduct): string {
   const img = p.image.trim();
   if (img.startsWith("/assets/") || img.startsWith("http")) return img;
   if (img.startsWith("/")) return img;
@@ -33,15 +71,12 @@ function productImageSrc(p: ShopCatalogProduct): string {
 
 const CATEGORY_CHIPS = [
   "All",
-  ...Array.from(new Set(CATALOG_PRODUCTS.map((p) => p.category))).sort(),
+  ...Array.from(new Set(SEARCH_CATALOG.map((p) => p.category))).sort(),
 ];
 
-/** Max product cards per category on this page (keeps the grid compact). */
-const MAX_PER_CATEGORY = 3;
+const CATALOG_ORDER = new Map(SEARCH_CATALOG.map((p, i) => [p.id, i]));
 
-const CATALOG_ORDER = new Map(CATALOG_PRODUCTS.map((p, i) => [p.id, i]));
-
-function sortChunk(chunk: ShopCatalogProduct[], sort: SortValue): ShopCatalogProduct[] {
+function sortChunk(chunk: SearchCatalogProduct[], sort: SortValue): SearchCatalogProduct[] {
   const arr = [...chunk];
   if (sort === "price-asc") {
     arr.sort((a, b) => parsePrice(a.price) - parsePrice(b.price));
@@ -55,29 +90,6 @@ function sortChunk(chunk: ShopCatalogProduct[], sort: SortValue): ShopCatalogPro
     );
   }
   return arr;
-}
-
-function applyMaxPerCategory(
-  list: ShopCatalogProduct[],
-  selectedCategory: string,
-  sort: SortValue
-): ShopCatalogProduct[] {
-  if (selectedCategory !== "All") {
-    return sortChunk(list, sort).slice(0, MAX_PER_CATEGORY);
-  }
-  const byCat = new Map<string, ShopCatalogProduct[]>();
-  for (const p of list) {
-    const arr = byCat.get(p.category) ?? [];
-    arr.push(p);
-    byCat.set(p.category, arr);
-  }
-  const keys = Array.from(byCat.keys()).sort();
-  const out: ShopCatalogProduct[] = [];
-  for (const key of keys) {
-    const chunk = sortChunk(byCat.get(key) ?? [], sort);
-    out.push(...chunk.slice(0, MAX_PER_CATEGORY));
-  }
-  return out;
 }
 
 const Search = () => {
@@ -122,7 +134,7 @@ const Search = () => {
 
   const filteredProducts = useMemo(() => {
     const q = draftQuery.trim().toLowerCase();
-    let list = [...CATALOG_PRODUCTS];
+    let list = [...SEARCH_CATALOG];
 
     if (selectedCategory !== "All") {
       list = list.filter(
@@ -138,7 +150,7 @@ const Search = () => {
       );
     }
 
-    return applyMaxPerCategory(list, selectedCategory, sort);
+    return sortChunk(list, sort);
   }, [draftQuery, selectedCategory, sort]);
 
   const total = filteredProducts.length;
@@ -178,7 +190,7 @@ const Search = () => {
     setSearchParams({}, { replace: true });
   };
 
-  const handleAddToCart = (product: ShopCatalogProduct) => {
+  const handleAddToCart = (product: SearchCatalogProduct) => {
     dispatch(
       addProductToTheCart({
         id: product.id,
@@ -192,8 +204,19 @@ const Search = () => {
     toast.success(`${product.title} added to bag!`);
   };
 
-  const handleTryOn = (product: ShopCatalogProduct) => {
-    navigate("/quick-try-on", { state: { product } });
+  const handleTryOn = (product: SearchCatalogProduct) => {
+    navigate("/quick-try-on", {
+      state: {
+        product: {
+          id: product.id,
+          title: product.title,
+          category: product.category,
+          price: product.price,
+          image: product.image.replace(/^\/assets\//, ""),
+          ...(product.images?.length ? { images: product.images } : {}),
+        },
+      },
+    });
   };
 
   const handleSearchSubmit = (e: FormEvent) => {
@@ -221,7 +244,7 @@ const Search = () => {
             Search <span className="italic font-light text-black/70">&amp; filter</span>
           </h1>
           <p className="text-sm text-black/50 max-w-xl">
-            Find pieces by name, browse by category, or sort the catalogue. Up to {MAX_PER_CATEGORY} items per category are shown here. Filters sync with the URL so you can share a search.
+            Catalogue matches the Shop page ({SHOP_PAGE_PRODUCTS.length} items) plus the home Autumn collection ({HOME_COLLECTION_PRODUCTS.length} items) — {SEARCH_CATALOG.length} pieces total. Search by name, filter by category, or sort. Filters sync with the URL.
           </p>
         </div>
 

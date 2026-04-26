@@ -1,4 +1,4 @@
-import { useState } from "react";
+import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, Check, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -12,9 +12,11 @@ interface Product {
   price: string;
   image: string;
   category: string;
+  images?: string[];
 }
 
-const products: Product[] = [
+/** 12 items — keep in sync with Search (Shop + Home = 18). */
+export const SHOP_PAGE_PRODUCTS: Product[] = [
   // TRADITIONAL WEAR
   { id: 10, title: "Royal Pink Frok", price: "350", image: "pinkfrok.png", category: "TRADITIONAL WEAR" },
   { id: 11, title: "Embellished Maksi", price: "180", image: "Premium.png", category: "TRADITIONAL WEAR" },
@@ -34,6 +36,83 @@ const products: Product[] = [
 ];
 
 const categories = ["FORMAL WEAR", "CASUAL WEAR", "PARTY WEAR", "TRADITIONAL WEAR"];
+
+type ShopProductCardProps = {
+  product: Product;
+  onAddToCart: (product: Product) => void;
+  onTryOn: (product: Product) => void;
+};
+
+const ShopProductCard: React.FC<ShopProductCardProps> = ({
+  product,
+  onAddToCart,
+  onTryOn,
+}) => {
+  const gallery = product.images?.length ? product.images : [product.image];
+  const [activeIdx, setActiveIdx] = useState(0);
+  const displayFile = gallery[Math.min(activeIdx, gallery.length - 1)];
+  const src = displayFile.startsWith("/assets/") ? displayFile : `/assets/${displayFile}`;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      className="group"
+    >
+      <div className="relative aspect-[3/4] overflow-hidden bg-[#ebe1d1] mb-8">
+        <img
+          src={src}
+          alt={product.title}
+          className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110"
+        />
+
+        {gallery.length > 1 && (
+          <div
+            className="absolute top-3 left-0 right-0 flex justify-center gap-1.5 z-[1]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {gallery.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`View image ${i + 1}`}
+                onClick={() => setActiveIdx(i)}
+                className={`h-1.5 rounded-full transition-all ${
+                  activeIdx === i ? "w-6 bg-white" : "w-1.5 bg-white/50 hover:bg-white/80"
+                }`}
+              />
+            ))}
+          </div>
+        )}
+
+        <div className="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500 flex flex-col gap-2">
+          <button
+            onClick={() => onAddToCart(product)}
+            className="w-full bg-black text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors"
+          >
+            <ShoppingBag size={14} /> Add to Cart
+          </button>
+
+          <button
+            onClick={() => onTryOn(product)}
+            className="w-full bg-white text-black py-4 text-[10px] font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-neutral-100 transition-colors shadow-lg"
+          >
+            <Sparkles size={14} className="text-amber-500" /> Virtual Try-On
+          </button>
+        </div>
+      </div>
+
+      <div className="flex justify-between items-start">
+        <div>
+          <h4 className="text-xl font-serif text-black mb-1">{product.title}</h4>
+          <p className="text-[9px] font-bold text-black/30 tracking-widest uppercase">{product.category}</p>
+        </div>
+        <p className="text-lg font-light text-black">${product.price.replace("$", "")}</p>
+      </div>
+    </motion.div>
+  );
+};
 
 const Shop = () => {
   const [cartToast, setCartToast] = useState<{show: boolean, name: string}>({ show: false, name: "" });
@@ -81,46 +160,13 @@ const Shop = () => {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-20">
-              {products.filter(p => p.category === cat).map((product) => (
-                <motion.div 
-                  key={product.id} 
-                  initial={{ opacity: 0, y: 20 }} 
-                  whileInView={{ opacity: 1, y: 0 }} 
-                  viewport={{ once: true }} 
-                  className="group"
-                >
-                  <div className="relative aspect-[3/4] overflow-hidden bg-[#ebe1d1] mb-8">
-                    <img 
-                      src={product.image.startsWith('/assets/') ? product.image : `/assets/${product.image}`} 
-                      alt={product.title} 
-                      className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110" 
-                    />
-                    
-                    <div className="absolute inset-x-0 bottom-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500 flex flex-col gap-2">
-                      <button 
-                        onClick={() => handleAddToCart(product)} 
-                        className="w-full bg-black text-white py-4 text-[10px] font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors"
-                      >
-                        <ShoppingBag size={14} /> Add to Cart
-                      </button>
-                      
-                      <button 
-                        onClick={() => handleTryOn(product)} 
-                        className="w-full bg-white text-black py-4 text-[10px] font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-neutral-100 transition-colors shadow-lg"
-                      >
-                        <Sparkles size={14} className="text-amber-500" /> Virtual Try-On
-                      </button>
-                    </div>
-                  </div>
-
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h4 className="text-xl font-serif text-black mb-1">{product.title}</h4>
-                      <p className="text-[9px] font-bold text-black/30 tracking-widest uppercase">{product.category}</p>
-                    </div>
-                    <p className="text-lg font-light text-black">${product.price.replace('$', '')}</p>
-                  </div>
-                </motion.div>
+              {SHOP_PAGE_PRODUCTS.filter(p => p.category === cat).map((product) => (
+                <ShopProductCard
+                  key={product.id}
+                  product={product}
+                  onAddToCart={handleAddToCart}
+                  onTryOn={handleTryOn}
+                />
               ))}
             </div>
           </div>

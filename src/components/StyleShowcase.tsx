@@ -34,6 +34,8 @@ const StyleShowcase: React.FC = () => {
               src="/assets/card.png"
               alt="Timeless Elegance Collection"
               className="showcase-image"
+              decoding="async"
+              fetchPriority="low"
             />
           </div>
         </motion.div>
@@ -63,6 +65,8 @@ const StyleShowcase: React.FC = () => {
               src="/assets/hero.png"
               alt="Chic Style Virtual Try-on"
               className="showcase-image"
+              decoding="async"
+              fetchPriority="low"
             />
           </div>
         </motion.div>
@@ -85,6 +89,7 @@ const StyleShowcase: React.FC = () => {
 
         .showcase-card {
           position: relative;
+          isolation: isolate;
           height: clamp(450px, 70vh, 750px);
           padding: clamp(30px, 5vw, 60px);
           overflow: hidden;
@@ -104,6 +109,11 @@ const StyleShowcase: React.FC = () => {
         .dark-theme {
           background: #1a1a1a;
           color: #ffffff;
+        }
+
+        .card-content {
+          position: relative;
+          z-index: 2;
         }
 
         /* Content Styling */
@@ -167,7 +177,7 @@ const StyleShowcase: React.FC = () => {
           justify-content: flex-end;
           align-items: flex-end;
           pointer-events: none;
-          z-index: -1;
+          z-index: 0;
         }
 
         .showcase-image {

@@ -300,27 +300,29 @@ const QuickTryOn: React.FC = () => {
       // default: dress.png, dress-1.png ...
       // black: dress-black.png + both index styles:
       //   dress-black-1.png and dress-1-black.png
+      const baseCandidates = Array.from(new Set([base, base.toLowerCase()]));
       const candidates =
         selectedColor === "default"
-          ? [
-              `/assets/${base}${ext}`,
-              ...Array.from({ length: 8 }, (_, i) => `/assets/${base}-${i + 1}${ext}`),
-            ]
-          : [
-              `/assets/${base}-${selectedColor}${ext}`,
-              ...Array.from({ length: 8 }, (_, i) => `/assets/${base}-${selectedColor}-${i + 1}${ext}`),
-              ...Array.from({ length: 8 }, (_, i) => `/assets/${base}-${i + 1}-${selectedColor}${ext}`),
-            ];
+          ? baseCandidates.flatMap((name) => [
+              `/assets/${name}${ext}`,
+              ...Array.from({ length: 8 }, (_, i) => `/assets/${name}-${i + 1}${ext}`),
+            ])
+          : baseCandidates.flatMap((name) => [
+              `/assets/${name}-${selectedColor}${ext}`,
+              ...Array.from({ length: 8 }, (_, i) => `/assets/${name}-${selectedColor}-${i + 1}${ext}`),
+              ...Array.from({ length: 8 }, (_, i) => `/assets/${name}-${i + 1}-${selectedColor}${ext}`),
+            ]);
 
       const checks = await Promise.all(candidates.map((src) => imageExists(src)));
       let existing = candidates.filter((_, idx) => checks[idx]);
       if (!existing.length && selectedColor !== "default") {
         const defaultBase = base;
         const defaultExt = ext;
-        const fallbackCandidates = [
-          `/assets/${defaultBase}${defaultExt}`,
-          ...Array.from({ length: 8 }, (_, i) => `/assets/${defaultBase}-${i + 1}${defaultExt}`),
-        ];
+        const fallbackBases = Array.from(new Set([defaultBase, defaultBase.toLowerCase()]));
+        const fallbackCandidates = fallbackBases.flatMap((name) => [
+          `/assets/${name}${defaultExt}`,
+          ...Array.from({ length: 8 }, (_, i) => `/assets/${name}-${i + 1}${defaultExt}`),
+        ]);
         const fallbackChecks = await Promise.all(fallbackCandidates.map((src) => imageExists(src)));
         existing = fallbackCandidates.filter((_, idx) => fallbackChecks[idx]);
       }

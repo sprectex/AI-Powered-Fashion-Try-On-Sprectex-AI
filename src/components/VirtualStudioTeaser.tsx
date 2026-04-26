@@ -12,6 +12,8 @@ const VirtualStudioTeaser: React.FC = () => {
   const [videoFailed, setVideoFailed] = useState(false);
   const [posterSrc, setPosterSrc] = useState(POSTER_SRC);
   const [reduceMotion, setReduceMotion] = useState(false);
+  /** Dropping `poster` after first frames avoids poster/video layer “flash” on some GPUs. */
+  const [videoPlaying, setVideoPlaying] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -132,20 +134,21 @@ const VirtualStudioTeaser: React.FC = () => {
               className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] shadow-[inset_0_0_120px_rgba(0,0,0,0.35)]"
               aria-hidden
             />
-            <div className="relative min-h-[50vh] w-full md:min-h-[62vh] lg:min-h-[70vh] xl:min-h-[76vh]">
+            <div className="relative isolate min-h-[50vh] w-full md:min-h-[62vh] lg:min-h-[70vh] xl:min-h-[76vh] bg-[#080808]">
               {showVideo ? (
                 <video
-                  className="absolute inset-0 h-full w-full scale-[1.01] object-cover"
+                  className="absolute inset-0 h-full w-full object-cover [transform:translateZ(0)]"
                   autoPlay
                   muted
                   loop
                   playsInline
-                  poster={posterSrc}
-                  preload="metadata"
+                  poster={videoPlaying ? undefined : posterSrc}
+                  preload="auto"
                   disablePictureInPicture
                   controlsList="nodownload nopictureinpicture nofullscreen noremoteplayback"
                   aria-hidden
                   onError={() => setVideoFailed(true)}
+                  onPlaying={() => setVideoPlaying(true)}
                   onContextMenu={(e) => e.preventDefault()}
                 >
                   <source src={VIDEO_SRC} type="video/mp4" />
