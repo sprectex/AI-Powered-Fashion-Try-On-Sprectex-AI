@@ -10,3 +10,4 @@ export { default as Search } from "./Search";
 export { default as OrderConfirmation } from "./OrderConfirmation";
 export { default as OrderHistory } from "./OrderHistory";
 export { default as SavedItems } from "./SavedItems";
+export { default as AdminProducts } from "./AdminProducts";

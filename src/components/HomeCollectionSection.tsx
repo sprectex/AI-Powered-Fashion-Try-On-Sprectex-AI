@@ -14,12 +14,29 @@ interface Product {
   image: string;
   category: string;
   images?: string[];
+  description?: string;
 }
 
 // 2. DATA ARRAY (6 curated home pieces; Search merges with Shop = 18 total)
 export const HOME_COLLECTION_PRODUCTS: Product[] = [
-  { id: 1, title: "Ethereal Elegance", price: "329", image: "Elegance.png", category: "PARTY WEAR" },
-  { id: 2, title: "Summer Zest Embroidered Kurti", price: "249", image: "kurti2.png", category: "CASUAL WEAR" },
+  {
+    id: 1,
+    title: "Ethereal Elegance",
+    price: "329",
+    image: "Elegance.png",
+    category: "PARTY WEAR",
+    description:
+      "Floor-sweeping evening piece with sculptural drape - made for candlelit rooms, cameras, and quiet luxury.",
+  },
+  {
+    id: 2,
+    title: "Summer Zest Embroidered Kurti",
+    price: "249",
+    image: "kurti2.png",
+    category: "CASUAL WEAR",
+    description:
+      "Sun-washed kurti with playful embroidery - breathable color for markets, lunches, and long summer days.",
+  },
   {
     id: 3,
     title: "PJ Set",
@@ -27,6 +44,8 @@ export const HOME_COLLECTION_PRODUCTS: Product[] = [
     image: "pj.png",
     category: "CASUAL WEAR",
     images: ["pj.png", "pj-1.png"],
+    description:
+      "Coordinated PJ set in soft fabric with tailored piping - rest-day polish that still feels like a retreat.",
   },
   {
     id: 4,
@@ -35,8 +54,18 @@ export const HOME_COLLECTION_PRODUCTS: Product[] = [
     image: "chiffon.png",
     category: "TRADITIONAL WEAR",
     images: ["chiffon.png", "chiffon-1.png", "chiffon-2.png"],
+    description:
+      "Sheer-tiered chiffon in deep tones - movement and mist for formal teas and moonlit occasions.",
   },
-  { id: 5, title: "Urban Elegance Skirt Set", price: "180", image: "skirt.png", category: "FORMAL WEAR" },
+  {
+    id: 5,
+    title: "Urban Elegance Skirt Set",
+    price: "180",
+    image: "skirt.png",
+    category: "FORMAL WEAR",
+    description:
+      "Modern skirt co-ord with sharp proportion - from gallery openings to rooftop dinners without a wardrobe change.",
+  },
   {
     id: 6,
     title: "Embroidered Shalwar Kameez",
@@ -44,6 +73,8 @@ export const HOME_COLLECTION_PRODUCTS: Product[] = [
     image: "lalic.png",
     category: "PARTY WEAR",
     images: ["lalic.png", "lalic-1.png"],
+    description:
+      "Heritage shalwar kameez with needlework focus - honors tradition while fitting how you dress today.",
   },
 ];
 
@@ -154,7 +185,19 @@ const HomeCollectionSection: React.FC = () => {
   };
 
   const handleTryOn = (product: Product) => {
-    navigate("/quick-try-on", { state: { product } });
+    navigate("/quick-try-on", {
+      state: {
+        product: {
+          id: product.id,
+          title: product.title,
+          category: product.category,
+          price: product.price,
+          image: product.image,
+          ...(product.images?.length ? { images: product.images } : {}),
+          ...(product.description ? { description: product.description } : {}),
+        },
+      },
+    });
   };
 
   return (

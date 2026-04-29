@@ -104,7 +104,7 @@ const OrderHistory = () => {
                     <div className="text-left md:text-right">
                       <p className="text-[10px] font-bold uppercase tracking-widest text-black/30 mb-2">Date & Value</p>
                       <p className="font-serif text-lg text-black">
-                        {new Date(order.orderDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} — ${order.subtotal}
+                        {new Date(order.orderDate).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} - ${order.subtotal}
                       </p>
                     </div>
                   </div>
@@ -121,7 +121,7 @@ const OrderHistory = () => {
                           />
                         </div>
                         <h4 className="text-[10px] font-bold uppercase tracking-tight truncate text-black">{item.title}</h4>
-                        <p className="text-[9px] text-black/40 mt-1 uppercase tracking-widest font-bold">Qty: {item.quantity} — ${item.price}</p>
+                        <p className="text-[9px] text-black/40 mt-1 uppercase tracking-widest font-bold">Qty: {item.quantity} - ${item.price}</p>
                       </div>
                     ))}
                   </div>

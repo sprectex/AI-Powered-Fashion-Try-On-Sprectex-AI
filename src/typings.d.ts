@@ -6,6 +6,7 @@ interface Product {
   price: number;
   popularity: number;
   stock: number;
+  description?: string;
 }
 
 interface ProductInCart extends Product {

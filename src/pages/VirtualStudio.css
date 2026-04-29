@@ -204,7 +204,7 @@
   z-index: 3;
 }
 
-/* --- AI working overlay (stars + shimmer while pose / garment / generate runs) --- */
+/* - AI working overlay (stars + shimmer while pose / garment / generate runs) - */
 .ai-working-overlay {
   position: absolute;
   inset: 0;
@@ -637,7 +637,7 @@
 .mannequin-zoom input[type="range"] {
   accent-color: #7a5a43;
 }
-/* --- Mobile & Tablet Layout Transformation --- */
+/* - Mobile & Tablet Layout Transformation - */
 @media (max-width: 1024px) {
   .studio-30-50-20 {
     display: flex; /* Grid se Flex mein tabdeel */

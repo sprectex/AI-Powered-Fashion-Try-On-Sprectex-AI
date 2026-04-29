@@ -113,14 +113,14 @@ const VirtualStudioTeaser: React.FC = () => {
               className="mt-2.5 block text-[0.97em] font-light leading-[1.75] text-black/[0.44] md:mt-3"
               style={{ fontFamily: '"Merriweather", Georgia, serif' }}
             >
-              Cloth at full frame—composed like a single reel: still, luminous,
+              Cloth at full frame - composed like a single reel: still, luminous,
               for the eye alone.
             </span>
           </motion.p>
         </motion.div>
       </div>
 
-      {/* Cinematic video — inset “screen” with cream gutters */}
+      {/* Cinematic video  -  inset “screen” with cream gutters */}
       <motion.div
         className="relative z-10"
         initial={{ opacity: 0, y: 36 }}
@@ -188,7 +188,7 @@ const VirtualStudioTeaser: React.FC = () => {
                 <div className="mx-auto max-w-[1920px] border-t border-white/12 bg-gradient-to-t from-black/95 via-black/50 to-transparent pt-7 md:pt-8">
                   <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
                     <p className="max-w-2xl font-serif text-base italic leading-relaxed text-white/[0.92] [text-shadow:0_2px_24px_rgba(0,0,0,0.5)] md:text-lg lg:text-xl">
-                      An interlude in cloth and light—composed to elevate what
+                      An interlude in cloth and light - composed to elevate what
                       surrounds it.
                     </p>
                     <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-l border-[#C5A059]/35 pl-0 md:border-l md:pl-8">

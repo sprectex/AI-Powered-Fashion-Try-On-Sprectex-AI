@@ -6,7 +6,7 @@ const steps = [
   {
     step: "01",
     title: "Choose your look",
-    body: "Browse silhouettes and fabrics—the collection or the studio, your pace.",
+    body: "Browse silhouettes and fabrics - the collection or the studio, your pace.",
     Icon: Sparkles,
   },
   {

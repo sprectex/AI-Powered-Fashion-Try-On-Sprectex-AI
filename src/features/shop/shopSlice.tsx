@@ -6,6 +6,7 @@ export interface ShopCatalogProduct {
   price: string;
   image: string;
   category: string;
+  description?: string;
 }
 
 /** Paths must match real files under `public/assets/` (missing files show broken images in Search). */

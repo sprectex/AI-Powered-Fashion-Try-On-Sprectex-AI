@@ -19,7 +19,7 @@ const bestSellers: DressOption[] = [
   { id: 3, name: "Floral Long Top", image: "/assets/redvelvet.png", hem: "waist" },
 ];
 
-/** LightX segmentationType: 0 upper, 1 lower, 2 full — maps catalogue hem hints. */
+/** LightX segmentationType: 0 upper, 1 lower, 2 full  -  maps catalogue hem hints. */
 function hemToSegmentation(hem: HemMode): LightxSegmentationType {
   switch (hem) {
     case "crop":
@@ -179,7 +179,7 @@ const VirtualStudio: React.FC = () => {
       if (!lm?.length) {
         landmarksRef.current = null;
         setPoseStatus("none");
-        toast.error("No body pose detected — try a clearer full-body photo");
+        toast.error("No body pose detected  -  try a clearer full-body photo");
         return;
       }
       landmarksRef.current = lm;
@@ -229,7 +229,7 @@ const VirtualStudio: React.FC = () => {
   const handleStyleSelect = (name: string) => {
     setSelectedStyle((prev) => {
       if (prev === name) {
-        toast("Outfit cleared — pose overlay back on", { icon: "✓" });
+        toast("Outfit cleared  -  pose overlay back on", { icon: "✓" });
         return null;
       }
       toast(`Outfit Selected: ${name}`, {
@@ -242,7 +242,7 @@ const VirtualStudio: React.FC = () => {
 
   /**
    * LightX Virtual Try-On (official flow): upload images via their API → aivirtualtryon → poll order-status.
-   * Dev proxy: POST /api/lightx/virtual-try-on — set LIGHTX_API_KEY in .env.local only.
+   * Dev proxy: POST /api/lightx/virtual-try-on  -  set LIGHTX_API_KEY in .env.local only.
    * Catalogue URL must be fetchable by the dev server (same origin / absolute URL to your site).
    */
   const handleProcess = async () => {
@@ -252,7 +252,7 @@ const VirtualStudio: React.FC = () => {
     if (!item) return toast.error("Invalid outfit selection");
 
     setIsProcessing(true);
-    toast.loading("LightX try-on — often 15–90s, please wait…", { id: "processing" });
+    toast.loading("LightX try-on  -  often 15-90s, please wait…", { id: "processing" });
 
     try {
       const personRes = await fetch(userImage);
@@ -427,17 +427,17 @@ const VirtualStudio: React.FC = () => {
         {userImage && (
           <p className="pose-status-line" role="status">
             {poseStatus === "loading" && (
-              <span className="pose-status-shimmer">Detecting body pose — AI is scanning…</span>
+              <span className="pose-status-shimmer">Detecting body pose  -  AI is scanning…</span>
             )}
             {garmentApplying && poseStatus === "ok" && (
-              <span className="pose-status-shimmer">Placing garment — almost there…</span>
+              <span className="pose-status-shimmer">Placing garment  -  almost there…</span>
             )}
             {poseStatus === "ok" &&
               !garmentApplying &&
               (selectedStyle
-                ? `Try-on: ${selectedStyle} — click again to show skeleton`
-                : "Body pose detected — pick an outfit to fit")}
-            {poseStatus === "none" && "No pose found — use a full-body photo"}
+                ? `Try-on: ${selectedStyle}  -  click again to show skeleton`
+                : "Body pose detected  -  pick an outfit to fit")}
+            {poseStatus === "none" && "No pose found  -  use a full-body photo"}
             {poseStatus === "error" && "Could not run pose detection"}
           </p>
         )}

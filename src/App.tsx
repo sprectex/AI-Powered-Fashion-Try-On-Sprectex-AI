@@ -12,6 +12,7 @@ import {
   OrderHistory,
   SingleProduct,
   SavedItems,
+  AdminProducts,
 } from "./pages";
 
 const router = createBrowserRouter([
@@ -31,6 +32,7 @@ const router = createBrowserRouter([
       { path: "saved-items", element: <SavedItems /> },
       { path: "checkout", element: <Checkout /> },
       { path: "product/:id", element: <SingleProduct /> },
+      { path: "admin/products", element: <AdminProducts /> },
     ],
   },
 ]);

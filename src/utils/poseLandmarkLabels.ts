@@ -1,5 +1,5 @@
 /**
- * Human-readable names for MediaPipe Pose Landmarker (BlazePose) — 33 landmarks, index order.
+ * Human-readable names for MediaPipe Pose Landmarker (BlazePose)  -  33 landmarks, index order.
  * @see https://ai.google.dev/edge/mediapipe/solutions/vision/pose_landmarker
  */
 export const POSE_LANDMARK_LABELS: readonly string[] = [

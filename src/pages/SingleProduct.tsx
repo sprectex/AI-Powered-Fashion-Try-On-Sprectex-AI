@@ -16,7 +16,11 @@ interface Product {
   category: string;
   stock: boolean;
   popularity?: number;
+  description?: string;
 }
+
+const SINGLE_PRODUCT_DESC_FALLBACK =
+  "Premium quality fabric with modern tailoring. Details and finish are chosen for comfort and longevity.";
 
 const SingleProduct = () => {
   const [products, setProducts] = useState<Product[]>([]);
@@ -97,7 +101,9 @@ const SingleProduct = () => {
           <Button mode="brown" text="Add to cart" onClick={handleAddToCart} />
           
           <div className="mt-5">
-            <Dropdown dropdownTitle="Description">Premium quality fabric with modern design.</Dropdown>
+            <Dropdown dropdownTitle="Description">
+              {singleProduct?.description?.trim() || SINGLE_PRODUCT_DESC_FALLBACK}
+            </Dropdown>
             <Dropdown dropdownTitle="Shipping">Estimated delivery: 3-5 business days.</Dropdown>
           </div>
         </div>

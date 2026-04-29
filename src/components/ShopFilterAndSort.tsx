@@ -18,7 +18,7 @@ const ShopFilterAndSort = ({
 
   return (
     <div className="flex justify-between items-center px-5 max-sm:flex-col max-sm:gap-5 my-8">
-      <p className="text-lg">Showing 1–{showingProducts} of {totalProducts} results</p>
+      <p className="text-lg">Showing 1-{showingProducts} of {totalProducts} results</p>
       <div className="flex gap-3 items-center min-w-[200px]">
         <p className="whitespace-nowrap">Sort by:</p>
         <StandardSelectInput 

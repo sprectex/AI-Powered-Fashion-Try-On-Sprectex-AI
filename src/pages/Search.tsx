@@ -8,7 +8,7 @@ import { useAppDispatch } from "../hooks";
 import { addProductToTheCart } from "../features/cart/cartSlice";
 import { type ShopCatalogProduct } from "../features/shop/shopSlice";
 import { HOME_COLLECTION_PRODUCTS } from "../components/HomeCollectionSection";
-import { SHOP_PAGE_PRODUCTS } from "./Shop";
+import customFetch from "../axios/custom";
 
 /** Shop catalogue row + optional multi-image set from home. */
 type SearchCatalogProduct = ShopCatalogProduct & { images?: string[] };
@@ -20,6 +20,7 @@ function toSearchCatalogProduct(p: {
   image: string;
   category: string;
   images?: string[];
+  description?: string;
 }): SearchCatalogProduct {
   const priceStr = p.price.trim().startsWith("$") ? p.price.trim() : `$${p.price.trim()}`;
   const raw = p.image.trim();
@@ -33,24 +34,16 @@ function toSearchCatalogProduct(p: {
     price: priceStr,
     image,
     category: p.category,
+    ...(p.description ? { description: p.description } : {}),
   };
   return p.images?.length ? { ...base, images: p.images } : base;
 }
-
-/**
- * Exactly Shop (12) + Home Autumn collection (6) = 18. No shopSlice / extra catalogue rows.
- * Order: shop first, then home (stable for “Featured” sort).
- */
-const SEARCH_CATALOG: SearchCatalogProduct[] = [
-  ...SHOP_PAGE_PRODUCTS.map(toSearchCatalogProduct),
-  ...HOME_COLLECTION_PRODUCTS.map(toSearchCatalogProduct),
-];
 
 const SORT_OPTIONS = [
   { value: "default", label: "Featured" },
   { value: "price-asc", label: "Price: Low to High" },
   { value: "price-desc", label: "Price: High to Low" },
-  { value: "name", label: "Name A–Z" },
+  { value: "name", label: "Name A-Z" },
 ] as const;
 
 type SortValue = (typeof SORT_OPTIONS)[number]["value"];
@@ -59,7 +52,7 @@ function parsePrice(price: string): number {
   return parseFloat(price.replace(/[$,]/g, "")) || 0;
 }
 
-/** Must exist under `public/assets/` — used if a catalogue path 404s. */
+/** Must exist under `public/assets/`  -  used if a catalogue path 404s. */
 const FALLBACK_PRODUCT_IMAGE = "/assets/tshirt.png";
 
 function productImageSrc(p: SearchCatalogProduct): string {
@@ -69,13 +62,6 @@ function productImageSrc(p: SearchCatalogProduct): string {
   return `/assets/${img}`;
 }
 
-const CATEGORY_CHIPS = [
-  "All",
-  ...Array.from(new Set(SEARCH_CATALOG.map((p) => p.category))).sort(),
-];
-
-const CATALOG_ORDER = new Map(SEARCH_CATALOG.map((p, i) => [p.id, i]));
-
 function sortChunk(chunk: SearchCatalogProduct[], sort: SortValue): SearchCatalogProduct[] {
   const arr = [...chunk];
   if (sort === "price-asc") {
@@ -84,10 +70,6 @@ function sortChunk(chunk: SearchCatalogProduct[], sort: SortValue): SearchCatalo
     arr.sort((a, b) => parsePrice(b.price) - parsePrice(a.price));
   } else if (sort === "name") {
     arr.sort((a, b) => a.title.localeCompare(b.title));
-  } else {
-    arr.sort(
-      (a, b) => (CATALOG_ORDER.get(a.id) ?? 0) - (CATALOG_ORDER.get(b.id) ?? 0)
-    );
   }
   return arr;
 }
@@ -104,6 +86,54 @@ const Search = () => {
     SORT_OPTIONS.some((o) => o.value === sortParam) ? sortParam : "default";
 
   const [draftQuery, setDraftQuery] = useState(queryFromUrl);
+  const [shopProducts, setShopProducts] = useState<SearchCatalogProduct[]>([]);
+
+  useEffect(() => {
+    const fetchShopProducts = async () => {
+      try {
+        const { data } = await customFetch.get<
+          Array<{
+            id: number | string;
+            title: string;
+            price: string;
+            image: string;
+            category: string;
+            images?: string[];
+            description?: string;
+          }>
+        >("/products");
+        if (Array.isArray(data)) {
+          const mapped = data
+            .map((p) =>
+              toSearchCatalogProduct({
+                ...p,
+                id: typeof p.id === "number" ? p.id : Number(p.id) || 0,
+              })
+            )
+            .filter((p) => p.id !== 0);
+          setShopProducts(mapped);
+        }
+      } catch {
+        setShopProducts([]);
+      }
+    };
+    fetchShopProducts();
+  }, []);
+
+  const searchCatalog = useMemo(() => {
+    const shopRows = shopProducts;
+    const homeRows = HOME_COLLECTION_PRODUCTS.map(toSearchCatalogProduct);
+    return [...shopRows, ...homeRows];
+  }, [shopProducts]);
+
+  const categoryChips = useMemo(
+    () => ["All", ...Array.from(new Set(searchCatalog.map((p) => p.category))).sort()],
+    [searchCatalog]
+  );
+  const catalogOrder = useMemo(
+    () => new Map(searchCatalog.map((p, i) => [p.id, i])),
+    [searchCatalog]
+  );
 
   useEffect(() => {
     setDraftQuery(queryFromUrl);
@@ -130,11 +160,11 @@ const Search = () => {
   const selectedCategory =
     categoryParam === "all"
       ? "All"
-      : CATEGORY_CHIPS.find((c) => c.toLowerCase() === categoryParam) ?? "All";
+      : categoryChips.find((c) => c.toLowerCase() === categoryParam) ?? "All";
 
   const filteredProducts = useMemo(() => {
     const q = draftQuery.trim().toLowerCase();
-    let list = [...SEARCH_CATALOG];
+    let list = [...searchCatalog];
 
     if (selectedCategory !== "All") {
       list = list.filter(
@@ -150,8 +180,13 @@ const Search = () => {
       );
     }
 
+    if (sort === "default") {
+      list.sort((a, b) => (catalogOrder.get(a.id) ?? 0) - (catalogOrder.get(b.id) ?? 0));
+      return list;
+    }
+
     return sortChunk(list, sort);
-  }, [draftQuery, selectedCategory, sort]);
+  }, [draftQuery, selectedCategory, sort, searchCatalog, catalogOrder]);
 
   const total = filteredProducts.length;
 
@@ -214,6 +249,7 @@ const Search = () => {
           price: product.price,
           image: product.image.replace(/^\/assets\//, ""),
           ...(product.images?.length ? { images: product.images } : {}),
+          ...(product.description ? { description: product.description } : {}),
         },
       },
     });
@@ -244,7 +280,7 @@ const Search = () => {
             Search <span className="italic font-light text-black/70">&amp; filter</span>
           </h1>
           <p className="text-sm text-black/50 max-w-xl">
-            Catalogue matches the Shop page ({SHOP_PAGE_PRODUCTS.length} items) plus the home Autumn collection ({HOME_COLLECTION_PRODUCTS.length} items) — {SEARCH_CATALOG.length} pieces total. Search by name, filter by category, or sort. Filters sync with the URL.
+            Catalogue matches the Shop page ({shopProducts.length} items) plus the home Autumn collection ({HOME_COLLECTION_PRODUCTS.length} items)  -  {searchCatalog.length} pieces total. Search by name, filter by category, or sort. Filters sync with the URL.
           </p>
         </div>
 
@@ -285,7 +321,7 @@ const Search = () => {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {CATEGORY_CHIPS.map((cat) => {
+                {categoryChips.map((cat) => {
                   const active =
                     cat === "All"
                       ? selectedCategory === "All"

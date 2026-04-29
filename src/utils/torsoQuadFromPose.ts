@@ -68,7 +68,7 @@ export function torsoQuadNormalized(
   const down = norm({ x: midH.x - midS.x, y: midH.y - midS.y });
 
   const shoulderPad = sLen * 0.055;
-  /** Toward nose / upper chest — aligns neckline with collarbone. */
+  /** Toward nose / upper chest  -  aligns neckline with collarbone. */
   const collarLift = sLen * 0.22;
   /** Large values blend shoulder→elbow and sit the top edge too low (mid-chest). */
   const armOpen = 0.05;

@@ -7,7 +7,7 @@ const VIRTUAL_TRY_ON_API = "https://api.lightxeditor.com/external/api/v2/aivirtu
 const ORDER_STATUS_API = "https://api.lightxeditor.com/external/api/v2/order-status";
 
 const MAX_IMAGE_BYTES = 5_242_880;
-/** Docs suggest ~15s average; real jobs often need longer — ~90s cap. */
+/** Docs suggest ~15s average; real jobs often need longer  -  ~90s cap. */
 const POLL_INTERVAL_MS = 3000;
 const MAX_STATUS_POLLS = 30;
 

@@ -1,41 +1,138 @@
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, Check, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "../hooks"; // Hook import karein
 import { addProductToTheCart } from "../features/cart/cartSlice"; // Action import karein
 import toast from "react-hot-toast";
+import customFetch from "../axios/custom";
+import { HOME_COLLECTION_PRODUCTS } from "../components/HomeCollectionSection";
 
 interface Product {
-  id: number;
+  id: number | string;
   title: string;
   price: string;
   image: string;
   category: string;
   images?: string[];
+  description?: string;
 }
 
-/** 12 items — keep in sync with Search (Shop + Home = 18). */
+/** 12 items  -  keep in sync with Search (Shop + Home = 18). */
 export const SHOP_PAGE_PRODUCTS: Product[] = [
   // TRADITIONAL WEAR
-  { id: 10, title: "Royal Pink Frok", price: "350", image: "pinkfrok.png", category: "TRADITIONAL WEAR" },
-  { id: 11, title: "Embellished Maksi", price: "180", image: "Premium.png", category: "TRADITIONAL WEAR" },
-  { id: 12, title: "Classic Lehnga", price: "550", image: "lehnga.png", category: "TRADITIONAL WEAR" },
+  {
+    id: 10,
+    title: "Royal Pink Frok",
+    price: "350",
+    image: "pinkfrok.png",
+    category: "TRADITIONAL WEAR",
+    description:
+      "Tiered frok in vivid pink with ornate accents - statement traditional wear for weddings and festive calendars.",
+  },
+  {
+    id: 11,
+    title: "Embellished Maksi",
+    price: "180",
+    image: "Premium.png",
+    category: "TRADITIONAL WEAR",
+    description:
+      "Embellished maksi with controlled shine and a structured bodice - grandeur that still lets you move comfortably.",
+  },
+  {
+    id: 12,
+    title: "Classic Lehnga",
+    price: "550",
+    image: "lehnga.png",
+    category: "TRADITIONAL WEAR",
+    description:
+      "Layered lehnga with rich volume and a timeless silhouette - the reception look you will wear on repeat.",
+  },
   // FORMAL WEAR
-  { id: 13, title: "Midnight Tuxedo", price: "499", image: "greylong.png", category: "FORMAL WEAR" },
-  { id: 14, title: "White Blazer", price: "145", image: "white.png", category: "FORMAL WEAR" },
-  { id: 15, title: "Charcoal Wool Blazer", price: "275", image: "blue.png", category: "FORMAL WEAR" },
+  {
+    id: 13,
+    title: "Midnight Tuxedo",
+    price: "499",
+    image: "greylong.png",
+    category: "FORMAL WEAR",
+    description:
+      "Tailored midnight tux with satin lapels - sharp lines for galas, dinners, and black-tie evenings.",
+  },
+  {
+    id: 14,
+    title: "White Blazer",
+    price: "145",
+    image: "white.png",
+    category: "FORMAL WEAR",
+    description:
+      "Crisp white blazer with a relaxed structure - pairs with denim or tailored trousers for elevated daytime dressing.",
+  },
+  {
+    id: 15,
+    title: "Charcoal Wool Blazer",
+    price: "275",
+    image: "blue.png",
+    category: "FORMAL WEAR",
+    description:
+      "Deep charcoal wool blazer - warm enough for commutes, polished enough for after-work plans.",
+  },
   // CASUAL WEAR
-  { id: 16, title: "Linen Day Dress", price: "120", image: "kurti1.png", category: "CASUAL WEAR" },
-  { id: 17, title: "Minimalist Tunic", price: "95", image: "kurti4.png", category: "CASUAL WEAR" },
-  { id: 18, title: "Knitted Cardigan", price: "110", image: "kurti3.png", category: "CASUAL WEAR" },
+  {
+    id: 16,
+    title: "Linen Day Dress",
+    price: "120",
+    image: "kurti1.png",
+    category: "CASUAL WEAR",
+    description:
+      "Light linen dress with an airy line - effortless for warm days, markets, and weekend travel.",
+  },
+  {
+    id: 17,
+    title: "Minimalist Tunic",
+    price: "95",
+    image: "kurti4.png",
+    category: "CASUAL WEAR",
+    description:
+      "Minimal tunic with quiet detailing - the easy piece that still feels considered.",
+  },
+  {
+    id: 18,
+    title: "Knitted Cardigan",
+    price: "110",
+    image: "kurti3.png",
+    category: "CASUAL WEAR",
+    description:
+      "Cozy knit with clean edges - layer over dresses or tees when the evening cools.",
+  },
   // PARTY WEAR
-  { id: 19, title: "Sequined Bodycon Dress", price: "299", image: "blackbodycon.png", category: "PARTY WEAR" },
-  { id: 20, title: "Emerald Velvet Wrap", price: "380", image: "redvelvet.png", category: "PARTY WEAR" },
-  { id: 21, title: "Ivory Satin Blouse", price: "420", image: "Silk.png", category: "PARTY WEAR" },
+  {
+    id: 19,
+    title: "Sequined Bodycon Dress",
+    price: "299",
+    image: "blackbodycon.png",
+    category: "PARTY WEAR",
+    description:
+      "Sequined bodycon that catches every light - built for celebrations that run past midnight.",
+  },
+  {
+    id: 20,
+    title: "Emerald Velvet Wrap",
+    price: "380",
+    image: "redvelvet.png",
+    category: "PARTY WEAR",
+    description:
+      "Jewel-toned velvet wrap with a plush drape - winter parties and formal tables alike.",
+  },
+  {
+    id: 21,
+    title: "Ivory Satin Blouse",
+    price: "420",
+    image: "Silk.png",
+    category: "PARTY WEAR",
+    description:
+      "Ivory satin blouse with liquid movement - elevates skirts, trousers, or layered under tailoring.",
+  },
 ];
-
-const categories = ["FORMAL WEAR", "CASUAL WEAR", "PARTY WEAR", "TRADITIONAL WEAR"];
 
 type ShopProductCardProps = {
   product: Product;
@@ -116,8 +213,35 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
 
 const Shop = () => {
   const [cartToast, setCartToast] = useState<{show: boolean, name: string}>({ show: false, name: "" });
+  const [products, setProducts] = useState<Product[]>(SHOP_PAGE_PRODUCTS);
   const navigate = useNavigate();
   const dispatch = useAppDispatch(); // Initialize dispatch
+  const homeIds = useMemo(
+    () => new Set(HOME_COLLECTION_PRODUCTS.map((p) => Number(p.id))),
+    []
+  );
+  const shopOnlyProducts = useMemo(
+    () => products.filter((p) => !homeIds.has(Number(p.id))),
+    [products, homeIds]
+  );
+  const categories = useMemo(
+    () => Array.from(new Set(shopOnlyProducts.map((p) => p.category))).sort(),
+    [shopOnlyProducts]
+  );
+
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const { data } = await customFetch.get<Product[]>("/products");
+        if (Array.isArray(data) && data.length > 0) {
+          setProducts(data);
+        }
+      } catch {
+        // Keep static list fallback.
+      }
+    };
+    fetchProducts();
+  }, []);
 
   const handleAddToCart = (product: Product) => {
     // 1. Redux store mein product bhejein
@@ -139,7 +263,19 @@ const Shop = () => {
   };
 
   const handleTryOn = (product: Product) => {
-    navigate("/quick-try-on", { state: { product } });
+    navigate("/quick-try-on", {
+      state: {
+        product: {
+          id: product.id,
+          title: product.title,
+          category: product.category,
+          price: product.price,
+          image: product.image,
+          ...(product.images?.length ? { images: product.images } : {}),
+          ...(product.description ? { description: product.description } : {}),
+        },
+      },
+    });
   };
 
   return (
@@ -160,7 +296,7 @@ const Shop = () => {
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-20">
-              {SHOP_PAGE_PRODUCTS.filter(p => p.category === cat).map((product) => (
+              {shopOnlyProducts.filter((p) => p.category === cat).map((product) => (
                 <ShopProductCard
                   key={product.id}
                   product={product}

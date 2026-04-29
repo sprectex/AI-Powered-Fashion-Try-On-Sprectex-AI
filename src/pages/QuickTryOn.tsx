@@ -29,7 +29,12 @@ type ProductState = {
   title: string;
   category?: string;
   price: string | number;
+  /** Per-piece copy from catalogue or API */
+  description?: string;
 };
+
+const DEFAULT_TRY_ON_DESCRIPTION =
+  "Sophisticated and timeless, this piece is crafted to flatter real silhouettes with elegant structure and refined drape.";
 
 type SavedItem = {
   id: string;
@@ -53,7 +58,7 @@ function getStyleImageUrlForTryOn(product: ProductState): string {
   return resolveCatalogueImageUrl(path);
 }
 
-/** LightX: 0 upper, 1 lower, 2 full — heuristic from title/category. */
+/** LightX: 0 upper, 1 lower, 2 full  -  heuristic from title/category. */
 function guessSegmentation(product: ProductState): LightxSegmentationType {
   const t = `${product.category ?? ""} ${product.title ?? ""}`.toLowerCase();
   if (/\b(jean|jeans|pant|trouser|skirt|short|bottom)\b/i.test(t)) return 1;
@@ -80,6 +85,14 @@ function normalizeAssetPath(rawPath: string): string {
   return `/assets/${rawPath.replace(/^\/?assets\//, "")}`;
 }
 
+/**
+ * Filenames like blackbodycon.png / BlackDress.png are already the black SKU.
+ * Appending "-black" would point at a non-existent asset and breaks LightX fetch.
+ */
+function isAlreadyBlackGarmentFilenameBase(base: string): boolean {
+  return /^black(?![.-])/i.test(base);
+}
+
 function buildColorImagePath(rawPath: string, colorKey: string): string {
   if (colorKey === "default") return normalizeAssetPath(rawPath);
   if (!rawPath || /^https?:\/\//i.test(rawPath)) return rawPath;
@@ -87,6 +100,9 @@ function buildColorImagePath(rawPath: string, colorKey: string): string {
   const dot = normalized.lastIndexOf(".");
   const base = dot > -1 ? normalized.slice(0, dot) : normalized;
   const ext = dot > -1 ? normalized.slice(dot) : ".png";
+  if (colorKey === "black" && isAlreadyBlackGarmentFilenameBase(base)) {
+    return normalizeAssetPath(normalized);
+  }
   return `/assets/${base}-${colorKey}${ext}`;
 }
 
@@ -111,6 +127,7 @@ const QuickTryOn: React.FC = () => {
     title: "Signature Collection",
     category: "Premium Wear",
     price: "$129.00",
+    description: DEFAULT_TRY_ON_DESCRIPTION,
   };
 
   const [userImg, setUserImg] = useState<string | null>(null);
@@ -155,13 +172,17 @@ const QuickTryOn: React.FC = () => {
   const startAI = async () => {
     if (!userImg) return toast.error("Please upload your photo first");
     setIsProcessing(true);
-    toast.loading("LightX try-on — often 15–90s, please wait…", { id: "quick-try-processing" });
+    toast.loading("LightX try-on  -  often 15-90s, please wait…", { id: "quick-try-processing" });
     try {
       const personRes = await fetch(userImg);
       const personBlob = await personRes.blob();
-      const styleImageUrl = /^https?:\/\//i.test(selectedColorBaseImage)
-        ? selectedColorBaseImage
-        : resolveCatalogueImageUrl(normalizeAssetPath(selectedColorBaseImage));
+      const stylePath =
+        previewGallery.length > 0
+          ? previewGallery[Math.min(activeThumb, previewGallery.length - 1)]
+          : normalizeAssetPath(selectedColorBaseImage);
+      const styleImageUrl = /^https?:\/\//i.test(stylePath)
+        ? stylePath
+        : resolveCatalogueImageUrl(normalizeAssetPath(stylePath));
       const { outputUrl } = await requestVirtualTryOn({
         personBlob,
         styleImageUrl,
@@ -405,8 +426,7 @@ const QuickTryOn: React.FC = () => {
           </div>
           <p className="qt-price">{displayPrice}</p>
           <p className="qt-description">
-            Sophisticated and timeless, this piece is crafted to flatter real
-            silhouettes with elegant structure and refined drape.
+            {productResolved.description?.trim() || DEFAULT_TRY_ON_DESCRIPTION}
           </p>
 
           <div className="qt-size-block">
