@@ -11,3 +11,5 @@ export { default as OrderConfirmation } from "./OrderConfirmation";
 export { default as OrderHistory } from "./OrderHistory";
 export { default as SavedItems } from "./SavedItems";
 export { default as AdminProducts } from "./AdminProducts";
+export { default as AdminOrders } from "./AdminOrders";
+export { default as AdminLogin } from "./AdminLogin";

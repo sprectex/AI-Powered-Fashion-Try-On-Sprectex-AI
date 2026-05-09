@@ -98,7 +98,13 @@ const AboutVirtualTryOn = () => {
           >
             {/* After Image */}
             <div className="absolute inset-0">
-              <img src="assets/after.png" alt="AI Result" className="w-full h-full object-cover" />
+              <img
+                src="assets/after.png"
+                alt="AI Result"
+                className="w-full h-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
 
             {/* Before Image */}
@@ -110,6 +116,8 @@ const AboutVirtualTryOn = () => {
                 src="assets/before.png" 
                 alt="Technical Input"
                 className="absolute inset-0 w-full h-full object-cover grayscale brightness-50"
+                loading="lazy"
+                decoding="async"
                 style={{ width: `${(100 / sliderPosition) * 100}%`, maxWidth: 'none' }} 
               />
             </div>

@@ -1,8 +1,51 @@
 import React, { useState } from "react";
 import { useAppSelector, useAppDispatch } from "../hooks";
-import { clearCart } from "../features/cart/cartSlice";
+import { clearCart, type CartProduct } from "../features/cart/cartSlice";
 import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
+import customFetch from "../axios/custom";
+import { getAvailableStock } from "../utils/stock";
+import { appendOrder, type StoredOrder } from "../utils/lamsahOrders";
+
+type ApiProduct = {
+  id: string | number;
+  stock?: number | boolean;
+  is_active?: boolean;
+};
+
+async function validateCheckoutStock(products: CartProduct[]): Promise<string | null> {
+  for (const item of products) {
+    try {
+      const { data } = await customFetch.get<ApiProduct>(
+        `/products/${encodeURIComponent(String(item.id))}`
+      );
+      const avail = getAvailableStock(data);
+      if (avail === 0) return `"${item.title}" is out of stock. Remove it or update quantities.`;
+      if (avail !== null && item.quantity > avail) {
+        return `Only ${avail} left for "${item.title}". Update your bag and try again.`;
+      }
+    } catch {
+      /* offline or static catalogue: skip strict check */
+    }
+  }
+  return null;
+}
+
+async function decrementCatalogStock(products: CartProduct[]) {
+  for (const item of products) {
+    try {
+      const { data } = await customFetch.get<ApiProduct>(
+        `/products/${encodeURIComponent(String(item.id))}`
+      );
+      if (typeof data.stock === "number" && Number.isFinite(data.stock)) {
+        const next = Math.max(0, Math.floor(data.stock) - item.quantity);
+        await customFetch.patch(`/products/${encodeURIComponent(String(item.id))}`, { stock: next });
+      }
+    } catch {
+      /* ignore */
+    }
+  }
+}
 
 const Checkout = () => {
   const { productsInCart, subtotal } = useAppSelector((state) => state.cart);
@@ -43,8 +86,14 @@ const Checkout = () => {
       }
     }
 
+    const stockErr = await validateCheckoutStock(productsInCart);
+    if (stockErr) {
+      toast.error(stockErr);
+      return;
+    }
+
     const orderId = `LM-${Math.random().toString(36).substr(2, 6).toUpperCase()}`;
-    const newOrder = {
+    const newOrder: StoredOrder = {
       id: orderId,
       userEmail: formData.emailAddress.toLowerCase(),
       orderDate: new Date().toISOString(),
@@ -52,12 +101,12 @@ const Checkout = () => {
       total: subtotal + 10,
       paymentMethod,
       customerDetails: formData,
+      status: "pending",
     };
 
     try {
-      // Save to History for retrieval
-      const history = JSON.parse(localStorage.getItem("lamsah_orders") || "[]");
-      localStorage.setItem("lamsah_orders", JSON.stringify([newOrder, ...history]));
+      appendOrder(newOrder);
+      await decrementCatalogStock(productsInCart);
 
       dispatch(clearCart());
       toast.success("Transaction Securely Processed");

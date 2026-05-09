@@ -9,6 +9,7 @@ import {
   updateProductQuantity,
 } from "../features/cart/cartSlice";
 import toast from "react-hot-toast";
+import { isLowStock } from "../utils/stock";
 
 const Cart = () => {
   const { productsInCart, subtotal } = useAppSelector((state) => state.cart);
@@ -48,6 +49,8 @@ const Cart = () => {
                       <img
                         src={product.image.startsWith('/assets/') ? product.image : `/assets/${product.image}`}
                         alt={product.title}
+                        loading="lazy"
+                        decoding="async"
                         className="h-32 w-24 md:h-48 md:w-36 object-cover object-center transition-transform duration-700 hover:scale-105"
                       />
                     </div>
@@ -57,7 +60,10 @@ const Cart = () => {
                         <div className="flex justify-between items-start">
                           <div>
                             <h3 className="text-xl md:text-2xl font-serif">
-                              <Link to={`/product/${product.id}`} className="text-black hover:text-black/70">
+                              <Link
+                                to={`/quick-try-on?productId=${encodeURIComponent(String(product.id))}`}
+                                className="text-black hover:text-black/70"
+                              >
                                 {product.title}
                               </Link>
                             </h3>
@@ -75,6 +81,7 @@ const Cart = () => {
                               type="number"
                               id={`quantity-${product.id}`}
                               min="1"
+                              max={product.stockQty ?? undefined}
                               className="w-10 bg-transparent text-sm focus:outline-none"
                               value={product?.quantity}
                               onChange={(e) => {
@@ -99,7 +106,7 @@ const Cart = () => {
                         </div>
                       </div>
 
-                      <div className="mt-4 flex items-center gap-2">
+                      <div className="mt-4 flex flex-wrap items-center gap-2">
                         {product?.stock ? (
                           <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-green-600">
                             <div className="h-1.5 w-1.5 rounded-full bg-green-600" /> In Stock
@@ -109,6 +116,11 @@ const Cart = () => {
                             <div className="h-1.5 w-1.5 rounded-full bg-red-500" /> Out of Stock
                           </div>
                         )}
+                        {typeof product.stockQty === "number" && isLowStock(product.stockQty) ? (
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                            Only {product.stockQty} left
+                          </span>
+                        ) : null}
                       </div>
                     </div>
                   </li>

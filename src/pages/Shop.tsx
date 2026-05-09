@@ -7,6 +7,7 @@ import { addProductToTheCart } from "../features/cart/cartSlice"; // Action impo
 import toast from "react-hot-toast";
 import customFetch from "../axios/custom";
 import { HOME_COLLECTION_PRODUCTS } from "../components/HomeCollectionSection";
+import { productToCartStockFields } from "../utils/stock";
 
 interface Product {
   id: number | string;
@@ -16,6 +17,8 @@ interface Product {
   category: string;
   images?: string[];
   description?: string;
+  stock?: number | boolean;
+  is_active?: boolean;
 }
 
 /** 12 items  -  keep in sync with Search (Shop + Home = 18). */
@@ -251,7 +254,7 @@ const Shop = () => {
       price: product.price.replace('$', ''), // Price se $ sign hata kar bhejein calculation ke liye
       image: product.image.replace('/assets/', ''), // Sirf image name bhejein
       quantity: 1,
-      stock: true
+      ...productToCartStockFields(product),
     }));
 
     // 2. Local Toast animation

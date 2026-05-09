@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import customFetch from "../axios/custom";
+import { ADMIN_SESSION_KEY } from "../utils/adminSession";
+import { getAvailableStock, isLowStock } from "../utils/stock";
 
 type ProductRecord = {
   id: number | string;
@@ -32,9 +35,6 @@ type ProductForm = {
   isActive: boolean;
 };
 
-const ADMIN_SESSION_KEY = "lamsah_admin_session";
-const ADMIN_PASSWORD = (import.meta.env.VITE_ADMIN_PANEL_PASSWORD as string | undefined)?.trim();
-
 const INITIAL_FORM: ProductForm = {
   title: "",
   price: "",
@@ -48,7 +48,7 @@ const INITIAL_FORM: ProductForm = {
   isActive: true,
 };
 
-function parseVariants(text: string): ProductRecord["color_variants"] {
+function parseVariants(text: string): NonNullable<ProductRecord["color_variants"]> {
   return text
     .split("\n")
     .map((line) => line.trim())
@@ -84,8 +84,7 @@ function toBlackVariantLines(csv: string): string[] {
 }
 
 const AdminProducts = () => {
-  const [authorized, setAuthorized] = useState(() => localStorage.getItem(ADMIN_SESSION_KEY) === "ok");
-  const [passwordInput, setPasswordInput] = useState("");
+  const navigate = useNavigate();
   const [products, setProducts] = useState<ProductRecord[]>([]);
   const [form, setForm] = useState<ProductForm>(INITIAL_FORM);
   const [editingId, setEditingId] = useState<number | string | null>(null);
@@ -113,8 +112,8 @@ const AdminProducts = () => {
   };
 
   useEffect(() => {
-    if (authorized) loadProducts();
-  }, [authorized]);
+    loadProducts();
+  }, []);
 
   const resetForm = () => {
     setForm(INITIAL_FORM);
@@ -189,27 +188,11 @@ const AdminProducts = () => {
     toast.success(`${blackOnly.length} black image name(s) auto-filled`);
   };
 
-  const onLogin = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!ADMIN_PASSWORD) {
-      toast.error("Missing VITE_ADMIN_PANEL_PASSWORD in env");
-      return;
-    }
-    if (passwordInput.trim() !== ADMIN_PASSWORD) {
-      toast.error("Wrong admin password");
-      return;
-    }
-    localStorage.setItem(ADMIN_SESSION_KEY, "ok");
-    setAuthorized(true);
-    setPasswordInput("");
-    toast.success("Admin unlocked");
-  };
-
   const onLogout = () => {
     localStorage.removeItem(ADMIN_SESSION_KEY);
-    setAuthorized(false);
     resetForm();
     setProducts([]);
+    navigate("/admin", { replace: true });
   };
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -296,34 +279,6 @@ const AdminProducts = () => {
     }
   };
 
-  if (!authorized) {
-    return (
-      <section className="min-h-screen bg-[#f2e8da] px-5 py-12">
-        <div className="mx-auto max-w-lg rounded-2xl border border-black/10 bg-white/70 p-6">
-          <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-black/40">Admin Only</p>
-          <h1 className="mt-2 text-3xl font-serif">Admin Login</h1>
-          {!ADMIN_PASSWORD ? (
-            <p className="mt-3 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              Missing `VITE_ADMIN_PANEL_PASSWORD` in `.env.local`.
-            </p>
-          ) : null}
-          <form onSubmit={onLogin} className="mt-4 space-y-3">
-            <input
-              type="password"
-              value={passwordInput}
-              onChange={(e) => setPasswordInput(e.target.value)}
-              placeholder="Admin password"
-              className="w-full rounded-lg border border-black/15 bg-white px-3 py-2"
-            />
-            <button className="w-full rounded-lg bg-black px-4 py-2 text-sm font-semibold text-white">
-              Unlock Admin Panel
-            </button>
-          </form>
-        </div>
-      </section>
-    );
-  }
-
   return (
     <section className="min-h-screen bg-[#f2e8da] px-5 py-10 md:px-12">
       <div className="mx-auto max-w-6xl">
@@ -333,12 +288,20 @@ const AdminProducts = () => {
           <p className="mt-2 text-sm text-black/60">
             CRUD products with image, gallery images, description, category, stock, and color variants.
           </p>
-          <button
-            onClick={onLogout}
-            className="mt-3 rounded-lg border border-black/20 px-3 py-1.5 text-xs hover:bg-black/5"
-          >
-            Logout Admin
-          </button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link
+              to="/admin/orders"
+              className="rounded-lg border border-black/20 px-3 py-1.5 text-xs hover:bg-black/5"
+            >
+              Orders
+            </Link>
+            <button
+              onClick={onLogout}
+              className="rounded-lg border border-black/20 px-3 py-1.5 text-xs hover:bg-black/5"
+            >
+              Logout Admin
+            </button>
+          </div>
         </div>
 
         <form onSubmit={onSubmit} className="grid gap-4 rounded-2xl border border-black/10 bg-white/70 p-5 md:grid-cols-2">
@@ -375,6 +338,8 @@ const AdminProducts = () => {
                 <img
                   src={assetUrl(form.image)}
                   alt="main preview"
+                  loading="lazy"
+                  decoding="async"
                   className="h-20 w-16 rounded border border-black/10 object-cover bg-[#ebe1d1]"
                 />
               ) : null}
@@ -387,6 +352,8 @@ const AdminProducts = () => {
                     key={img}
                     src={assetUrl(img)}
                     alt={img}
+                    loading="lazy"
+                    decoding="async"
                     className="h-20 w-16 rounded border border-black/10 object-cover bg-[#ebe1d1]"
                   />
                 ))}
@@ -439,17 +406,29 @@ const AdminProducts = () => {
             <p className="p-5 text-sm text-black/60">No products found.</p>
           ) : (
             <div className="divide-y divide-black/10">
-              {sortedProducts.map((p) => (
+              {sortedProducts.map((p) => {
+                const avail = getAvailableStock({
+                  stock: typeof p.stock === "number" || typeof p.stock === "boolean" ? p.stock : undefined,
+                  is_active: p.is_active,
+                });
+                return (
                 <div key={String(p.id)} className="grid gap-3 px-4 py-4 md:grid-cols-[1fr_auto] md:items-center">
                   <div className="flex items-start gap-3">
                     <img
                       src={assetUrl(p.image)}
                       alt={p.title}
+                      loading="lazy"
+                      decoding="async"
                       className="h-16 w-12 shrink-0 rounded border border-black/10 object-cover bg-[#ebe1d1]"
                     />
                     <div>
                     <p className="text-base font-semibold">{p.title}</p>
                     <p className="text-xs text-black/60">{p.category} | {p.price}</p>
+                    {isLowStock(avail) ? (
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-amber-800">
+                        Low stock ({avail} left)
+                      </p>
+                    ) : null}
                     <p className="text-xs text-black/50">
                       image: {p.image} | gallery: {p.images?.length ?? 0} | variants: {p.color_variants?.length ?? 0}
                     </p>
@@ -460,7 +439,8 @@ const AdminProducts = () => {
                     <button onClick={() => onDelete(p.id)} className="rounded-md border border-red-300 px-3 py-1.5 text-xs text-red-700 hover:bg-red-50">Delete</button>
                   </div>
                 </div>
-              ))}
+              );
+              })}
             </div>
           )}
         </div>

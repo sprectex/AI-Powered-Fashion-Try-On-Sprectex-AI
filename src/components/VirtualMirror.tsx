@@ -34,7 +34,12 @@ const VirtualMirror = () => {
             className="arch-card"
           >
             <div className="arch-frame">
-              <img src="./assets/style3.png" alt="Style Left" />
+              <img
+                src="./assets/style3.png"
+                alt="Style Left"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
           </motion.div>
 
@@ -45,7 +50,12 @@ const VirtualMirror = () => {
             className="arch-card main-arch"
           >
             <div className="arch-frame">
-              <img src="./assets/style1.png" alt="Style Center" />
+              <img
+                src="./assets/style1.png"
+                alt="Style Center"
+                loading="lazy"
+                decoding="async"
+              />
               <button 
                 className="see-me-now-btn" 
                 onClick={() => navigate('/virtual-studio')}
@@ -62,7 +72,12 @@ const VirtualMirror = () => {
             className="arch-card"
           >
             <div className="arch-frame">
-              <img src="./assets/style2.png" alt="Style Right" />
+              <img
+                src="./assets/style2.png"
+                alt="Style Right"
+                loading="lazy"
+                decoding="async"
+              />
             </div>
           </motion.div>
         </div>

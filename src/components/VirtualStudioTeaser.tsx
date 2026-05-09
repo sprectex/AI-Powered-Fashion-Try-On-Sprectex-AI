@@ -158,6 +158,8 @@ const VirtualStudioTeaser: React.FC = () => {
                   src={posterSrc}
                   alt=""
                   className="absolute inset-0 h-full w-full object-cover"
+                  loading="lazy"
+                  decoding="async"
                   onError={() =>
                     setPosterSrc((prev) =>
                       prev === POSTER_SRC ? POSTER_FALLBACK : prev

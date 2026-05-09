@@ -1,6 +1,7 @@
 import { Outlet } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
+import FashionChatbot from "../components/FashionChatbot";
 import { ScrollToTop } from "../components";
 
 const HomeLayout = () => {
@@ -10,6 +11,7 @@ const HomeLayout = () => {
       <Header />
       <Outlet />
       <Footer />
+      <FashionChatbot />
     </>
   );
 };

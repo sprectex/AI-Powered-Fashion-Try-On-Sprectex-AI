@@ -20,7 +20,7 @@
     "axios": "^1.7.2",
     "concurrently": "^8.2.2",
     "framer-motion": "^12.34.5",
-    "json-server": "^1.0.0-beta.1",
+    "json-server": "^0.17.4",
     "lucide-react": "^0.575.0",
     "nanoid": "^5.0.7",
     "react": "^18.3.1",
@@ -31,6 +31,7 @@
     "react-router-dom": "^6.25.1"
   },
   "devDependencies": {
+    "@types/node": "^25.6.2",
     "@types/react": "^18.3.3",
     "@types/react-dom": "^18.3.0",
     "@typescript-eslint/eslint-plugin": "^7.15.0",

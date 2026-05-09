@@ -7,14 +7,16 @@ import WithSelectInputWrapper from "../utils/withSelectInputWrapper";
 import WithNumberInputWrapper from "../utils/withNumberInputWrapper";
 import { formatCategoryName } from "../utils/formatCategoryName";
 import toast from "react-hot-toast";
+import { productToCartStockFields } from "../utils/stock";
 
 interface Product {
-  id: number;
+  id: number | string;
   title: string;
   price: string;
   image: string;
   category: string;
-  stock: boolean;
+  stock: number | boolean;
+  is_active?: boolean;
   popularity?: number;
   description?: string;
 }
@@ -53,15 +55,15 @@ const SingleProduct = () => {
     if (singleProduct) {
       dispatch(
         addProductToTheCart({
-          id: Number(singleProduct.id), // Force to number
+          id: singleProduct.id,
           title: singleProduct.title,
-          price: String(singleProduct.price), // Force to string
+          price: String(singleProduct.price),
           image: singleProduct.image,
           quantity: quantity,
-          stock: Boolean(singleProduct.stock), // Force to boolean
           category: singleProduct.category,
           size,
           color,
+          ...productToCartStockFields(singleProduct),
         })
       );
       toast.success("Product added to the cart");
@@ -72,7 +74,13 @@ const SingleProduct = () => {
     <div className="max-w-screen-2xl mx-auto px-5 py-10">
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
         <div className="lg:col-span-2">
-          <img src={`/assets/${singleProduct?.image}`} alt={singleProduct?.title} className="w-full h-auto" />
+          <img
+            src={`/assets/${singleProduct?.image}`}
+            alt={singleProduct?.title}
+            className="w-full h-auto"
+            loading="lazy"
+            decoding="async"
+          />
         </div>
         <div className="flex flex-col gap-5">
           <h1 className="text-4xl font-bold">{singleProduct?.title}</h1>

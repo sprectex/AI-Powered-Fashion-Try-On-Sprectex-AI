@@ -34,6 +34,7 @@ const StyleShowcase: React.FC = () => {
               src="/assets/card.png"
               alt="Timeless Elegance Collection"
               className="showcase-image"
+              loading="lazy"
               decoding="async"
               fetchPriority="low"
             />
@@ -65,6 +66,7 @@ const StyleShowcase: React.FC = () => {
               src="/assets/hero.png"
               alt="Chic Style Virtual Try-on"
               className="showcase-image"
+              loading="lazy"
               decoding="async"
               fetchPriority="low"
             />

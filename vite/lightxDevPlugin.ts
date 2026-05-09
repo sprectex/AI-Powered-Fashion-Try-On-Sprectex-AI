@@ -134,7 +134,7 @@ async function pollOrderOutput(orderId: string, apiKey: string): Promise<string>
     const status = typeof b.status === "string" ? b.status.trim().toLowerCase() : "";
 
     if (status === "failed") {
-      throw new Error("LightX try-on order failed");
+      throw new Error("Virtual try-on could not be completed");
     }
 
     const out = extractOrderOutputUrl(b);
@@ -176,7 +176,8 @@ export function lightxDevPlugin(options: { apiKey?: string }): Plugin {
           res.setHeader("Content-Type", "application/json");
           res.end(
             JSON.stringify({
-              error: "LIGHTX_API_KEY is not set. Add it to .env.local (never commit keys).",
+              error:
+                "Virtual try-on is not configured. Add your API key to .env.local (see .env.example).",
             })
           );
           return;
@@ -256,7 +257,7 @@ export function lightxDevPlugin(options: { apiKey?: string }): Plugin {
             res.setHeader("Content-Type", "application/json");
             res.end(
               JSON.stringify({
-                error: "LightX virtual try-on request failed",
+                error: "Virtual try-on request failed",
                 detail: tryJson,
               })
             );
@@ -267,7 +268,7 @@ export function lightxDevPlugin(options: { apiKey?: string }): Plugin {
           if (!orderId) {
             res.statusCode = 502;
             res.setHeader("Content-Type", "application/json");
-            res.end(JSON.stringify({ error: "No orderId from LightX", detail: tryJson }));
+            res.end(JSON.stringify({ error: "No order id from try-on service", detail: tryJson }));
             return;
           }
 

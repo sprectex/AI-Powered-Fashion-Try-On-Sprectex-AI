@@ -1,4 +1,4 @@
-import { RouterProvider, createBrowserRouter } from "react-router-dom";
+import { Navigate, RouterProvider, createBrowserRouter } from "react-router-dom";
 import {
   HomeLayout,
   Landing,
@@ -13,7 +13,18 @@ import {
   SingleProduct,
   SavedItems,
   AdminProducts,
+  AdminOrders,
+  AdminLogin,
 } from "./pages";
+import { isAdminSessionActive } from "./utils/adminSession";
+
+const RequireAdmin = ({ children }: { children: JSX.Element }) => {
+  if (!isAdminSessionActive()) {
+    return <Navigate to="/admin" replace />;
+  }
+
+  return children;
+};
 
 const router = createBrowserRouter([
   {
@@ -32,7 +43,23 @@ const router = createBrowserRouter([
       { path: "saved-items", element: <SavedItems /> },
       { path: "checkout", element: <Checkout /> },
       { path: "product/:id", element: <SingleProduct /> },
-      { path: "admin/products", element: <AdminProducts /> },
+      { path: "admin", element: <AdminLogin /> },
+      {
+        path: "admin/products",
+        element: (
+          <RequireAdmin>
+            <AdminProducts />
+          </RequireAdmin>
+        ),
+      },
+      {
+        path: "admin/orders",
+        element: (
+          <RequireAdmin>
+            <AdminOrders />
+          </RequireAdmin>
+        ),
+      },
     ],
   },
 ]);

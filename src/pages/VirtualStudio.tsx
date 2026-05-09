@@ -1,12 +1,13 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import type { NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { toast } from "react-hot-toast";
-import { Sparkles, RotateCcw, Download } from "lucide-react";
+import { Sparkles, RotateCcw, Download, MessageCircle, Mail, Facebook, Share2 } from "lucide-react";
 import { getPoseLandmarker } from "../utils/poseLandmarkerSingleton";
 import { paintPoseOverlay, clearPoseOverlay } from "../utils/paintPoseOverlay";
 import { paintGarmentWarp, clearGarmentCanvas } from "../utils/paintGarmentWarp";
 import type { HemMode } from "../utils/torsoQuadFromPose";
 import { requestVirtualTryOn, resolveCatalogueImageUrl, type LightxSegmentationType } from "../utils/lightxClient";
+import { canUseNativeShare, openFacebookShare } from "../utils/tryOnShareHelpers";
 import "./VirtualStudio.css";
 
 type PoseStatus = "idle" | "loading" | "ok" | "none" | "error";
@@ -252,7 +253,7 @@ const VirtualStudio: React.FC = () => {
     if (!item) return toast.error("Invalid outfit selection");
 
     setIsProcessing(true);
-    toast.loading("LightX try-on  -  often 15-90s, please wait…", { id: "processing" });
+    toast.loading("Creating your look… this may take up to a minute or two.", { id: "processing" });
 
     try {
       const personRes = await fetch(userImage);
@@ -278,12 +279,48 @@ const VirtualStudio: React.FC = () => {
   };
 
   const handleSave = () => {
-    if (!resultImage) return toast.error("Nothing to save yet");
+    const src = resultImage || userImage;
+    if (!src) return toast.error("Nothing to download yet");
     const link = document.createElement("a");
-    link.href = resultImage;
-    link.download = "Lamsah-AI-Look.png";
+    link.href = src;
+    link.download = resultImage ? "Lamsah-AI-Look.png" : "Lamsah-studio-photo.png";
     link.click();
-    toast.success("PNG saved to device");
+    toast.success("Saved to your device");
+  };
+
+  const getStudioPageUrl = () => `${window.location.origin}/virtual-studio`;
+
+  const buildStudioShare = () => {
+    const pageUrl = getStudioPageUrl();
+    const lines = ["I'm trying outfits in Lamsah Virtual Studio.", pageUrl];
+    if (selectedStyle) lines.splice(1, 0, `Outfit: ${selectedStyle}`);
+    return { subject: "Lamsah Virtual Studio", body: lines.join("\n\n") };
+  };
+
+  const openWhatsAppShare = () => {
+    const { body } = buildStudioShare();
+    window.open(`https://wa.me/?text=${encodeURIComponent(body)}`, "_blank", "noopener,noreferrer");
+  };
+
+  const openEmailShare = () => {
+    const { subject, body } = buildStudioShare();
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const handleFacebookShare = () => {
+    openFacebookShare(getStudioPageUrl());
+  };
+
+  const handleNativeShare = async () => {
+    if (!canUseNativeShare()) return;
+    const url = getStudioPageUrl();
+    const { subject, body } = buildStudioShare();
+    try {
+      await navigator.share({ title: subject, text: body, url });
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
+      toast.error("Could not open share");
+    }
   };
 
   const aiWorking =
@@ -307,7 +344,7 @@ const VirtualStudio: React.FC = () => {
               className={`style-card ${selectedStyle === item.name ? "active" : ""}`}
               onClick={() => handleStyleSelect(item.name)}
             >
-              <img src={item.image} alt={item.name} />
+              <img src={item.image} alt={item.name} loading="lazy" decoding="async" />
               <span>{item.name}</span>
             </div>
           ))}
@@ -325,7 +362,12 @@ const VirtualStudio: React.FC = () => {
           >
             {uploadedDress ? (
               <>
-                <img src={uploadedDress.image} alt={uploadedDress.name} />
+                <img
+                  src={uploadedDress.image}
+                  alt={uploadedDress.name}
+                  loading="lazy"
+                  decoding="async"
+                />
                 <span>{uploadedDress.name}</span>
                 <button
                   type="button"
@@ -376,6 +418,8 @@ const VirtualStudio: React.FC = () => {
                 src={resultImage || userImage}
                 className="main-preview"
                 alt="User Preview"
+                loading="eager"
+                decoding="async"
                 onLoad={() => {
                   void runPoseOnPreview();
                 }}
@@ -442,29 +486,112 @@ const VirtualStudio: React.FC = () => {
           </p>
         )}
 
-        <div className="control-bar">
+        <div className="vs-control-stack">
           <button
-            className="btn-icon"
-            title="Reset"
-            onClick={() => {
-              if (userImage) URL.revokeObjectURL(userImage);
-              landmarksRef.current = null;
-              if (poseCanvasRef.current) clearPoseOverlay(poseCanvasRef.current);
-              if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
-              setPoseStatus("idle");
-              setUserImage(null);
-              setSelectedStyle(null);
-              setResultImage(null);
-            }}
+            type="button"
+            className="vs-generate-btn"
+            onClick={handleProcess}
+            disabled={isProcessing}
           >
-            <RotateCcw size={20} />
+            <Sparkles size={15} strokeWidth={2} />
+            {isProcessing ? "Styling…" : "Generate AI Look"}
           </button>
-          <button className="btn-main" onClick={handleProcess} disabled={isProcessing}>
-            <Sparkles size={18} /> {isProcessing ? "Styling..." : "Generate AI Look"}
-          </button>
-          <button className="btn-icon" title="Save PNG" onClick={handleSave}>
-            <Download size={20} />
-          </button>
+
+          <div className="vs-preview-actions" role="group" aria-label="Photo and sharing actions">
+            <div className="vs-action-toolbar">
+              <button
+                type="button"
+                className="vs-action-btn vs-action-btn--reset"
+                onClick={() => {
+                  if (userImage) URL.revokeObjectURL(userImage);
+                  landmarksRef.current = null;
+                  if (poseCanvasRef.current) clearPoseOverlay(poseCanvasRef.current);
+                  if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
+                  setPoseStatus("idle");
+                  setUserImage(null);
+                  setSelectedStyle(null);
+                  setResultImage(null);
+                }}
+                aria-label="Clear photo, pose, and generated look"
+              >
+                <span className="vs-action-btn__icon" aria-hidden>
+                  <RotateCcw size={15} strokeWidth={2} />
+                </span>
+                <span className="vs-action-btn__label">Reset</span>
+              </button>
+              <button
+                type="button"
+                className="vs-action-btn vs-action-btn--save"
+                onClick={handleSave}
+                disabled={!userImage && !resultImage}
+                aria-label="Download image"
+              >
+                <span className="vs-action-btn__icon" aria-hidden>
+                  <Download size={15} strokeWidth={2} />
+                </span>
+                <span className="vs-action-btn__label">Download</span>
+              </button>
+            </div>
+            <div className="vs-action-share">
+              <span className="vs-action-share__kicker">Share</span>
+              <div className="vs-action-share__grid">
+                <button
+                  type="button"
+                  className="vs-action-btn vs-action-btn--whatsapp"
+                  onClick={openWhatsAppShare}
+                  disabled={!userImage && !resultImage}
+                  title="Share via WhatsApp"
+                  aria-label="Share via WhatsApp"
+                >
+                  <span className="vs-action-btn__icon" aria-hidden>
+                    <MessageCircle size={15} strokeWidth={2} />
+                  </span>
+                  <span className="vs-action-btn__label">WhatsApp</span>
+                </button>
+                <button
+                  type="button"
+                  className="vs-action-btn vs-action-btn--email"
+                  onClick={openEmailShare}
+                  disabled={!userImage && !resultImage}
+                  title="Share via email"
+                  aria-label="Share via email"
+                >
+                  <span className="vs-action-btn__icon" aria-hidden>
+                    <Mail size={15} strokeWidth={2} />
+                  </span>
+                  <span className="vs-action-btn__label">Email</span>
+                </button>
+                <button
+                  type="button"
+                  className="vs-action-btn vs-action-btn--facebook vs-action-btn--span2"
+                  onClick={handleFacebookShare}
+                  disabled={!userImage && !resultImage}
+                  title="Share on Facebook"
+                  aria-label="Share on Facebook"
+                >
+                  <span className="vs-action-btn__icon" aria-hidden>
+                    <Facebook size={15} strokeWidth={2} />
+                  </span>
+                  <span className="vs-action-btn__label">Facebook</span>
+                </button>
+                {canUseNativeShare() && (
+                  <button
+                    type="button"
+                    className="vs-action-btn vs-action-btn--native vs-action-btn--span2"
+                    onClick={handleNativeShare}
+                    disabled={!userImage && !resultImage}
+                    title="Share using your device"
+                    aria-label="Share using your device"
+                  >
+                    <span className="vs-action-btn__icon" aria-hidden>
+                      <Share2 size={15} strokeWidth={2} />
+                    </span>
+                    <span className="vs-action-btn__label">Share sheet</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
         </main>
 
@@ -478,7 +605,7 @@ const VirtualStudio: React.FC = () => {
           {recentTries.length === 0 ? <p className="muted-text">No history available</p> : 
             recentTries.map((img, i) => (
               <div key={i} className="history-item">
-                <img src={img} alt="Recent Try" />
+                <img src={img} alt="Recent Try" loading="lazy" decoding="async" />
               </div>
             ))
           }
@@ -539,6 +666,8 @@ const VirtualStudio: React.FC = () => {
                 src={mannequinImage}
                 alt="AI mannequin preview"
                 className="mannequin-image"
+                loading="eager"
+                decoding="async"
                 style={{
                   transform: `perspective(1300px) rotateY(${mannequinYaw}deg) scale(${mannequinZoom})`,
                 }}

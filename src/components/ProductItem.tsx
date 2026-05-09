@@ -18,16 +18,22 @@ const ProductItem = ({
   popularity: number;
   stock: number;
 }) => {
+  const tryOnTo = `/quick-try-on?productId=${encodeURIComponent(id)}`;
   return (
     <div className="w-[400px] flex flex-col gap-2 justify-center max-md:w-[300px]">
       <Link
-        to={`/product/${id}`}
+        to={tryOnTo}
         className="w-full h-[300px] max-md:h-[200px] overflow-hidden"
       >
-        <img src={`/assets/${image}`} alt={title} />
+        <img
+          src={`/assets/${image}`}
+          alt={title}
+          loading="lazy"
+          decoding="async"
+        />
       </Link>
       <Link
-        to={`/product/${id}`}
+        to={tryOnTo}
         className="text-black text-center text-3xl tracking-[1.02px] max-md:text-2xl"
       >
         <h2>{title}</h2>
@@ -40,16 +46,16 @@ const ProductItem = ({
       </p>
       <div className="w-full flex flex-col gap-1">
         <Link
-          to={`/product/${id}`}
+          to={tryOnTo}
           className="text-white bg-secondaryBrown text-center text-xl font-normal tracking-[0.6px] leading-[72px] w-full h-12 flex items-center justify-center max-md:text-base"
         >
-          View product
+          Quick try-on
         </Link>
         <Link
-          to={`/product/${id}`}
+          to={tryOnTo}
           className="bg-white text-black text-center text-xl border border-[rgba(0, 0, 0, 0.40)] font-normal tracking-[0.6px] leading-[72px] w-full h-12 flex items-center justify-center max-md:text-base"
         >
-          Learn more
+          Open dress
         </Link>
       </div>
     </div>

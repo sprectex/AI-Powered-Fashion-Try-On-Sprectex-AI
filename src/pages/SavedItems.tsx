@@ -105,6 +105,8 @@ const SavedItems = () => {
                     src={item.image}
                     alt={item.title}
                     className="h-full w-full object-cover"
+                    loading="lazy"
+                    decoding="async"
                   />
                 </div>
                 <div className="space-y-3 p-5">

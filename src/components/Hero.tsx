@@ -42,7 +42,13 @@ const Hero: React.FC = () => {
           transition={{ duration: 1, delay: 0.7, ease: "easeOut" }}
           className="hero-image-left"
         >
-          <img src="/assets/hero2.png" alt="Elegant outfit" />
+          <img
+            src="/assets/hero2.png"
+            alt="Elegant outfit"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+          />
         </motion.div>
       </div>
 
@@ -54,7 +60,13 @@ const Hero: React.FC = () => {
           transition={{ duration: 1.2, delay: 0.2 }}
           className="circle-image shadow-premium"
         >
-          <img src="/assets/hero1.png" alt="Fashion close-up" />
+          <img
+            src="/assets/hero1.png"
+            alt="Fashion close-up"
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+          />
         </motion.div>
 
         <motion.p 

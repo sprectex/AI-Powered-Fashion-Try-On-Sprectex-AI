@@ -8,10 +8,16 @@ import { useAppDispatch } from "../hooks";
 import { addProductToTheCart } from "../features/cart/cartSlice";
 import { type ShopCatalogProduct } from "../features/shop/shopSlice";
 import { HOME_COLLECTION_PRODUCTS } from "../components/HomeCollectionSection";
+import { SHOP_PAGE_PRODUCTS } from "./Shop";
 import customFetch from "../axios/custom";
+import { productToCartStockFields } from "../utils/stock";
 
 /** Shop catalogue row + optional multi-image set from home. */
-type SearchCatalogProduct = ShopCatalogProduct & { images?: string[] };
+type SearchCatalogProduct = ShopCatalogProduct & {
+  images?: string[];
+  stock?: number | boolean;
+  is_active?: boolean;
+};
 
 function toSearchCatalogProduct(p: {
   id: number;
@@ -86,7 +92,13 @@ const Search = () => {
     SORT_OPTIONS.some((o) => o.value === sortParam) ? sortParam : "default";
 
   const [draftQuery, setDraftQuery] = useState(queryFromUrl);
-  const [shopProducts, setShopProducts] = useState<SearchCatalogProduct[]>([]);
+  /** Raw /products API rows (empty if fetch failed — then we use static shop list like Shop.tsx). */
+  const [apiShopProducts, setApiShopProducts] = useState<SearchCatalogProduct[]>([]);
+
+  const homeIds = useMemo(
+    () => new Set(HOME_COLLECTION_PRODUCTS.map((p) => Number(p.id))),
+    []
+  );
 
   useEffect(() => {
     const fetchShopProducts = async () => {
@@ -100,31 +112,50 @@ const Search = () => {
             category: string;
             images?: string[];
             description?: string;
+            stock?: number | boolean;
+            is_active?: boolean;
           }>
         >("/products");
         if (Array.isArray(data)) {
           const mapped = data
-            .map((p) =>
-              toSearchCatalogProduct({
+            .map((p) => ({
+              ...toSearchCatalogProduct({
                 ...p,
                 id: typeof p.id === "number" ? p.id : Number(p.id) || 0,
-              })
-            )
+              }),
+              stock: p.stock,
+              is_active: p.is_active,
+            }))
             .filter((p) => p.id !== 0);
-          setShopProducts(mapped);
+          setApiShopProducts(mapped);
         }
       } catch {
-        setShopProducts([]);
+        setApiShopProducts([]);
       }
     };
     fetchShopProducts();
   }, []);
 
   const searchCatalog = useMemo(() => {
-    const shopRows = shopProducts;
     const homeRows = HOME_COLLECTION_PRODUCTS.map(toSearchCatalogProduct);
-    return [...shopRows, ...homeRows];
-  }, [shopProducts]);
+    const shopSource: SearchCatalogProduct[] =
+      apiShopProducts.length > 0
+        ? apiShopProducts
+        : SHOP_PAGE_PRODUCTS.map((p) =>
+            toSearchCatalogProduct({
+              id: typeof p.id === "number" ? p.id : Number(p.id) || 0,
+              title: p.title,
+              price: p.price,
+              image: p.image.replace(/^\/?assets\//, ""),
+              category: p.category,
+              ...(p.images?.length ? { images: p.images } : {}),
+              ...(p.description ? { description: p.description } : {}),
+            })
+          ).filter((p) => p.id !== 0);
+
+    const shopOnlyRows = shopSource.filter((p) => !homeIds.has(Number(p.id)));
+    return [...homeRows, ...shopOnlyRows];
+  }, [apiShopProducts, homeIds]);
 
   const categoryChips = useMemo(
     () => ["All", ...Array.from(new Set(searchCatalog.map((p) => p.category))).sort()],
@@ -233,7 +264,7 @@ const Search = () => {
         price: product.price.replace("$", ""),
         image: product.image.replace(/^\/assets\//, ""),
         quantity: 1,
-        stock: true,
+        ...productToCartStockFields(product),
       })
     );
     toast.success(`${product.title} added to bag!`);
@@ -280,7 +311,10 @@ const Search = () => {
             Search <span className="italic font-light text-black/70">&amp; filter</span>
           </h1>
           <p className="text-sm text-black/50 max-w-xl">
-            Catalogue matches the Shop page ({shopProducts.length} items) plus the home Autumn collection ({HOME_COLLECTION_PRODUCTS.length} items)  -  {searchCatalog.length} pieces total. Search by name, filter by category, or sort. Filters sync with the URL.
+            Full catalogue: home collection ({HOME_COLLECTION_PRODUCTS.length}) plus shop-only pieces (
+            {Math.max(0, searchCatalog.length - HOME_COLLECTION_PRODUCTS.length)}) —{" "}
+            <strong className="text-black/70">{searchCatalog.length}</strong> total. Same split as Shop + Home.
+            Search by name, filter by category, or sort. Filters sync with the URL.
           </p>
         </div>
 
@@ -393,13 +427,16 @@ const Search = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-x-12 gap-y-20">
             {filteredProducts.map((product) => (
               <motion.div
-                key={product.id}
+                key={`${String(product.id)}-${product.title}`}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
                 className="group"
               >
-                <Link to={`/product/${product.id}`} className="block">
+                <Link
+                  to={`/quick-try-on?productId=${encodeURIComponent(String(product.id))}`}
+                  className="block"
+                >
                   <div className="relative aspect-[3/4] overflow-hidden bg-[#ebe1d1] mb-8">
                     <img
                       src={productImageSrc(product)}
@@ -439,7 +476,7 @@ const Search = () => {
 
                 <div className="flex justify-between items-start gap-4">
                   <div>
-                    <Link to={`/product/${product.id}`}>
+                    <Link to={`/quick-try-on?productId=${encodeURIComponent(String(product.id))}`}>
                       <h2 className="text-xl font-serif text-black mb-1 hover:underline">
                         {product.title}
                       </h2>

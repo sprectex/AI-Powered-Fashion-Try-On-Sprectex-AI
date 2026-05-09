@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-hot-toast";
+import customFetch from "../axios/custom";
+import rawDb from "../data/db.json";
 import {
   ArrowLeft,
   Sparkles,
@@ -12,6 +14,10 @@ import {
   Ruler,
   Shirt,
   X,
+  Mail,
+  MessageCircle,
+  Facebook,
+  Share2,
 } from "lucide-react";
 import { useAppDispatch } from "../hooks";
 import { addProductToTheCart } from "../features/cart/cartSlice";
@@ -20,6 +26,8 @@ import {
   resolveCatalogueImageUrl,
   type LightxSegmentationType,
 } from "../utils/lightxClient";
+import { productToCartStockFields } from "../utils/stock";
+import { canUseNativeShare, openFacebookShare } from "../utils/tryOnShareHelpers";
 import "./QuickTryOn.css";
 
 type ProductState = {
@@ -35,6 +43,38 @@ type ProductState = {
 
 const DEFAULT_TRY_ON_DESCRIPTION =
   "Sophisticated and timeless, this piece is crafted to flatter real silhouettes with elegant structure and refined drape.";
+
+const DEFAULT_TRY_ON_PRODUCT: ProductState = {
+  id: "signature-placeholder",
+  image: "pink.png",
+  title: "Signature Collection",
+  category: "Premium Wear",
+  price: "$129.00",
+  description: DEFAULT_TRY_ON_DESCRIPTION,
+};
+
+type DbProductRow = (typeof rawDb.products)[number];
+
+function recordToProductState(row: {
+  id: string | number;
+  title: string;
+  price: string | number;
+  image: string;
+  images?: string[];
+  category?: string;
+  description?: string;
+}): ProductState {
+  const img = typeof row.image === "string" ? row.image.replace(/^\/?assets\//, "") : String(row.image);
+  return {
+    id: row.id,
+    title: row.title,
+    category: row.category ?? "",
+    price: row.price,
+    image: img,
+    images: row.images,
+    description: row.description,
+  };
+}
 
 type SavedItem = {
   id: string;
@@ -118,17 +158,44 @@ async function imageExists(src: string): Promise<boolean> {
 const QuickTryOn: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const dispatch = useAppDispatch();
-  
-  const { product } = (location.state as { product?: ProductState } | null) || {};
-  const productResolved: ProductState = product ?? {
-    id: Date.now(),
-    image: "pink.png",
-    title: "Signature Collection",
-    category: "Premium Wear",
-    price: "$129.00",
-    description: DEFAULT_TRY_ON_DESCRIPTION,
-  };
+
+  const productIdFromQuery = searchParams.get("productId") ?? searchParams.get("id");
+  const { product: stateProduct } = (location.state as { product?: ProductState } | null) || {};
+  const [resolvedByQuery, setResolvedByQuery] = useState<ProductState | null>(null);
+
+  useEffect(() => {
+    if (!productIdFromQuery) {
+      setResolvedByQuery(null);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data } = await customFetch.get<DbProductRow>(`/products/${encodeURIComponent(productIdFromQuery)}`);
+        if (!cancelled && data && data.id != null) {
+          setResolvedByQuery(recordToProductState(data));
+          return;
+        }
+      } catch {
+        /* use bundled db */
+      }
+      const row = rawDb.products.find((p) => String(p.id) === String(productIdFromQuery));
+      if (!cancelled && row) {
+        setResolvedByQuery(recordToProductState(row));
+      } else if (!cancelled) {
+        setResolvedByQuery(null);
+        toast.error("Could not load that dress — check the link or pick an item from Shop.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [productIdFromQuery]);
+
+  const productResolved: ProductState =
+    resolvedByQuery ?? (productIdFromQuery ? undefined : stateProduct) ?? DEFAULT_TRY_ON_PRODUCT;
 
   const [userImg, setUserImg] = useState<string | null>(null);
   const [resultImage, setResultImage] = useState<string | null>(null);
@@ -172,7 +239,9 @@ const QuickTryOn: React.FC = () => {
   const startAI = async () => {
     if (!userImg) return toast.error("Please upload your photo first");
     setIsProcessing(true);
-    toast.loading("LightX try-on  -  often 15-90s, please wait…", { id: "quick-try-processing" });
+    toast.loading("Creating your look… this may take up to a minute or two.", {
+      id: "quick-try-processing",
+    });
     try {
       const personRes = await fetch(userImg);
       const personBlob = await personRes.blob();
@@ -209,21 +278,82 @@ const QuickTryOn: React.FC = () => {
     toast.success("Saved to gallery!");
   };
 
-  const handleAddToBag = () => {
+  const handleAddToBag = async () => {
+    let stockMeta: { stock: boolean; stockQty?: number } = { stock: true };
+    if (String(productResolved.id) !== "signature-placeholder") {
+      try {
+        const { data } = await customFetch.get<DbProductRow>(
+          `/products/${encodeURIComponent(String(productResolved.id))}`
+        );
+        stockMeta = productToCartStockFields(data as { stock?: number | boolean; is_active?: boolean });
+      } catch {
+        /* offline / static */
+      }
+    }
+    const cartId =
+      typeof productResolved.id === "number"
+        ? productResolved.id
+        : /^\d+$/.test(String(productResolved.id))
+          ? Number(productResolved.id)
+          : String(productResolved.id);
+
     dispatch(
       addProductToTheCart({
-        id:
-          typeof productResolved.id === "number"
-            ? productResolved.id
-            : Number(productResolved.id) || Date.now(),
+        id: cartId,
         title: productResolved.title,
         price: String(productResolved.price).replace("$", ""),
         image: normalizeAssetPath(selectedColorBaseImage).replace("/assets/", ""),
         quantity: 1,
-        stock: true,
+        category: productResolved.category,
+        ...stockMeta,
       })
     );
     toast.success(`${productResolved.title} added to bag! 🛍️`);
+  };
+
+  const getQuickTryPageUrl = () =>
+    `${window.location.origin}/quick-try-on?productId=${encodeURIComponent(productKey)}`;
+
+  const buildTryOnShare = () => {
+    const tryOnUrl = getQuickTryPageUrl();
+    const previewLine =
+      resultImage && /^https?:\/\//i.test(resultImage)
+        ? `AI try-on result: ${resultImage}`
+        : "Virtual try-on preview (open the link to see the piece).";
+    const body = [
+      `I tried on "${productResolved.title}" at Lamsah Mirror.`,
+      "",
+      previewLine,
+      "",
+      tryOnUrl,
+    ].join("\n");
+    return { body, subject: `My Lamsah try-on: ${productResolved.title}` };
+  };
+
+  const openWhatsAppShare = () => {
+    const { body } = buildTryOnShare();
+    window.open(`https://wa.me/?text=${encodeURIComponent(body)}`, "_blank", "noopener,noreferrer");
+  };
+
+  const openEmailShare = () => {
+    const { subject, body } = buildTryOnShare();
+    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const handleFacebookShare = () => {
+    openFacebookShare(getQuickTryPageUrl());
+  };
+
+  const handleNativeShare = async () => {
+    if (!canUseNativeShare()) return;
+    const url = getQuickTryPageUrl();
+    const { subject, body } = buildTryOnShare();
+    try {
+      await navigator.share({ title: subject, text: body, url });
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
+      toast.error("Could not open share");
+    }
   };
 
   const getAISize = () => {
@@ -394,7 +524,12 @@ const QuickTryOn: React.FC = () => {
                 onClick={() => setActiveThumb(idx)}
                 aria-label={`View image ${idx + 1}`}
               >
-                <img src={img} alt={`${productResolved.title} thumbnail`} />
+                <img
+                  src={img}
+                  alt={`${productResolved.title} thumbnail`}
+                  loading="lazy"
+                  decoding="async"
+                />
               </button>
             ))}
           </div>
@@ -559,26 +694,95 @@ const QuickTryOn: React.FC = () => {
             {isProcessing ? "Generating..." : "Generate AI Look"}
           </button>
 
-          <div className="qt-preview-actions">
-            <button
-              className="qt-ghost-icon-btn"
-              onClick={() => {
-                if (userImg) URL.revokeObjectURL(userImg);
-                setUserImg(null);
-                setResultImage(null);
-              }}
-            >
-              <RotateCcw size={16} />
-              Reset
-            </button>
-            <button
-              className="qt-ghost-icon-btn"
-              onClick={handleSave}
-              disabled={!userImg && !resultImage}
-            >
-              <Download size={16} />
-              Save
-            </button>
+          <div className="qt-preview-actions" role="group" aria-label="Photo and sharing actions">
+            <div className="qt-action-toolbar">
+              <button
+                type="button"
+                className="qt-action-btn qt-action-btn--reset"
+                onClick={() => {
+                  if (userImg) URL.revokeObjectURL(userImg);
+                  setUserImg(null);
+                  setResultImage(null);
+                }}
+                aria-label="Clear photo and generated look"
+              >
+                <span className="qt-action-btn__icon" aria-hidden>
+                  <RotateCcw size={15} strokeWidth={2} />
+                </span>
+                <span className="qt-action-btn__label">Reset</span>
+              </button>
+              <button
+                type="button"
+                className="qt-action-btn qt-action-btn--save"
+                onClick={handleSave}
+                disabled={!userImg && !resultImage}
+                aria-label="Download image"
+              >
+                <span className="qt-action-btn__icon" aria-hidden>
+                  <Download size={15} strokeWidth={2} />
+                </span>
+                <span className="qt-action-btn__label">Download</span>
+              </button>
+            </div>
+            <div className="qt-action-share">
+              <span className="qt-action-share__kicker">Share</span>
+              <div className="qt-action-share__grid">
+                <button
+                  type="button"
+                  className="qt-action-btn qt-action-btn--whatsapp"
+                  onClick={openWhatsAppShare}
+                  disabled={!userImg && !resultImage}
+                  title="Share via WhatsApp"
+                  aria-label="Share via WhatsApp"
+                >
+                  <span className="qt-action-btn__icon" aria-hidden>
+                    <MessageCircle size={15} strokeWidth={2} />
+                  </span>
+                  <span className="qt-action-btn__label">WhatsApp</span>
+                </button>
+                <button
+                  type="button"
+                  className="qt-action-btn qt-action-btn--email"
+                  onClick={openEmailShare}
+                  disabled={!userImg && !resultImage}
+                  title="Share via email"
+                  aria-label="Share via email"
+                >
+                  <span className="qt-action-btn__icon" aria-hidden>
+                    <Mail size={15} strokeWidth={2} />
+                  </span>
+                  <span className="qt-action-btn__label">Email</span>
+                </button>
+                <button
+                  type="button"
+                  className="qt-action-btn qt-action-btn--facebook qt-action-btn--span2"
+                  onClick={handleFacebookShare}
+                  disabled={!userImg && !resultImage}
+                  title="Share on Facebook"
+                  aria-label="Share on Facebook"
+                >
+                  <span className="qt-action-btn__icon" aria-hidden>
+                    <Facebook size={15} strokeWidth={2} />
+                  </span>
+                  <span className="qt-action-btn__label">Facebook</span>
+                </button>
+                {canUseNativeShare() && (
+                  <button
+                    type="button"
+                    className="qt-action-btn qt-action-btn--native qt-action-btn--span2"
+                    onClick={handleNativeShare}
+                    disabled={!userImg && !resultImage}
+                    title="Share using your device"
+                    aria-label="Share using your device"
+                  >
+                    <span className="qt-action-btn__icon" aria-hidden>
+                      <Share2 size={15} strokeWidth={2} />
+                    </span>
+                    <span className="qt-action-btn__label">Share sheet</span>
+                  </button>
+                )}
+              </div>
+            </div>
           </div>
 
           <div className="qt-highlights">
@@ -612,7 +816,11 @@ const QuickTryOn: React.FC = () => {
             <img
               src="/assets/sizeguide.png"
               alt="Size guide"
-              className="qt-sizeguide-image"
+              className="qt-sizeguide-image cursor-pointer"
+              title="Tap image to close"
+              loading="lazy"
+              decoding="async"
+              onClick={closeSizeGuide}
             />
           </div>
         </div>
