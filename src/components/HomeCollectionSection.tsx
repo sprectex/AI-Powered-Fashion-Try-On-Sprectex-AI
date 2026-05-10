@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { forwardRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShoppingBag, Check, Sparkles } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -84,17 +84,15 @@ type CollectionProductCardProps = {
   onTryOn: (product: Product) => void;
 };
 
-const CollectionProductCard: React.FC<CollectionProductCardProps> = ({
-  product,
-  onAddToCart,
-  onTryOn,
-}) => {
+const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardProps>(
+  function CollectionProductCard({ product, onAddToCart, onTryOn }, ref) {
   const gallery = product.images?.length ? product.images : [product.image];
   const [activeIdx, setActiveIdx] = useState(0);
   const displayFile = gallery[Math.min(activeIdx, gallery.length - 1)];
 
   return (
     <motion.div
+      ref={ref}
       layout
       initial={{ opacity: 0, y: 20 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -157,7 +155,9 @@ const CollectionProductCard: React.FC<CollectionProductCardProps> = ({
       </div>
     </motion.div>
   );
-};
+});
+
+CollectionProductCard.displayName = "CollectionProductCard";
 
 const HomeCollectionSection: React.FC = () => {
   const [showAll, setShowAll] = useState(false);
@@ -201,8 +201,8 @@ const HomeCollectionSection: React.FC = () => {
   };
 
   return (
-    <section className="w-full py-16 md:py-32 bg-[#f2e8da] relative overflow-hidden">
-      <div className="max-w-[1440px] mx-auto px-6 md:px-12">
+    <section className="w-full max-w-[100vw] py-16 md:py-32 bg-[#f2e8da] relative overflow-x-hidden">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
         
         {/* Header Section */}
         <div className="mb-12 md:mb-20">

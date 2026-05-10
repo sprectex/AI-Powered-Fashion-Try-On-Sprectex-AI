@@ -65,7 +65,7 @@ const Hero: React.FC = () => {
             alt="Fashion close-up"
             loading="eager"
             decoding="async"
-            fetchPriority="high"
+            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
           />
         </motion.div>
 
@@ -79,25 +79,47 @@ const Hero: React.FC = () => {
           finding your perfect fit in just a few clicks.
         </motion.p>
 
-        <div className="small-images">
-          <motion.img 
-            initial={{ opacity: 0, rotate: -15 }}
-            animate={{ opacity: 1, rotate: -6 }}
-            transition={{ delay: 1.2, duration: 0.8 }}
-            whileHover={{ rotate: 0, scale: 1.05 }}
-            src="/assets/laptop.png" 
-            alt="Laptop fashion" 
-            className="img-tilt"
-          />
-          <motion.img 
-            initial={{ opacity: 0, rotate: 15 }}
-            animate={{ opacity: 1, rotate: 6 }}
-            transition={{ delay: 1.4, duration: 0.8 }}
-            whileHover={{ rotate: 0, scale: 1.05 }}
-            src="/assets/mobile.png" 
-            alt="Mobile fashion" 
-            className="img-tilt"
-          />
+        <div className="small-images" aria-label="Shop on desktop and mobile">
+          <motion.div
+            className="hero-device-card hero-device-card--left"
+            initial={{ opacity: 0, y: 24, rotate: -10 }}
+            animate={{ opacity: 1, y: 0, rotate: -5.5 }}
+            transition={{ delay: 1.05, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{
+              rotate: -2,
+              y: -6,
+              scale: 1.03,
+              transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+            }}
+          >
+            <img
+              src="/assets/laptop.png"
+              alt="Virtual try-on on desktop"
+              className="hero-device-card__img"
+              loading="lazy"
+              decoding="async"
+            />
+          </motion.div>
+          <motion.div
+            className="hero-device-card hero-device-card--right"
+            initial={{ opacity: 0, y: 24, rotate: 10 }}
+            animate={{ opacity: 1, y: 0, rotate: 5.5 }}
+            transition={{ delay: 1.2, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+            whileHover={{
+              rotate: 2,
+              y: -6,
+              scale: 1.03,
+              transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
+            }}
+          >
+            <img
+              src="/assets/mobile.png"
+              alt="Virtual try-on on mobile"
+              className="hero-device-card__img"
+              loading="lazy"
+              decoding="async"
+            />
+          </motion.div>
         </div>
       </div>
     </section>

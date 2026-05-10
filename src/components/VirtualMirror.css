@@ -1,7 +1,8 @@
 .virtual-mirror-section {
   background-color: #f2e8da;
-  padding: clamp(60px, 8vw, 120px) 20px; /* Tablet/Mobile ke liye kam padding */
-  overflow: hidden;
+  padding: clamp(48px, 8vw, 120px) clamp(16px, 4vw, 24px);
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 .mirror-title {
@@ -14,13 +15,13 @@
 
 .mirror-grid {
   display: grid;
-  /* Mobile: 1 col, Tablet: 2 cols, Desktop: 3 cols */
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   justify-items: center;
   align-items: flex-end;
-  gap: 30px;
+  gap: clamp(20px, 4vw, 30px);
   max-width: 1200px;
   margin: 0 auto;
+  width: 100%;
 }
 
 .arch-card {

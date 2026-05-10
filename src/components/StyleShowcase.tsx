@@ -36,7 +36,7 @@ const StyleShowcase: React.FC = () => {
               className="showcase-image"
               loading="lazy"
               decoding="async"
-              fetchPriority="low"
+              {...({ fetchpriority: "low" } as React.ImgHTMLAttributes<HTMLImageElement>)}
             />
           </div>
         </motion.div>
@@ -68,7 +68,7 @@ const StyleShowcase: React.FC = () => {
               className="showcase-image"
               loading="lazy"
               decoding="async"
-              fetchPriority="low"
+              {...({ fetchpriority: "low" } as React.ImgHTMLAttributes<HTMLImageElement>)}
             />
           </div>
         </motion.div>
@@ -77,16 +77,19 @@ const StyleShowcase: React.FC = () => {
       <style>{`
         .style-showcase-wrapper {
           background: #f2e8da;
-          padding: clamp(60px, 10vw, 120px) 20px;
+          padding: clamp(48px, 10vw, 120px) clamp(14px, 4vw, 24px);
+          max-width: 100%;
+          overflow-x: hidden;
+          box-sizing: border-box;
         }
 
         .showcase-grid {
           display: grid;
-          /* Automatically switches from 2 columns to 1 on mobile */
-          grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-          gap: 25px;
+          grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+          gap: clamp(16px, 3vw, 25px);
           max-width: 1400px;
           margin: 0 auto;
+          width: 100%;
         }
 
         .showcase-card {
@@ -201,17 +204,17 @@ const StyleShowcase: React.FC = () => {
         }
 
         @media (max-width: 768px) {
-          .style-showcase-wrapper { padding: 60px 20px; }
-          .showcase-card { 
-            height: 500px; 
-            padding: 40px; 
+          .style-showcase-wrapper { padding: 48px clamp(14px, 4vw, 20px); }
+          .showcase-card {
+            height: min(500px, 85vh);
+            padding: clamp(24px, 6vw, 40px);
           }
-          .image-wrapper { width: 90%; height: 55%; }
+          .image-wrapper { width: 92%; height: 52%; }
         }
 
         @media (max-width: 480px) {
-          .showcase-card { height: 420px; }
-          .card-title { font-size: 2rem; }
+          .showcase-card { height: min(420px, 82vh); }
+          .card-title { font-size: clamp(1.65rem, 7vw, 2rem); }
           .premium-link { font-size: 10px; }
         }
       `}</style>

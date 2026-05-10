@@ -32,12 +32,12 @@ const AboutVirtualTryOn = () => {
       {/* Background Text */}
       <motion.div 
         style={{ y: textY }}
-        className="absolute top-10 md:top-20 right-4 md:right-10 text-[5rem] md:text-[12rem] font-serif italic text-black/[0.03] select-none pointer-events-none whitespace-nowrap"
+        className="absolute top-10 md:top-20 right-2 md:right-10 text-[clamp(3rem,14vw,12rem)] font-serif italic text-black/[0.03] select-none pointer-events-none max-w-[100vw] overflow-hidden text-right pr-2"
       >
         LAMSAH MIRROR
       </motion.div>
 
-      <div className="max-w-[1440px] mx-auto px-6 md:px-20 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center relative z-10">
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12 lg:px-20 grid grid-cols-1 lg:grid-cols-12 gap-10 sm:gap-12 lg:gap-16 items-center relative z-10 w-full min-w-0">
         
         {/* 1. DATA CONTENT (Appears first on Mobile) */}
         <motion.div
@@ -54,7 +54,7 @@ const AboutVirtualTryOn = () => {
             </span>
           </div>
 
-          <h2 className="text-5xl md:text-7xl lg:text-8xl font-serif text-black leading-[0.9] mb-8 md:mb-12 tracking-tighter">
+          <h2 className="text-[clamp(2.5rem,9vw,5rem)] md:text-7xl lg:text-8xl font-serif text-black leading-[0.9] mb-8 md:mb-12 tracking-tighter">
             Perfect <br /> 
             <span className="italic font-light">Simulation.</span>
           </h2>

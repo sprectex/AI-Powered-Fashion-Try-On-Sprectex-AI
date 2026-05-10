@@ -3,8 +3,6 @@ import { motion } from "framer-motion";
 
 /** Video served from `public/assets/video.mp4` → URL `/assets/video.mp4` */
 const VIDEO_SRC = "/assets/video.mp4";
-/** Flat lay / product still beside the reel */
-const IMAGE_SRC = "/assets/virtualstudio.png";
 
 const introEase = [0.22, 1, 0.36, 1] as const;
 
@@ -58,7 +56,7 @@ const VirtualStudioTeaser: React.FC = () => {
               transition: { staggerChildren: 0.1, delayChildren: 0.05 },
             },
           }}
-          className="flex flex-col gap-10 md:flex-row md:items-end md:justify-between md:gap-16 lg:gap-24"
+          className="flex w-full min-w-0 flex-col gap-10 md:flex-row md:items-end md:justify-between md:gap-16 lg:gap-24"
         >
           <motion.div
             variants={{
@@ -78,7 +76,7 @@ const VirtualStudioTeaser: React.FC = () => {
             </div>
             <h2
               id="virtual-studio-teaser-heading"
-              className="max-w-[14ch] font-serif text-[clamp(2.4rem,5.2vw,4.75rem)] leading-[1.02] tracking-[-0.02em] text-[#141414]"
+              className="w-full max-w-[min(100%,14ch)] font-serif text-[clamp(2rem,5.2vw,4.75rem)] leading-[1.02] tracking-[-0.02em] text-[#141414]"
             >
               Virtual Studio
               <span className="mt-1 block bg-gradient-to-r from-black/80 to-black/45 bg-clip-text font-light italic text-transparent">
@@ -98,7 +96,7 @@ const VirtualStudioTeaser: React.FC = () => {
                 transition: { duration: 0.85, ease: introEase, delay: 0.08 },
               },
             }}
-            className="max-w-[22rem] text-left text-[0.9375rem] font-light leading-[1.78] tracking-[0.01em] text-black/[0.48] antialiased md:max-w-[26rem] md:text-right md:text-[1.125rem] md:leading-[1.72] md:tracking-[0.015em]"
+            className="w-full min-w-0 max-w-[22rem] text-left text-[0.9375rem] font-light leading-[1.78] tracking-[0.01em] text-black/[0.48] antialiased md:max-w-[26rem] md:text-right md:text-[1.125rem] md:leading-[1.72] md:tracking-[0.015em]"
           >
             <span
               className="block text-[1.06em] font-normal italic leading-[1.62] tracking-[0.01em] text-black/[0.58] md:text-[1.08em]"
@@ -131,20 +129,8 @@ const VirtualStudioTeaser: React.FC = () => {
               className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] shadow-[inset_0_0_120px_rgba(0,0,0,0.35)]"
               aria-hidden
             />
-            <div className="relative isolate flex min-h-[50vh] w-full flex-col bg-[#080808] md:min-h-[62vh] md:flex-row lg:min-h-[70vh] xl:min-h-[76vh]">
-              {/* Flat lay — beside video on md+; compact strip above on small screens */}
-              <div className="relative z-[5] flex shrink-0 items-center justify-center border-b border-white/[0.06] bg-[#0c0c0c] px-6 py-8 md:w-[min(38%,440px)] md:border-b-0 md:border-r md:py-10 md:pl-8 md:pr-5 lg:py-12 lg:pl-10 lg:pr-6">
-                <img
-                  src={IMAGE_SRC}
-                  alt="Lilac wrap maxi dress for virtual try-on preview"
-                  className="h-auto max-h-[200px] w-auto max-w-[85vw] object-contain [filter:drop-shadow(0_18px_36px_rgba(0,0,0,0.5))] sm:max-h-[240px] md:max-h-[min(420px,52vh)] md:max-w-full"
-                  loading="lazy"
-                  decoding="async"
-                />
-              </div>
-
-              {/* Video — ~62% width on desktop (narrower than full-bleed) */}
-              <div className="relative min-h-[48vh] flex-1 min-w-0 md:min-h-0">
+            <div className="relative isolate min-h-[50vh] w-full bg-[#080808] md:min-h-[62vh] lg:min-h-[70vh] xl:min-h-[76vh]">
+              <div className="relative min-h-[50vh] w-full md:min-h-[62vh] lg:min-h-[70vh] xl:min-h-[76vh]">
                 {showVideo ? (
                   <video
                     className="absolute inset-0 h-full w-full object-cover [transform:translateZ(0)]"
@@ -165,7 +151,6 @@ const VirtualStudioTeaser: React.FC = () => {
                   <div className="absolute inset-0 bg-[#121212]" aria-hidden />
                 )}
 
-                {/* Grading — video column only */}
                 <div
                   className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_85%_65%_at_50%_45%,transparent_0%,rgba(0,0,0,0.22)_100%)]"
                   aria-hidden
@@ -184,7 +169,7 @@ const VirtualStudioTeaser: React.FC = () => {
                 />
               </div>
 
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-7 pt-28 sm:px-8 sm:pb-9 md:px-10 md:pb-10 md:pt-32 lg:px-12 lg:pb-12">
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-4 pb-6 pt-24 sm:px-8 sm:pb-9 md:px-10 md:pb-10 md:pt-32 lg:px-12 lg:pb-12">
                 <div className="mx-auto max-w-[1920px] border-t border-white/12 bg-gradient-to-t from-black/95 via-black/50 to-transparent pt-7 md:pt-8">
                   <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between md:gap-12">
                     <p className="max-w-2xl font-serif text-base italic leading-relaxed text-white/[0.92] [text-shadow:0_2px_24px_rgba(0,0,0,0.5)] md:text-lg lg:text-xl">

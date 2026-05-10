@@ -46,7 +46,7 @@ const SocialProof: React.FC = () => {
       />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-white/10" />
 
-      <div className="relative z-10 mx-auto max-w-[1440px] px-6 md:px-12">
+      <div className="relative z-10 mx-auto w-full max-w-[1440px] min-w-0 px-4 sm:px-6 md:px-12">
         <motion.div
           className="mb-12 text-center md:mb-16"
           initial={{ opacity: 0, y: 18 }}

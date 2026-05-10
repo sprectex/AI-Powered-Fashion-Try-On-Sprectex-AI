@@ -1,15 +1,20 @@
 .virtual-studio-page {
   min-height: 100vh;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   display: flex;
   flex-direction: column;
   gap: 20px;
   background: #f2e8da;
+  box-sizing: border-box;
 }
 
 /* First section — matches studio panels: cream page + frosted card, dot field + overlapping pic / video */
 .vs-intro {
-  padding: 12px 24px 0;
+  padding: 12px clamp(12px, 4vw, 24px) 0;
   box-sizing: border-box;
+  max-width: 100%;
 }
 
 .vs-intro__shell {
@@ -31,6 +36,7 @@
 
 .vs-intro__copy {
   text-align: left;
+  min-width: 0;
 }
 
 .vs-intro__title {
@@ -99,6 +105,7 @@
 
 .vs-intro__visual {
   position: relative;
+  min-width: 0;
   min-height: min(480px, 62vw);
   border-radius: 0;
   background: transparent;
@@ -213,10 +220,35 @@
   }
 
   .vs-intro__visual {
-    min-height: 380px;
+    min-height: auto;
     max-width: 100%;
     margin: 0 auto;
     width: 100%;
+  }
+
+  .vs-intro__cards {
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    width: 100%;
+    min-height: auto;
+    gap: clamp(18px, 5vw, 28px);
+    padding: clamp(12px, 3vw, 20px) clamp(4px, 2vw, 12px);
+  }
+
+  .vs-intro__card--pic {
+    width: min(260px, 76vw);
+    max-width: 100%;
+  }
+
+  .vs-intro__card--video {
+    width: 100%;
+    max-width: min(380px, 92vw);
+    margin: 0 auto;
+  }
+
+  .vs-intro__video {
+    border-radius: inherit;
   }
 }
 
@@ -232,28 +264,38 @@
   }
 
   .vs-intro__card--pic {
-    width: clamp(145px, 44vw, 200px);
+    width: min(240px, 82vw);
     margin-right: 0;
   }
 
   .vs-intro__card--video {
-    width: clamp(170px, 52vw, 240px);
+    max-width: min(360px, 94vw);
+    aspect-ratio: 3 / 4;
   }
 
-  .vs-intro__visual {
-    min-height: 320px;
+  .vs-intro__cards {
+    gap: 16px;
+    padding: 8px 0;
   }
 }
 
 .studio-30-50-20 {
   min-height: 88vh;
   display: grid;
-  grid-template-columns: 30% 50% 20%; /* Proportions Fixed */
+  grid-template-columns: minmax(220px, 30%) minmax(0, 1fr) minmax(180px, 20%);
   background: #f2e8da;
   padding: 24px;
   gap: 24px;
   box-sizing: border-box;
   overflow: hidden;
+}
+
+@media (max-width: 1280px) and (min-width: 1025px) {
+  .studio-30-50-20 {
+    grid-template-columns: minmax(200px, 28%) minmax(0, 1fr) minmax(160px, 22%);
+    gap: 18px;
+    padding: 18px;
+  }
 }
 
 /* PANELS */
@@ -310,7 +352,11 @@
   box-shadow: 0 10px 20px rgba(206, 183, 163, 0.2);
 }
 
-.style-card img { width: 100%; height: 280px; object-fit: cover; }
+.style-card img {
+  width: 100%;
+  height: clamp(160px, 28vw, 280px);
+  object-fit: cover;
+}
 .style-card span { display: block; padding: 12px; font-size: 12px; font-weight: 700; text-align: center; color: #333; }
 
 .style-card-upload {
@@ -1091,6 +1137,7 @@
     display: flex; /* Grid se Flex mein tabdeel */
     flex-direction: column; /* Vertical stack logic */
     height: auto; /* Fixed 100vh khatam taake scroll ho sake */
+    min-height: auto;
     overflow-y: auto;
     padding: 16px;
     gap: 20px;
@@ -1101,8 +1148,19 @@
   .panel-right, 
   .workspace-center {
     width: 100%;
-    max-height: none; 
-    order: unset;
+    max-height: none;
+  }
+
+  .studio-30-50-20 .workspace-center {
+    order: 1;
+  }
+
+  .studio-30-50-20 .panel-left {
+    order: 2;
+  }
+
+  .studio-30-50-20 .panel-right {
+    order: 3;
   }
 
   /* Mobile par Mirror Frame ki height adjust ki */
@@ -1170,5 +1228,80 @@
 
   .mannequin-controls {
     justify-content: center;
+  }
+}
+
+@media (max-width: 640px) {
+  .virtual-studio-page {
+    gap: 12px;
+  }
+
+  .vs-intro {
+    padding: 8px clamp(10px, 3vw, 16px) 0;
+  }
+
+  .vs-intro__shell {
+    padding: clamp(20px, 5vw, 28px) clamp(14px, 4vw, 20px);
+  }
+
+  .studio-30-50-20 {
+    padding: 12px;
+    gap: 16px;
+  }
+
+  .panel-left,
+  .panel-right {
+    padding: clamp(14px, 4vw, 22px);
+    border-radius: 22px;
+  }
+
+  .mirror-frame {
+    height: min(50vh, 400px);
+    border-radius: 20px;
+  }
+
+  .style-card img {
+    height: clamp(140px, 42vw, 220px);
+  }
+
+  .cards-grid {
+    gap: 10px;
+  }
+
+  .vs-preview {
+    padding: 0 clamp(10px, 3vw, 16px) 18px;
+  }
+
+  .vs-preview__shell {
+    padding: 18px 14px;
+    border-radius: 22px;
+  }
+
+  .vs-preview__stage-frame {
+    min-height: min(320px, 58vh);
+  }
+
+  .mannequin-stage {
+    min-height: min(280px, 52vh);
+  }
+
+  .vs-preview-actions {
+    padding: 12px;
+  }
+
+  .vs-action-btn__label {
+    white-space: normal;
+    text-align: center;
+    line-height: 1.2;
+  }
+
+  .pose-status-line {
+    font-size: 11px;
+    padding: 0 6px;
+    line-height: 1.45;
+  }
+
+  .vs-generate-btn {
+    min-height: 44px;
   }
 }
