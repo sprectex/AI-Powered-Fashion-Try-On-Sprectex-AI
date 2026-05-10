@@ -47,7 +47,7 @@ const Hero: React.FC = () => {
             alt="Elegant outfit"
             loading="eager"
             decoding="async"
-            fetchPriority="high"
+            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
           />
         </motion.div>
       </div>

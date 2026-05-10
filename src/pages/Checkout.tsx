@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
 import customFetch from "../axios/custom";
 import { getAvailableStock } from "../utils/stock";
-import { appendOrder, type StoredOrder } from "../utils/lamsahOrders";
+import type { StoredOrder } from "../utils/lamsahOrders";
 
 type ApiProduct = {
   id: string | number;
@@ -105,14 +105,14 @@ const Checkout = () => {
     };
 
     try {
-      appendOrder(newOrder);
+      await customFetch.post("/orders", newOrder);
       await decrementCatalogStock(productsInCart);
 
       dispatch(clearCart());
       toast.success("Transaction Securely Processed");
       navigate("/order-confirmation", { state: { orderId: orderId } });
-    } catch (error) {
-      toast.error("Error processing transaction");
+    } catch {
+      toast.error("Could not save order. Is the API running (npm run dev:api)?");
     }
   };
 

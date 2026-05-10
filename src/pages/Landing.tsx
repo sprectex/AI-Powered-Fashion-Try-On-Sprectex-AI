@@ -3,6 +3,7 @@ import {
   VirtualMirror,
   StyleShowcase,
   VirtualStudioTeaser,
+  AiModelGallery,
   HomeCollectionSection,
   SocialProof,
   AboutVirtualTryOn,
@@ -14,6 +15,7 @@ const Landing = () => {
       <Hero />
       <VirtualMirror />
       <VirtualStudioTeaser />
+      <AiModelGallery />
       <StyleShowcase />
       <HomeCollectionSection />
       <SocialProof />

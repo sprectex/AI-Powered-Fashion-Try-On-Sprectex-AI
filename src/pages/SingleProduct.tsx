@@ -8,6 +8,7 @@ import WithNumberInputWrapper from "../utils/withNumberInputWrapper";
 import { formatCategoryName } from "../utils/formatCategoryName";
 import toast from "react-hot-toast";
 import { productToCartStockFields } from "../utils/stock";
+import customFetch from "../axios/custom";
 
 interface Product {
   id: number | string;
@@ -38,14 +39,20 @@ const SingleProduct = () => {
 
   useEffect(() => {
     const fetchSingleProduct = async () => {
-      const response = await fetch(`http://localhost:3000/products/${params.id}`);
-      const data = await response.json();
-      setSingleProduct(data);
+      try {
+        const { data } = await customFetch.get<Product>(`/products/${params.id}`);
+        setSingleProduct(data);
+      } catch {
+        setSingleProduct(null);
+      }
     };
     const fetchProducts = async () => {
-      const response = await fetch("http://localhost:3000/products");
-      const data = await response.json();
-      setProducts(data);
+      try {
+        const { data } = await customFetch.get<Product[]>("/products");
+        setProducts(Array.isArray(data) ? data : []);
+      } catch {
+        setProducts([]);
+      }
     };
     fetchSingleProduct();
     fetchProducts();

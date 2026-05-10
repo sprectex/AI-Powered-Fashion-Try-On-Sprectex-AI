@@ -2,24 +2,44 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { HiOutlineArchiveBox, HiOutlineArrowRight, HiMagnifyingGlass } from "react-icons/hi2";
 import { motion, AnimatePresence } from "framer-motion";
+import customFetch from "../axios/custom";
 
 const OrderHistory = () => {
   const [emailInput, setEmailInput] = useState("");
   const [filteredOrders, setFilteredOrders] = useState<any[]>([]);
   const [hasSearched, setHasSearched] = useState(false);
 
-  const handleSearch = (e: React.FormEvent) => {
+  const handleSearch = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    // Step 1: LocalStorage se saare orders uthayein
-    const allOrders = JSON.parse(localStorage.getItem("lamsah_orders") || "[]");
-    
-    // Step 2: User ki di hui email ke mutabiq filter karein
-    const matches = allOrders.filter(
-      (order: any) => order.userEmail?.toLowerCase() === emailInput.toLowerCase()
+    const email = emailInput.toLowerCase().trim();
+
+    let apiOrders: any[] = [];
+    try {
+      const { data } = await customFetch.get("/orders", { params: { email } });
+      if (Array.isArray(data)) apiOrders = data;
+    } catch {
+      /* fall back to browser-only orders */
+    }
+
+    let localOrders: any[] = [];
+    try {
+      localOrders = JSON.parse(localStorage.getItem("lamsah_orders") || "[]");
+    } catch {
+      localOrders = [];
+    }
+    const localMatch = localOrders.filter(
+      (order: any) => String(order.userEmail ?? "").toLowerCase() === email
     );
-    
-    setFilteredOrders(matches);
+
+    const byId = new Map<string, any>();
+    for (const o of localMatch) byId.set(String(o.id), o);
+    for (const o of apiOrders) byId.set(String(o.id), o);
+
+    const merged = [...byId.values()].sort(
+      (a, b) => new Date(b.orderDate || 0).getTime() - new Date(a.orderDate || 0).getTime()
+    );
+
+    setFilteredOrders(merged);
     setHasSearched(true);
     window.scrollTo(0, 0);
   };

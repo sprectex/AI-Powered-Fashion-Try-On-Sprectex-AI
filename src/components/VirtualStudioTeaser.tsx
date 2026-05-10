@@ -3,17 +3,14 @@ import { motion } from "framer-motion";
 
 /** Video served from `public/assets/video.mp4` → URL `/assets/video.mp4` */
 const VIDEO_SRC = "/assets/video.mp4";
-const POSTER_SRC = "/assets/frok.jpg";
-const POSTER_FALLBACK = "/assets/blue.png";
+/** Flat lay / product still beside the reel */
+const IMAGE_SRC = "/assets/virtualstudio.png";
 
 const introEase = [0.22, 1, 0.36, 1] as const;
 
 const VirtualStudioTeaser: React.FC = () => {
   const [videoFailed, setVideoFailed] = useState(false);
-  const [posterSrc, setPosterSrc] = useState(POSTER_SRC);
   const [reduceMotion, setReduceMotion] = useState(false);
-  /** Dropping `poster` after first frames avoids poster/video layer “flash” on some GPUs. */
-  const [videoPlaying, setVideoPlaying] = useState(false);
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -134,57 +131,58 @@ const VirtualStudioTeaser: React.FC = () => {
               className="pointer-events-none absolute inset-0 z-30 rounded-[inherit] shadow-[inset_0_0_120px_rgba(0,0,0,0.35)]"
               aria-hidden
             />
-            <div className="relative isolate min-h-[50vh] w-full md:min-h-[62vh] lg:min-h-[70vh] xl:min-h-[76vh] bg-[#080808]">
-              {showVideo ? (
-                <video
-                  className="absolute inset-0 h-full w-full object-cover [transform:translateZ(0)]"
-                  autoPlay
-                  muted
-                  loop
-                  playsInline
-                  poster={videoPlaying ? undefined : posterSrc}
-                  preload="auto"
-                  disablePictureInPicture
-                  controlsList="nodownload nopictureinpicture nofullscreen noremoteplayback"
-                  aria-hidden
-                  onError={() => setVideoFailed(true)}
-                  onPlaying={() => setVideoPlaying(true)}
-                  onContextMenu={(e) => e.preventDefault()}
-                >
-                  <source src={VIDEO_SRC} type="video/mp4" />
-                </video>
-              ) : (
+            <div className="relative isolate flex min-h-[50vh] w-full flex-col bg-[#080808] md:min-h-[62vh] md:flex-row lg:min-h-[70vh] xl:min-h-[76vh]">
+              {/* Flat lay — beside video on md+; compact strip above on small screens */}
+              <div className="relative z-[5] flex shrink-0 items-center justify-center border-b border-white/[0.06] bg-[#0c0c0c] px-6 py-8 md:w-[min(38%,440px)] md:border-b-0 md:border-r md:py-10 md:pl-8 md:pr-5 lg:py-12 lg:pl-10 lg:pr-6">
                 <img
-                  src={posterSrc}
-                  alt=""
-                  className="absolute inset-0 h-full w-full object-cover"
+                  src={IMAGE_SRC}
+                  alt="Lilac wrap maxi dress for virtual try-on preview"
+                  className="h-auto max-h-[200px] w-auto max-w-[85vw] object-contain [filter:drop-shadow(0_18px_36px_rgba(0,0,0,0.5))] sm:max-h-[240px] md:max-h-[min(420px,52vh)] md:max-w-full"
                   loading="lazy"
                   decoding="async"
-                  onError={() =>
-                    setPosterSrc((prev) =>
-                      prev === POSTER_SRC ? POSTER_FALLBACK : prev
-                    )
-                  }
                 />
-              )}
+              </div>
 
-              {/* Softer, layered grading */}
-              <div
-                className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_85%_65%_at_50%_45%,transparent_0%,rgba(0,0,0,0.22)_100%)]"
-                aria-hidden
-              />
-              <div
-                className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-black/45 via-transparent to-black/82"
-                aria-hidden
-              />
-              <div
-                className="pointer-events-none absolute inset-0 z-10 opacity-[0.12] mix-blend-soft-light"
-                style={{
-                  backgroundImage:
-                    "url(https://www.transparenttextures.com/patterns/felt.png)",
-                }}
-                aria-hidden
-              />
+              {/* Video — ~62% width on desktop (narrower than full-bleed) */}
+              <div className="relative min-h-[48vh] flex-1 min-w-0 md:min-h-0">
+                {showVideo ? (
+                  <video
+                    className="absolute inset-0 h-full w-full object-cover [transform:translateZ(0)]"
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="auto"
+                    disablePictureInPicture
+                    controlsList="nodownload nopictureinpicture nofullscreen noremoteplayback"
+                    aria-hidden
+                    onError={() => setVideoFailed(true)}
+                    onContextMenu={(e) => e.preventDefault()}
+                  >
+                    <source src={VIDEO_SRC} type="video/mp4" />
+                  </video>
+                ) : (
+                  <div className="absolute inset-0 bg-[#121212]" aria-hidden />
+                )}
+
+                {/* Grading — video column only */}
+                <div
+                  className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(ellipse_85%_65%_at_50%_45%,transparent_0%,rgba(0,0,0,0.22)_100%)]"
+                  aria-hidden
+                />
+                <div
+                  className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-black/45 via-transparent to-black/82"
+                  aria-hidden
+                />
+                <div
+                  className="pointer-events-none absolute inset-0 z-10 opacity-[0.12] mix-blend-soft-light"
+                  style={{
+                    backgroundImage:
+                      "url(https://www.transparenttextures.com/patterns/felt.png)",
+                  }}
+                  aria-hidden
+                />
+              </div>
 
               <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-5 pb-7 pt-28 sm:px-8 sm:pb-9 md:px-10 md:pb-10 md:pt-32 lg:px-12 lg:pb-12">
                 <div className="mx-auto max-w-[1920px] border-t border-white/12 bg-gradient-to-t from-black/95 via-black/50 to-transparent pt-7 md:pt-8">

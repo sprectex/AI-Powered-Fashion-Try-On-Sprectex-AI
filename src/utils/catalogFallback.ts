@@ -3,7 +3,7 @@ import type { ChatCatalogProduct } from "./fashionChatbotReply";
 
 type DbProduct = (typeof rawDb.products)[number];
 
-/** Bundled catalog so the stylist works when json-server (port 3000) is not running. */
+/** Bundled catalog fallback when the API (PostgreSQL backend) is unreachable. Seed data lives in src/data/db.json. */
 export function getStaticCatalogProducts(): ChatCatalogProduct[] {
   return rawDb.products.map((p: DbProduct) => {
     const colorNotes =

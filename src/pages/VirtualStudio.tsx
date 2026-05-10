@@ -61,6 +61,8 @@ const VirtualStudio: React.FC = () => {
   const poseCanvasRef = useRef<HTMLCanvasElement>(null);
   const landmarksRef = useRef<NormalizedLandmark[] | null>(null);
   const mannequinDragRef = useRef<{ active: boolean; x: number }>({ active: false, x: 0 });
+  const workspaceAnchorRef = useRef<HTMLDivElement>(null);
+  const introVideoRef = useRef<HTMLVideoElement>(null);
 
   const getSelectedDress = useCallback((): DressOption | null => {
     if (!selectedStyle) return null;
@@ -328,9 +330,87 @@ const VirtualStudio: React.FC = () => {
     (poseStatus === "loading" || isProcessing || garmentApplying);
   const mannequinImage = resultImage || userImage;
 
+  const scrollToWorkspace = useCallback(() => {
+    workspaceAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  const scrollToHowItWorks = useCallback(() => {
+    document.getElementById("vs-how-it-works")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  useEffect(() => {
+    const el = introVideoRef.current;
+    if (!el) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => {
+      if (mq.matches) {
+        el.pause();
+        el.removeAttribute("autoplay");
+      } else {
+        el.setAttribute("autoplay", "");
+        void el.play().catch(() => {});
+      }
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
   return (
     <div className="virtual-studio-page">
-      <div className="studio-30-50-20">
+      <section className="vs-intro" aria-labelledby="vs-intro-heading">
+        <div className="vs-intro__shell">
+          <div className="vs-intro__layout">
+            <div className="vs-intro__copy">
+              <h1 id="vs-intro-heading" className="vs-intro__title">
+                Everything You Need for Fashion Content Creation
+              </h1>
+              <p className="vs-intro__desc">
+                Pick a dress you love from our best sellers or by uploading your own piece, then add your full-body photo
+                and preview how it looks on you. It's the easiest way to try different outfits on yourself before you buy.
+              </p>
+              <div className="vs-intro__actions">
+                <button type="button" className="vs-intro__btn-primary" onClick={scrollToWorkspace}>
+                  Try now
+                </button>
+                <button type="button" className="vs-intro__btn-link" onClick={scrollToHowItWorks}>
+                  How it works
+                </button>
+              </div>
+            </div>
+            <div className="vs-intro__visual">
+              <div className="vs-intro__dots" aria-hidden />
+              <div className="vs-intro__cards">
+                <div className="vs-intro__card vs-intro__card--pic vs-intro__card--knockout-dark">
+                  <img
+                    src="/assets/virtualstudio.png"
+                    alt="Lilac wrap maxi dress for virtual try-on preview"
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </div>
+                <div className="vs-intro__card vs-intro__card--video">
+                  <video
+                    ref={introVideoRef}
+                    className="vs-intro__video"
+                    src="/assets/virtualstudio.mp4"
+                    muted
+                    loop
+                    playsInline
+                    autoPlay
+                    preload="metadata"
+                    disablePictureInPicture
+                    disableRemotePlayback
+                    controls={false}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div className="studio-30-50-20" ref={workspaceAnchorRef}>
         {/* 30% - BEST SELLERS */}
         <aside className="panel-left">
         <div className="panel-heading">
@@ -613,113 +693,126 @@ const VirtualStudio: React.FC = () => {
         </aside>
       </div>
 
-      <section className="mannequin-section">
-        <div className="mannequin-copy">
-          <p className="mannequin-kicker">Interactive Preview</p>
-          <h2>Virtual Try-On Experience</h2>
-          <p>
-            A studio-grade viewing experience designed for confident outfit decisions. Inspect
-            structure, drape, and silhouette with cleaner controls and a premium preview surface.
-          </p>
-          <div className="mannequin-highlights">
-            <div className="mannequin-highlight-card">
-              <span className="mannequin-highlight-label">Studio Mode</span>
-              <strong>Precision Preview</strong>
-              <p>Balanced framing and neutral lighting for cleaner evaluation.</p>
-            </div>
-            <div className="mannequin-highlight-card">
-              <span className="mannequin-highlight-label">Fit Focus</span>
-              <strong>Detail Ready</strong>
-              <p>Fine zoom and angle presets tuned for neckline and hem checks.</p>
-            </div>
-          </div>
-        </div>
+      <section className="vs-preview" id="vs-how-it-works" aria-labelledby="vs-preview-heading">
+        <div className="vs-preview__shell">
+          <div className="vs-preview__grid">
+            <div className="vs-preview__visual">
+              <div className="vs-preview__stage-frame">
+                <div className="vs-preview__dots" aria-hidden />
+                <div className="mannequin-stage-wrap">
+                  <div
+                    className="mannequin-stage"
+                    onPointerDown={(e) => {
+                      if (!mannequinImage) return;
+                      mannequinDragRef.current = { active: true, x: e.clientX };
+                      setMannequinAutoSpin(false);
+                      (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
+                    }}
+                    onPointerMove={(e) => {
+                      if (!mannequinDragRef.current.active || !mannequinImage) return;
+                      const deltaX = e.clientX - mannequinDragRef.current.x;
+                      mannequinDragRef.current.x = e.clientX;
+                      setMannequinYaw((prev) => {
+                        const next = prev + deltaX * 0.28;
+                        return Math.max(-55, Math.min(55, next));
+                      });
+                    }}
+                    onPointerUp={(e) => {
+                      mannequinDragRef.current.active = false;
+                      (e.currentTarget as HTMLDivElement).releasePointerCapture(e.pointerId);
+                    }}
+                    onPointerCancel={() => {
+                      mannequinDragRef.current.active = false;
+                    }}
+                  >
+                    {mannequinImage ? (
+                      <img
+                        src={mannequinImage}
+                        alt="AI mannequin preview"
+                        className="mannequin-image"
+                        loading="eager"
+                        decoding="async"
+                        style={{
+                          transform: `perspective(1300px) rotateY(${mannequinYaw}deg) scale(${mannequinZoom})`,
+                        }}
+                      />
+                    ) : (
+                      <div className="mannequin-empty">
+                        Generate an AI look and it will appear here as a vertical preview.
+                      </div>
+                    )}
+                    {mannequinImage && <p className="mannequin-drag-hint">Drag left or right to rotate</p>}
+                  </div>
 
-        <div className="mannequin-stage-wrap">
-          <div
-            className="mannequin-stage"
-            onPointerDown={(e) => {
-              if (!mannequinImage) return;
-              mannequinDragRef.current = { active: true, x: e.clientX };
-              setMannequinAutoSpin(false);
-              (e.currentTarget as HTMLDivElement).setPointerCapture(e.pointerId);
-            }}
-            onPointerMove={(e) => {
-              if (!mannequinDragRef.current.active || !mannequinImage) return;
-              const deltaX = e.clientX - mannequinDragRef.current.x;
-              mannequinDragRef.current.x = e.clientX;
-              setMannequinYaw((prev) => {
-                const next = prev + deltaX * 0.28;
-                return Math.max(-55, Math.min(55, next));
-              });
-            }}
-            onPointerUp={(e) => {
-              mannequinDragRef.current.active = false;
-              (e.currentTarget as HTMLDivElement).releasePointerCapture(e.pointerId);
-            }}
-            onPointerCancel={() => {
-              mannequinDragRef.current.active = false;
-            }}
-          >
-            {mannequinImage ? (
-              <img
-                src={mannequinImage}
-                alt="AI mannequin preview"
-                className="mannequin-image"
-                loading="eager"
-                decoding="async"
-                style={{
-                  transform: `perspective(1300px) rotateY(${mannequinYaw}deg) scale(${mannequinZoom})`,
-                }}
-              />
-            ) : (
-              <div className="mannequin-empty">
-                Generate an AI look and it will appear here as a vertical preview.
+                  <div className="mannequin-controls">
+                    <button
+                      type="button"
+                      className="mannequin-btn"
+                      onClick={() => setMannequinYaw(0)}
+                    >
+                      Front
+                    </button>
+                    <button
+                      type="button"
+                      className="mannequin-btn"
+                      onClick={() => setMannequinYaw(-35)}
+                    >
+                      Left
+                    </button>
+                    <button
+                      type="button"
+                      className="mannequin-btn"
+                      onClick={() => setMannequinYaw(35)}
+                    >
+                      Right
+                    </button>
+                    <label className="mannequin-zoom">
+                      Zoom
+                      <input
+                        type="range"
+                        min={0.8}
+                        max={1.35}
+                        step={0.01}
+                        value={mannequinZoom}
+                        onChange={(e) => setMannequinZoom(Number(e.target.value))}
+                      />
+                    </label>
+                    <button
+                      type="button"
+                      className={`mannequin-btn ${mannequinAutoSpin ? "is-active" : ""}`}
+                      onClick={() => setMannequinAutoSpin((prev) => !prev)}
+                    >
+                      {mannequinAutoSpin ? "Stop Spin" : "Auto Spin"}
+                    </button>
+                  </div>
+                </div>
               </div>
-            )}
-            {mannequinImage && <p className="mannequin-drag-hint">Drag left or right to rotate</p>}
-          </div>
+            </div>
 
-          <div className="mannequin-controls">
-            <button
-              type="button"
-              className="mannequin-btn"
-              onClick={() => setMannequinYaw(0)}
-            >
-              Front
-            </button>
-            <button
-              type="button"
-              className="mannequin-btn"
-              onClick={() => setMannequinYaw(-35)}
-            >
-              Left
-            </button>
-            <button
-              type="button"
-              className="mannequin-btn"
-              onClick={() => setMannequinYaw(35)}
-            >
-              Right
-            </button>
-            <label className="mannequin-zoom">
-              Zoom
-              <input
-                type="range"
-                min={0.8}
-                max={1.35}
-                step={0.01}
-                value={mannequinZoom}
-                onChange={(e) => setMannequinZoom(Number(e.target.value))}
-              />
-            </label>
-            <button
-              type="button"
-              className={`mannequin-btn ${mannequinAutoSpin ? "is-active" : ""}`}
-              onClick={() => setMannequinAutoSpin((prev) => !prev)}
-            >
-              {mannequinAutoSpin ? "Stop Spin" : "Auto Spin"}
-            </button>
+            <div className="vs-preview__copy">
+              <p className="vs-preview__eyebrow">3D fitting room</p>
+              <h2 id="vs-preview-heading" className="vs-preview__title">
+                A quiet mirror for <span className="vs-preview__title-accent">the final check</span>
+              </h2>
+              <p className="vs-preview__lead">
+                After you generate upstairs, the outfit appears in this panel. Spin it, zoom the details, and settle
+                on the silhouette before you buy.
+              </p>
+              <ul className="vs-preview__tips" aria-label="Preview controls">
+                <li className="vs-preview__tip">
+                  <span className="vs-preview__tip-label">Drag</span>
+                  <span className="vs-preview__tip-text">Sweep sideways on the image to rotate.</span>
+                </li>
+                <li className="vs-preview__tip">
+                  <span className="vs-preview__tip-label">Presets</span>
+                  <span className="vs-preview__tip-text">Front, left, and right snaps plus zoom.</span>
+                </li>
+                <li className="vs-preview__tip">
+                  <span className="vs-preview__tip-label">Spin</span>
+                  <span className="vs-preview__tip-text">Auto Spin for a slow walk-around.</span>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>

@@ -1,18 +1,21 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import toast from "react-hot-toast";
-import {
-  loadOrders,
-  saveOrders,
-  ORDER_STATUS_OPTIONS,
-  type OrderStatus,
-  type StoredOrder,
-} from "../utils/lamsahOrders";
+import customFetch from "../axios/custom";
+import { ORDER_STATUS_OPTIONS, type OrderStatus, type StoredOrder } from "../utils/lamsahOrders";
 
 const AdminOrders = () => {
   const [orders, setOrders] = useState<StoredOrder[]>([]);
 
-  const reload = () => setOrders(loadOrders());
+  const reload = async () => {
+    try {
+      const { data } = await customFetch.get<StoredOrder[]>("/orders");
+      setOrders(Array.isArray(data) ? data : []);
+    } catch {
+      setOrders([]);
+      toast.error("Could not load orders from API");
+    }
+  };
 
   useEffect(() => {
     reload();
@@ -23,11 +26,14 @@ const AdminOrders = () => {
     [orders]
   );
 
-  const onStatusChange = (orderId: string, status: OrderStatus) => {
-    const next = orders.map((o) => (o.id === orderId ? { ...o, status } : o));
-    saveOrders(next);
-    setOrders(next);
-    toast.success("Order status updated");
+  const onStatusChange = async (orderId: string, status: OrderStatus) => {
+    try {
+      await customFetch.patch(`/orders/${encodeURIComponent(orderId)}`, { status });
+      await reload();
+      toast.success("Order status updated");
+    } catch {
+      toast.error("Could not update order status");
+    }
   };
 
   return (
@@ -38,7 +44,7 @@ const AdminOrders = () => {
             <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-black/40">Admin Panel</p>
             <h1 className="mt-2 text-3xl font-serif md:text-5xl">Orders</h1>
             <p className="mt-2 text-sm text-black/60">
-              Guest checkout orders are stored in this browser ({sorted.length} total).
+              Orders from PostgreSQL via API ({sorted.length} total).
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -70,8 +76,12 @@ const AdminOrders = () => {
                     </span>
                   </div>
                   <p className="mt-1 text-sm text-black/70">
-                    {order.userEmail} · {order.paymentMethod === "cod" ? "Cash on delivery" : "Bank transfer"} · $
-                    {order.total}
+                    {order.userEmail ?? (order as { data?: { emailAddress?: string } }).data?.emailAddress} ·{" "}
+                    {(order.paymentMethod ??
+                      (order as { data?: { paymentType?: string } }).data?.paymentType) === "cod"
+                      ? "Cash on delivery"
+                      : "Bank / other"}{" "}
+                    · ${order.total ?? (order as { subtotal?: number }).subtotal}
                   </p>
                   <p className="mt-1 text-xs text-black/50">
                     {order.customerDetails?.firstName} {order.customerDetails?.lastName} ·{" "}
@@ -88,7 +98,11 @@ const AdminOrders = () => {
                 <div className="mt-4 flex flex-col gap-2 md:mt-0 md:w-48">
                   <label className="text-[10px] font-bold uppercase tracking-wider text-black/40">Status</label>
                   <select
-                    value={order.status}
+                    value={
+                      ORDER_STATUS_OPTIONS.some((o) => o.value === order.status)
+                        ? order.status
+                        : "pending"
+                    }
                     onChange={(e) => onStatusChange(order.id, e.target.value as OrderStatus)}
                     className="rounded-lg border border-black/15 bg-white px-3 py-2 text-sm"
                   >

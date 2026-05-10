@@ -10,6 +10,7 @@ export { default as ProductGrid } from "./ProductGrid";
 export { default as HomeCollectionSection } from "./HomeCollectionSection";
 export { default as AboutVirtualTryOn } from "./AboutVirtualTryOn";
 export { default as VirtualStudioTeaser } from "./VirtualStudioTeaser";
+export { default as AiModelGallery } from "./AiModelGallery";
 export { default as SocialProof } from "./SocialProof";
 export { default as SocialMediaFooter } from "./SocialMediaFooter";
 export { default as ShopFilterAndSort } from "./ShopFilterAndSort";
