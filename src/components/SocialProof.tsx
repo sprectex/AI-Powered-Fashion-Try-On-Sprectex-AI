@@ -55,11 +55,11 @@ const SocialProof: React.FC = () => {
           viewport={{ once: true, amount: 0.35 }}
         >
           <div className="mb-5 flex items-center justify-center gap-4">
-            <div className="h-px w-12 bg-gradient-to-r from-transparent to-[#C5A059]/70 md:w-16" />
+            <div className="h-px w-12 bg-gradient-to-r from-transparent to-[#b84d6a]/70 md:w-16" />
             <span className="text-[9px] font-bold uppercase tracking-[0.45em] text-[#5c574e] md:text-[10px] md:tracking-[0.5em]">
               Social proof
             </span>
-            <div className="h-px w-12 bg-gradient-to-l from-transparent to-[#C5A059]/70 md:w-16" />
+            <div className="h-px w-12 bg-gradient-to-l from-transparent to-[#b84d6a]/70 md:w-16" />
           </div>
           <h2
             id="social-proof-heading"

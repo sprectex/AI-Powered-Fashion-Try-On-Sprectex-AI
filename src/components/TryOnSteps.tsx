@@ -48,7 +48,7 @@ const TryOnSteps: React.FC = () => {
           viewport={{ once: true, amount: 0.45 }}
         >
           <div className="mb-5 flex items-center gap-4">
-            <div className="h-px w-12 bg-gradient-to-r from-[#C5A059] to-[#C5A059]/30 md:w-16" />
+            <div className="h-px w-12 bg-gradient-to-r from-[#b84d6a] to-[#b84d6a]/30 md:w-16" />
             <span className="text-[9px] font-bold uppercase tracking-[0.42em] text-black/38 md:text-[10px] md:tracking-[0.48em]">
               Virtual try-on
             </span>
@@ -75,7 +75,7 @@ const TryOnSteps: React.FC = () => {
               className="relative border-t border-black/10 pt-8 md:border-t-0 md:border-l md:border-black/10 md:pt-0 md:pl-8 lg:pl-10 first:md:border-l-0 first:md:pl-0"
             >
               <div className="mb-5 flex items-center justify-between gap-4 md:mb-6">
-                <span className="font-serif text-sm italic text-[#C5A059]/90 md:text-base">
+                <span className="font-serif text-sm italic text-[#b84d6a]/90 md:text-base">
                   {step}
                 </span>
                 <div className="flex h-11 w-11 items-center justify-center rounded-full border border-black/[0.08] bg-white/60 shadow-sm">

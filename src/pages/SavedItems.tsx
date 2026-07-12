@@ -47,7 +47,7 @@ const SavedItems = () => {
   };
 
   return (
-    <section className="min-h-screen bg-[#f3efe8] pb-20 pt-24">
+    <section className="min-h-screen bg-[#f2e8da] pb-20 pt-24">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>

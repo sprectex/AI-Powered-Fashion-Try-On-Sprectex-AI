@@ -9,12 +9,12 @@ import {
 
 const SocialMediaFooter = () => {
   const socialLinks = [
-    { icon: <FaFacebookF />, href: "#" },
-    { icon: <FaInstagram />, href: "#" },
-    { icon: <FaTiktok />, href: "#" },
-    { icon: <FaLinkedinIn />, href: "#" },
-    { icon: <FaPinterestP />, href: "#" },
-    { icon: <FaYoutube />, href: "#" },
+    { icon: <FaFacebookF />, href: "https://www.facebook.com/", label: "Facebook" },
+    { icon: <FaInstagram />, href: "https://www.instagram.com/", label: "Instagram" },
+    { icon: <FaTiktok />, href: "https://www.tiktok.com/", label: "TikTok" },
+    { icon: <FaLinkedinIn />, href: "https://www.linkedin.com/", label: "LinkedIn" },
+    { icon: <FaPinterestP />, href: "https://www.pinterest.com/", label: "Pinterest" },
+    { icon: <FaYoutube />, href: "https://www.youtube.com/", label: "YouTube" },
   ];
 
   return (
@@ -34,10 +34,13 @@ const SocialMediaFooter = () => {
           </div>
 
           <div className="flex gap-8 md:gap-12 text-white/80">
-            {socialLinks.map((social, index) => (
+            {socialLinks.map((social) => (
               <a 
-                key={index} 
+                key={social.label}
                 href={social.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={social.label}
                 className="text-lg hover:text-white hover:-translate-y-1 transition-all duration-300 ease-out"
               >
                 {social.icon}

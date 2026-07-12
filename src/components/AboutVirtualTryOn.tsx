@@ -25,7 +25,7 @@ const AboutVirtualTryOn = () => {
     <section 
       ref={containerRef}
       className="relative w-full min-h-screen flex items-center py-16 md:py-24 overflow-hidden"
-      style={{ backgroundColor: "#F2E8DA" }} 
+      style={{ backgroundColor: "#f2e8da" }} 
     >
       <div className="absolute inset-0 opacity-[0.03] pointer-events-none mix-blend-multiply bg-[url('https://www.transparenttextures.com/patterns/felt.png')]" />
 

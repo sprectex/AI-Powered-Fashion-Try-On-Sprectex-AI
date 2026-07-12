@@ -93,7 +93,7 @@
   font-weight: 500;
   line-height: 1.08;
   margin: 0 0 18px;
-  color: #0a0a0a;
+  color: #1a1216;
   letter-spacing: -0.02em;
 }
 
@@ -326,7 +326,7 @@
   height: 7px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: radial-gradient(circle at 30% 30%, #f0d9a8, #c5a059 55%, #8a6d3f);
+  background: radial-gradient(circle at 30% 30%, #f0d9a8, #b84d6a 55%, #8a6d3f);
   box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.35);
   animation: ai-gallery-pulse 2.4s ease-in-out infinite;
 }

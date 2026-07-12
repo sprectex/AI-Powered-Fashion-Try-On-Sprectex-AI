@@ -213,7 +213,7 @@ function ProductHighlightCard({
         onActivate?.();
       }}
     >
-      <div className="relative h-[4.75rem] w-14 shrink-0 overflow-hidden rounded-lg bg-[#ebe1d1] sm:h-[5.25rem] sm:w-16">
+      <div className="relative h-[4.75rem] w-14 shrink-0 overflow-hidden rounded-lg bg-[#ebe3d6] sm:h-[5.25rem] sm:w-16">
         {imgFailed ? (
           <div
             className="flex h-full w-full items-center justify-center text-black/25 transition group-hover:text-black/35"
@@ -318,7 +318,6 @@ const FashionChatbot = () => {
   ]);
   const [isTyping, setIsTyping] = useState(false);
   const [products, setProducts] = useState<ChatCatalogProduct[]>(() => getStaticCatalogProducts());
-  const [catalogSource, setCatalogSource] = useState<"live" | "bundled">("bundled");
   const listRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const productsRef = useRef(products);
@@ -332,7 +331,6 @@ const FashionChatbot = () => {
         const { data } = await customFetch.get<ChatCatalogProduct[]>("/products");
         if (cancelled || !Array.isArray(data) || data.length === 0) return;
         setProducts(data);
-        setCatalogSource("live");
       } catch {
         /* bundled */
       }
@@ -471,7 +469,7 @@ const FashionChatbot = () => {
         />
       )}
       <div
-        className={`pointer-events-none fixed bottom-0 right-0 z-[200] flex w-full max-w-[100vw] flex-col-reverse px-3 pb-[env(safe-area-inset-bottom,0px)] pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pt-0 font-sans text-black sm:right-4 sm:w-auto sm:max-w-none sm:items-end sm:p-0 sm:pb-[env(safe-area-inset-bottom,0px)] sm:pl-0 sm:pr-4 ${open ? "gap-1.5 sm:gap-2" : "gap-3"}`}
+        className={`pointer-events-none fixed bottom-0 right-0 z-[200] flex w-full max-w-[100vw] flex-col-reverse px-3 pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pt-0 font-sans text-black sm:right-4 sm:w-auto sm:max-w-none sm:items-end sm:p-0 sm:pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] sm:pl-0 sm:pr-4 ${open ? "gap-1.5 sm:gap-2" : "gap-3"}`}
       >
       <AnimatePresence>
         {open && (
@@ -496,9 +494,6 @@ const FashionChatbot = () => {
                     </p>
                     <p className="mt-0.5 text-[11px] font-semibold leading-snug tracking-wide text-[#555555] sm:text-xs">
                       Catalogue concierge
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-[10px] leading-snug text-[#555555]/90 sm:line-clamp-1">
-                      {catalogSource === "live" ? "Catalogue: live API" : "Catalogue: bundled. Run API to sync."}
                     </p>
                   </div>
                 </div>
