@@ -1,10 +1,11 @@
 import React, { forwardRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, Check, Sparkles } from "lucide-react";
+import { ShoppingBag, Check, Sparkles, Heart } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "../hooks";
 import { addProductToTheCart } from "../features/cart/cartSlice";
 import toast from "react-hot-toast";
+import { isItemSaved, toggleSavedItem } from "../utils/savedItems";
 
 // 1. INTERFACE DEFINITION
 interface Product {
@@ -88,7 +89,21 @@ const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardPr
   function CollectionProductCard({ product, onAddToCart, onTryOn }, ref) {
   const gallery = product.images?.length ? product.images : [product.image];
   const [activeIdx, setActiveIdx] = useState(0);
+  const [saved, setSaved] = useState(() => isItemSaved(product.id));
   const displayFile = gallery[Math.min(activeIdx, gallery.length - 1)];
+
+  const onToggleSave = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const nowSaved = toggleSavedItem({
+      id: product.id,
+      title: product.title,
+      image: displayFile,
+      price: product.price,
+      category: product.category,
+    });
+    setSaved(nowSaved);
+    toast.success(nowSaved ? "Added to saved items" : "Removed from saved items");
+  };
 
   return (
     <motion.div
@@ -107,6 +122,19 @@ const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardPr
           alt={product.title}
           className="w-full h-full object-cover transition-transform duration-[1.5s] md:group-hover:scale-110"
         />
+
+        <button
+          type="button"
+          onClick={onToggleSave}
+          aria-label={saved ? "Remove from saved items" : "Add to saved items"}
+          className={`absolute right-3 top-3 z-[2] flex h-9 w-9 items-center justify-center rounded-full border transition-colors md:h-10 md:w-10 ${
+            saved
+              ? "border-[#8d273f]/40 bg-[#fff6f8] text-[#8d273f]"
+              : "border-black/10 bg-white/90 text-black/70 hover:bg-white"
+          }`}
+        >
+          <Heart size={15} fill={saved ? "currentColor" : "none"} />
+        </button>
 
         {gallery.length > 1 && (
           <div

@@ -99,6 +99,14 @@ const SidebarMenu = ({
             </Link>
 
             <Link
+              to="/saved-items"
+              onClick={closeSidebar}
+              className="py-4 border-b border-black/5 w-full text-center hover:bg-black/5 transition-colors tracking-widest uppercase text-xs font-semibold"
+            >
+              Saved Items
+            </Link>
+
+            <Link
               to="/order-history"
               onClick={closeSidebar}
               className="py-4 border-b border-black/5 w-full text-center hover:bg-black/5 transition-colors tracking-widest uppercase text-xs font-semibold"

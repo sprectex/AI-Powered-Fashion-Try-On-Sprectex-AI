@@ -1,5 +1,5 @@
 import { HiBars3 } from "react-icons/hi2";
-import { HiOutlineUser, HiOutlineMagnifyingGlass, HiOutlineShoppingBag } from "react-icons/hi2";
+import { HiOutlineUser, HiOutlineMagnifyingGlass, HiOutlineShoppingBag, HiOutlineHeart } from "react-icons/hi2";
 import { Link } from "react-router-dom";
 import SidebarMenu from "./SidebarMenu";
 import { useState } from "react";
@@ -46,8 +46,17 @@ const Header = () => {
           <div className="flex-1 flex justify-end items-center gap-3 sm:gap-5 md:gap-8">
             
             {/* Search - Icon size adjusted */}
-            <Link to="/search" className="hover:scale-110 transition-transform">
+            <Link to="/search" className="hover:scale-110 transition-transform" aria-label="Search">
               <HiOutlineMagnifyingGlass className="text-xl md:text-2xl" />
+            </Link>
+
+            <Link
+              to="/saved-items"
+              className="hover:scale-110 transition-transform"
+              title="Saved Items"
+              aria-label="Saved Items"
+            >
+              <HiOutlineHeart className="text-xl md:text-2xl" />
             </Link>
             
             {/* Order History - Only visible label on large screens */}

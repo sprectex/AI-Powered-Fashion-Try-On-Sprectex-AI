@@ -35,6 +35,10 @@ import {
   shareNative,
   shareWhatsApp,
 } from "../utils/socialShare";
+import {
+  isItemSaved,
+  toggleSavedItem as toggleSavedItemStore,
+} from "../utils/savedItems";
 import "./QuickTryOn.css";
 
 type ProductState = {
@@ -83,15 +87,6 @@ function recordToProductState(row: {
   };
 }
 
-type SavedItem = {
-  id: string;
-  title: string;
-  image: string;
-  price: string;
-  category?: string;
-};
-
-const SAVED_ITEMS_KEY = "lamsah_saved_items";
 const COLOR_OPTIONS = [
   { key: "default", label: "Default", swatch: "#d6c7b4" },
   { key: "black", label: "Black", swatch: "#181818" },
@@ -394,43 +389,16 @@ const QuickTryOn: React.FC = () => {
   const openSizeGuide = () => setIsSizeGuideOpen(true);
   const closeSizeGuide = () => setIsSizeGuideOpen(false);
 
-  const readSavedItems = (): SavedItem[] => {
-    try {
-      const raw = localStorage.getItem(SAVED_ITEMS_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const writeSavedItems = (items: SavedItem[]) => {
-    localStorage.setItem(SAVED_ITEMS_KEY, JSON.stringify(items));
-  };
-
   const toggleSavedItem = () => {
-    const savedItems = readSavedItems();
-    const exists = savedItems.some((item) => item.id === productKey);
-
-    if (exists) {
-      const next = savedItems.filter((item) => item.id !== productKey);
-      writeSavedItems(next);
-      setIsSaved(false);
-      toast.success("Removed from saved items");
-      return;
-    }
-
-    const nextItem: SavedItem = {
+    const nowSaved = toggleSavedItemStore({
       id: productKey,
       title: productResolved.title,
       image: normalizeAssetPath(selectedColorBaseImage),
       price: displayPrice,
       category: productResolved.category,
-    };
-    writeSavedItems([nextItem, ...savedItems]);
-    setIsSaved(true);
-    toast.success("Added to saved items");
+    });
+    setIsSaved(nowSaved);
+    toast.success(nowSaved ? "Added to saved items" : "Removed from saved items");
   };
 
   useEffect(() => {
@@ -522,8 +490,7 @@ const QuickTryOn: React.FC = () => {
   }, [activeThumb, previewGallery.length]);
 
   useEffect(() => {
-    const savedItems = readSavedItems();
-    setIsSaved(savedItems.some((item) => item.id === productKey));
+    setIsSaved(isItemSaved(productKey));
   }, [productKey]);
 
   return (

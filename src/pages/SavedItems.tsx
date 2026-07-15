@@ -1,49 +1,39 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Heart, Sparkles, Trash2 } from "lucide-react";
-
-type SavedItem = {
-  id: string;
-  title: string;
-  image: string;
-  price: string;
-  category?: string;
-};
-
-const SAVED_ITEMS_KEY = "lamsah_saved_items";
+import {
+  normalizeSavedImage,
+  readSavedItems,
+  writeSavedItems,
+  type SavedItem,
+} from "../utils/savedItems";
 
 const SavedItems = () => {
   const navigate = useNavigate();
   const [items, setItems] = useState<SavedItem[]>([]);
 
-  const readItems = (): SavedItem[] => {
-    try {
-      const raw = localStorage.getItem(SAVED_ITEMS_KEY);
-      if (!raw) return [];
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  };
-
-  const writeItems = (next: SavedItem[]) => {
-    localStorage.setItem(SAVED_ITEMS_KEY, JSON.stringify(next));
-    setItems(next);
-  };
+  const refresh = () => setItems(readSavedItems());
 
   useEffect(() => {
-    setItems(readItems());
+    refresh();
+    const onStorage = (e: StorageEvent) => {
+      if (e.key === "lamsah_saved_items") refresh();
+    };
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
   }, []);
 
   const hasItems = useMemo(() => items.length > 0, [items.length]);
 
   const removeItem = (id: string) => {
-    writeItems(items.filter((item) => item.id !== id));
+    const next = items.filter((item) => item.id !== id);
+    writeSavedItems(next);
+    setItems(next);
   };
 
   const clearAll = () => {
-    writeItems([]);
+    writeSavedItems([]);
+    setItems([]);
   };
 
   return (
@@ -63,6 +53,7 @@ const SavedItems = () => {
           </div>
           <div className="flex gap-2">
             <button
+              type="button"
               onClick={() => navigate("/shop")}
               className="rounded-full border border-black/15 bg-white px-5 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-black/75"
             >
@@ -70,6 +61,7 @@ const SavedItems = () => {
             </button>
             {hasItems && (
               <button
+                type="button"
                 onClick={clearAll}
                 className="rounded-full border border-[#8d273f]/30 bg-[#fff6f8] px-5 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#8d273f]"
               >
@@ -84,9 +76,10 @@ const SavedItems = () => {
             <Heart className="mx-auto mb-4 text-black/35" size={28} />
             <p className="font-serif text-2xl text-[#1f1b18]">No saved items yet</p>
             <p className="mt-2 text-sm text-black/55">
-              Tap the heart on a product to save it here.
+              Tap the heart on Shop, Home, or Quick Try-On to save pieces here.
             </p>
             <button
+              type="button"
               onClick={() => navigate("/shop")}
               className="mt-6 rounded-full bg-black px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-white"
             >
@@ -102,7 +95,7 @@ const SavedItems = () => {
               >
                 <div className="aspect-[3/4] bg-[#efe8de]">
                   <img
-                    src={item.image}
+                    src={normalizeSavedImage(item.image)}
                     alt={item.title}
                     className="h-full w-full object-cover"
                     loading="lazy"
@@ -120,7 +113,12 @@ const SavedItems = () => {
 
                   <div className="flex gap-2 pt-2">
                     <button
-                      onClick={() => navigate("/quick-try-on", { state: { product: item } })}
+                      type="button"
+                      onClick={() =>
+                        navigate(`/quick-try-on?productId=${encodeURIComponent(item.id)}`, {
+                          state: { product: item },
+                        })
+                      }
                       className="flex-1 rounded-full bg-black px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.09em] text-white"
                     >
                       <span className="inline-flex items-center gap-1.5">
@@ -129,6 +127,7 @@ const SavedItems = () => {
                       </span>
                     </button>
                     <button
+                      type="button"
                       onClick={() => removeItem(item.id)}
                       className="rounded-full border border-black/15 bg-white px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-black/75"
                     >

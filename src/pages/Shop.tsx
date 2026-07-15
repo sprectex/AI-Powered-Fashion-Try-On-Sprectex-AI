@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, Check, Sparkles } from "lucide-react";
+import { ShoppingBag, Check, Sparkles, Heart } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAppDispatch } from "../hooks"; // Hook import karein
 import { addProductToTheCart } from "../features/cart/cartSlice"; // Action import karein
@@ -8,6 +8,7 @@ import toast from "react-hot-toast";
 import customFetch from "../axios/custom";
 import { HOME_COLLECTION_PRODUCTS } from "../components/HomeCollectionSection";
 import { productToCartStockFields } from "../utils/stock";
+import { isItemSaved, toggleSavedItem } from "../utils/savedItems";
 
 interface Product {
   id: number | string;
@@ -150,8 +151,22 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
 }) => {
   const gallery = product.images?.length ? product.images : [product.image];
   const [activeIdx, setActiveIdx] = useState(0);
+  const [saved, setSaved] = useState(() => isItemSaved(product.id));
   const displayFile = gallery[Math.min(activeIdx, gallery.length - 1)];
   const src = displayFile.startsWith("/assets/") ? displayFile : `/assets/${displayFile}`;
+
+  const onToggleSave = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    const nowSaved = toggleSavedItem({
+      id: product.id,
+      title: product.title,
+      image: displayFile,
+      price: product.price,
+      category: product.category,
+    });
+    setSaved(nowSaved);
+    toast.success(nowSaved ? "Added to saved items" : "Removed from saved items");
+  };
 
   return (
     <motion.div
@@ -167,18 +182,33 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
           className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110"
         />
 
+        <button
+          type="button"
+          onClick={onToggleSave}
+          aria-label={saved ? "Remove from saved items" : "Add to saved items"}
+          className={`absolute right-3 top-3 z-[2] flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
+            saved
+              ? "border-[#8d273f]/40 bg-[#fff6f8] text-[#8d273f]"
+              : "border-black/10 bg-white/90 text-black/70 hover:bg-white"
+          }`}
+        >
+          <Heart size={16} fill={saved ? "currentColor" : "none"} />
+        </button>
+
         {gallery.length > 1 && (
           <div
-            className="absolute top-3 left-0 right-0 flex justify-center gap-1.5 z-[1]"
-            onClick={(e) => e.stopPropagation()}
+            className="absolute top-3 left-0 right-0 flex justify-center gap-1.5 z-[1] pointer-events-none"
           >
             {gallery.map((_, i) => (
               <button
                 key={i}
                 type="button"
                 aria-label={`View image ${i + 1}`}
-                onClick={() => setActiveIdx(i)}
-                className={`h-1.5 rounded-full transition-all ${
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setActiveIdx(i);
+                }}
+                className={`pointer-events-auto h-1.5 rounded-full transition-all ${
                   activeIdx === i ? "w-6 bg-white" : "w-1.5 bg-white/50 hover:bg-white/80"
                 }`}
               />
