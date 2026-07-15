@@ -11,6 +11,9 @@ const MAX_IMAGE_BYTES = 5_242_880;
 const POLL_INTERVAL_MS = 3000;
 const MAX_STATUS_POLLS = 30;
 
+const CREDIT_ERROR_RE =
+  /credit|quota|limit|insufficient|unauthorized|forbidden|payment|balance|exhausted|exceeded|rate.?limit|no.?token|invalid.?api.?key|api.?key/i;
+
 function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
@@ -30,6 +33,32 @@ function isSuccess(json: unknown): json is { statusCode: number; body?: Record<s
     json !== null &&
     (json as { statusCode?: number }).statusCode === 2000
   );
+}
+
+function looksLikeCreditOrAuthFailure(httpStatus: number, detail: unknown): boolean {
+  if (httpStatus === 401 || httpStatus === 403 || httpStatus === 429 || httpStatus === 402) {
+    return true;
+  }
+  const text = typeof detail === "string" ? detail : JSON.stringify(detail ?? "");
+  return CREDIT_ERROR_RE.test(text);
+}
+
+class LightxRetryableError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "LightxRetryableError";
+  }
+}
+
+function parseApiKeys(options: { apiKey?: string; apiKeys?: string[] }): string[] {
+  const fromList = (options.apiKeys ?? [])
+    .map((k) => String(k || "").trim())
+    .filter(Boolean);
+  if (fromList.length) {
+    return [...new Set(fromList)];
+  }
+  const single = options.apiKey?.trim();
+  return single ? [single] : [];
 }
 
 /** Upload bytes via LightX presigned URL; returns final imageUrl (CloudFront). */
@@ -56,9 +85,11 @@ async function uploadImageBytes(buffer: Buffer, apiKey: string, contentType: "im
 
   const initJson: unknown = await initRes.json().catch(() => ({}));
   if (!initRes.ok || !isSuccess(initJson)) {
-    throw new Error(
-      `uploadImageUrl failed: ${initRes.status} ${JSON.stringify(initJson).slice(0, 400)}`
-    );
+    const msg = `uploadImageUrl failed: ${initRes.status} ${JSON.stringify(initJson).slice(0, 400)}`;
+    if (looksLikeCreditOrAuthFailure(initRes.status, initJson)) {
+      throw new LightxRetryableError(msg);
+    }
+    throw new Error(msg);
   }
 
   const body = initJson.body as { uploadImage?: string; imageUrl?: string };
@@ -126,7 +157,11 @@ async function pollOrderOutput(orderId: string, apiKey: string): Promise<string>
     lastSnapshot = stJson;
 
     if (!stRes.ok || !isSuccess(stJson)) {
-      throw new Error(`order-status failed: ${stRes.status} ${JSON.stringify(stJson).slice(0, 400)}`);
+      const msg = `order-status failed: ${stRes.status} ${JSON.stringify(stJson).slice(0, 400)}`;
+      if (looksLikeCreditOrAuthFailure(stRes.status, stJson)) {
+        throw new LightxRetryableError(msg);
+      }
+      throw new Error(msg);
     }
 
     const raw = stJson.body;
@@ -156,8 +191,73 @@ async function pollOrderOutput(orderId: string, apiKey: string): Promise<string>
   );
 }
 
-export function lightxDevPlugin(options: { apiKey?: string }): Plugin {
-  const resolvedApiKey = options.apiKey?.trim();
+async function runVirtualTryOnWithKey(params: {
+  apiKey: string;
+  personBuf: Buffer;
+  personCt: "image/jpeg" | "image/png";
+  styleImageUrl?: string;
+  styleImageBase64?: string;
+  styleMimeType?: string;
+  segmentationType: number;
+  /** Pre-fetched outfit buffer so we don't re-download on key failover. */
+  outfitCache?: { buffer: Buffer; contentType: "image/jpeg" | "image/png" };
+}): Promise<{ outputUrl: string; outfitCache: { buffer: Buffer; contentType: "image/jpeg" | "image/png" } }> {
+  const { apiKey, personBuf, personCt, styleImageUrl, styleImageBase64, styleMimeType, segmentationType } =
+    params;
+
+  const personImageUrl = await uploadImageBytes(personBuf, apiKey, personCt);
+
+  let outfitCache = params.outfitCache;
+  let outfitImageUrl: string;
+
+  if (styleImageBase64) {
+    const styleBuf = Buffer.from(styleImageBase64, "base64");
+    const styleCt = normalizeContentType(styleMimeType, "image/jpeg");
+    outfitImageUrl = await uploadImageBytes(styleBuf, apiKey, styleCt);
+    outfitCache = { buffer: styleBuf, contentType: styleCt };
+  } else {
+    if (!outfitCache) {
+      outfitCache = await fetchOutfitBuffer(styleImageUrl as string);
+    }
+    outfitImageUrl = await uploadImageBytes(outfitCache.buffer, apiKey, outfitCache.contentType);
+  }
+
+  const tryRes = await fetch(VIRTUAL_TRY_ON_API, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-api-key": apiKey,
+    },
+    body: JSON.stringify({
+      imageUrl: personImageUrl,
+      styleImageUrl: outfitImageUrl,
+      outfitImageUrl,
+      segmentationType,
+    }),
+  });
+
+  const tryJson: unknown = await tryRes.json().catch(() => ({}));
+  if (!tryRes.ok || !isSuccess(tryJson)) {
+    const msg = `Virtual try-on request failed: ${tryRes.status} ${JSON.stringify(tryJson).slice(0, 400)}`;
+    if (looksLikeCreditOrAuthFailure(tryRes.status, tryJson)) {
+      throw new LightxRetryableError(msg);
+    }
+    throw new Error(msg);
+  }
+
+  const orderId = (tryJson.body as { orderId?: string })?.orderId;
+  if (!orderId) {
+    throw new Error(`No order id from try-on service: ${JSON.stringify(tryJson).slice(0, 400)}`);
+  }
+
+  const outputUrl = await pollOrderOutput(orderId, apiKey);
+  return { outputUrl, outfitCache: outfitCache! };
+}
+
+export function lightxDevPlugin(options: { apiKey?: string; apiKeys?: string[] }): Plugin {
+  const allKeys = parseApiKeys(options);
+  /** Keys that hit credit/auth errors this server session — skip until restart. */
+  const exhaustedKeys = new Set<string>();
 
   return {
     name: "lightx-virtual-tryon-proxy",
@@ -170,14 +270,13 @@ export function lightxDevPlugin(options: { apiKey?: string }): Plugin {
           return;
         }
 
-        const apiKey = resolvedApiKey;
-        if (!apiKey) {
+        if (!allKeys.length) {
           res.statusCode = 503;
           res.setHeader("Content-Type", "application/json");
           res.end(
             JSON.stringify({
               error:
-                "Virtual try-on is not configured. Add your API key to .env.local (see .env.example).",
+                "Virtual try-on is not configured. Add LIGHTX_API_KEY or LIGHTX_API_KEYS to .env.local (see .env.example).",
             })
           );
           return;
@@ -225,63 +324,56 @@ export function lightxDevPlugin(options: { apiKey?: string }): Plugin {
         }
 
         const personCt = normalizeContentType(personMimeType, "image/jpeg");
+        const usableKeys = allKeys.filter((k) => !exhaustedKeys.has(k));
+        const keysToTry = usableKeys.length ? usableKeys : allKeys;
 
-        try {
-          const personImageUrl = await uploadImageBytes(personBuf, apiKey, personCt);
-          let outfitImageUrl: string;
-          if (styleImageBase64) {
-            const styleBuf = Buffer.from(styleImageBase64, "base64");
-            const styleCt = normalizeContentType(styleMimeType, "image/jpeg");
-            outfitImageUrl = await uploadImageBytes(styleBuf, apiKey, styleCt);
-          } else {
-            const outfit = await fetchOutfitBuffer(styleImageUrl as string);
-            outfitImageUrl = await uploadImageBytes(outfit.buffer, apiKey, outfit.contentType);
-          }
+        let lastError: Error | null = null;
+        let outfitCache: { buffer: Buffer; contentType: "image/jpeg" | "image/png" } | undefined;
 
-          const tryRes = await fetch(VIRTUAL_TRY_ON_API, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "x-api-key": apiKey,
-            },
-            body: JSON.stringify({
-              imageUrl: personImageUrl,
-              outfitImageUrl,
+        for (let i = 0; i < keysToTry.length; i++) {
+          const apiKey = keysToTry[i];
+          try {
+            const result = await runVirtualTryOnWithKey({
+              apiKey,
+              personBuf,
+              personCt,
+              styleImageUrl,
+              styleImageBase64,
+              styleMimeType,
               segmentationType,
-            }),
-          });
-
-          const tryJson: unknown = await tryRes.json().catch(() => ({}));
-          if (!tryRes.ok || !isSuccess(tryJson)) {
-            res.statusCode = 502;
+              outfitCache,
+            });
+            if (i > 0) {
+              console.info(`[lightx] try-on succeeded with failover key #${i + 1}`);
+            }
             res.setHeader("Content-Type", "application/json");
-            res.end(
-              JSON.stringify({
-                error: "Virtual try-on request failed",
-                detail: tryJson,
-              })
-            );
+            res.end(JSON.stringify({ outputUrl: result.outputUrl }));
             return;
+          } catch (e) {
+            const err = e instanceof Error ? e : new Error(String(e));
+            lastError = err;
+            if (e instanceof LightxRetryableError) {
+              exhaustedKeys.add(apiKey);
+              console.warn(
+                `[lightx] key #${i + 1} credit/auth failure — trying next key (${keysToTry.length - i - 1} left)`
+              );
+              continue;
+            }
+            break;
           }
-
-          const orderId = (tryJson.body as { orderId?: string })?.orderId;
-          if (!orderId) {
-            res.statusCode = 502;
-            res.setHeader("Content-Type", "application/json");
-            res.end(JSON.stringify({ error: "No order id from try-on service", detail: tryJson }));
-            return;
-          }
-
-          const outputUrl = await pollOrderOutput(orderId, apiKey);
-
-          res.setHeader("Content-Type", "application/json");
-          res.end(JSON.stringify({ outputUrl }));
-        } catch (e) {
-          const msg = e instanceof Error ? e.message : String(e);
-          res.statusCode = 502;
-          res.setHeader("Content-Type", "application/json");
-          res.end(JSON.stringify({ error: msg }));
         }
+
+        const msg = lastError?.message || "Virtual try-on failed";
+        const allExhausted = keysToTry.every((k) => exhaustedKeys.has(k));
+        res.statusCode = 502;
+        res.setHeader("Content-Type", "application/json");
+        res.end(
+          JSON.stringify({
+            error: allExhausted
+              ? "All LightX API keys are out of credits or unauthorized. Add another key to LIGHTX_API_KEYS."
+              : msg,
+          })
+        );
       });
     },
   };

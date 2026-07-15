@@ -7,7 +7,14 @@ import { paintPoseOverlay, clearPoseOverlay } from "../utils/paintPoseOverlay";
 import { paintGarmentWarp, clearGarmentCanvas } from "../utils/paintGarmentWarp";
 import type { HemMode } from "../utils/torsoQuadFromPose";
 import { requestVirtualTryOn, resolveCatalogueImageUrl, type LightxSegmentationType } from "../utils/lightxClient";
-import { canUseNativeShare, openFacebookShare } from "../utils/tryOnShareHelpers";
+import {
+  canUseNativeShare,
+  copyLinkForShare,
+  shareEmail,
+  shareFacebook,
+  shareNative,
+  shareWhatsApp,
+} from "../utils/socialShare";
 import "./VirtualStudio.css";
 
 type PoseStatus = "idle" | "loading" | "ok" | "none" | "error";
@@ -301,28 +308,45 @@ const VirtualStudio: React.FC = () => {
 
   const openWhatsAppShare = () => {
     const { body } = buildStudioShare();
-    window.open(`https://wa.me/?text=${encodeURIComponent(body)}`, "_blank", "noopener,noreferrer");
+    shareWhatsApp(body);
+    toast.success("Opening WhatsApp…");
   };
 
-  const openEmailShare = () => {
+  const openEmailShare = async () => {
     const { subject, body } = buildStudioShare();
-    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    await shareEmail(subject, body);
+    toast.success("Opening Gmail — message also copied to clipboard");
   };
 
   const handleFacebookShare = () => {
-    openFacebookShare(getStudioPageUrl());
+    shareFacebook(getStudioPageUrl());
+    toast.success("Opening Facebook…");
+  };
+
+  const handleCopyShareLink = async () => {
+    const ok = await copyLinkForShare(getStudioPageUrl());
+    if (ok) toast.success("Link copied");
+    else toast.error("Could not copy link");
   };
 
   const handleNativeShare = async () => {
-    if (!canUseNativeShare()) return;
+    if (!canUseNativeShare()) {
+      await handleCopyShareLink();
+      return;
+    }
     const url = getStudioPageUrl();
     const { subject, body } = buildStudioShare();
-    try {
-      await navigator.share({ title: subject, text: body, url });
-    } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") return;
-      toast.error("Could not open share");
+    const result = await shareNative({
+      title: subject,
+      text: body,
+      url,
+      imageSrc: resultImage || userImage,
+    });
+    if (result === "unsupported" || result === "error") {
+      await handleCopyShareLink();
+      return;
     }
+    if (result === "shared") toast.success("Shared");
   };
 
   const aiWorking =
@@ -619,7 +643,6 @@ const VirtualStudio: React.FC = () => {
                   type="button"
                   className="vs-action-btn vs-action-btn--whatsapp"
                   onClick={openWhatsAppShare}
-                  disabled={!userImage && !resultImage}
                   title="Share via WhatsApp"
                   aria-label="Share via WhatsApp"
                 >
@@ -632,7 +655,6 @@ const VirtualStudio: React.FC = () => {
                   type="button"
                   className="vs-action-btn vs-action-btn--email"
                   onClick={openEmailShare}
-                  disabled={!userImage && !resultImage}
                   title="Share via email"
                   aria-label="Share via email"
                 >
@@ -643,9 +665,8 @@ const VirtualStudio: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  className="vs-action-btn vs-action-btn--facebook vs-action-btn--span2"
+                  className="vs-action-btn vs-action-btn--facebook"
                   onClick={handleFacebookShare}
-                  disabled={!userImage && !resultImage}
                   title="Share on Facebook"
                   aria-label="Share on Facebook"
                 >
@@ -654,12 +675,23 @@ const VirtualStudio: React.FC = () => {
                   </span>
                   <span className="vs-action-btn__label">Facebook</span>
                 </button>
+                <button
+                  type="button"
+                  className="vs-action-btn vs-action-btn--native"
+                  onClick={() => void handleCopyShareLink()}
+                  title="Copy share link"
+                  aria-label="Copy share link"
+                >
+                  <span className="vs-action-btn__icon" aria-hidden>
+                    <Share2 size={15} strokeWidth={2} />
+                  </span>
+                  <span className="vs-action-btn__label">Copy link</span>
+                </button>
                 {canUseNativeShare() && (
                   <button
                     type="button"
                     className="vs-action-btn vs-action-btn--native vs-action-btn--span2"
-                    onClick={handleNativeShare}
-                    disabled={!userImage && !resultImage}
+                    onClick={() => void handleNativeShare()}
                     title="Share using your device"
                     aria-label="Share using your device"
                   >

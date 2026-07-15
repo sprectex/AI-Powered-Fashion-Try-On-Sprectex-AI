@@ -68,13 +68,13 @@ export const HOME_COLLECTION_PRODUCTS: Product[] = [
   },
   {
     id: 6,
-    title: "Embroidered Shalwar Kameez",
+    title: "Chiffon Long Frock",
     price: "299",
     image: "lalic.png",
     category: "PARTY WEAR",
     images: ["lalic.png", "lalic-1.png"],
     description:
-      "Heritage shalwar kameez with needlework focus - honors tradition while fitting how you dress today.",
+      "Light chiffon long frock with refined detailing - fluid length for evenings and celebrations.",
   },
 ];
 

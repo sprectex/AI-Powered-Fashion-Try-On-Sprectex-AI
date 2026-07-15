@@ -40,6 +40,10 @@ const router = createBrowserRouter([
       { path: "cart", element: <Cart /> },
       { path: "order-confirmation", element: <OrderConfirmation /> },
       { path: "order-history", element: <OrderHistory /> },
+      // Aliases — avoid ErrorBoundary when users hit /order or /orders
+      { path: "order", element: <Navigate to="/order-history" replace /> },
+      { path: "orders", element: <Navigate to="/order-history" replace /> },
+      { path: "tracking", element: <Navigate to="/order-history" replace /> },
       { path: "saved-items", element: <SavedItems /> },
       { path: "checkout", element: <Checkout /> },
       { path: "product/:id", element: <SingleProduct /> },

@@ -9,7 +9,7 @@ const Footer = () => {
     clientService: [
       { name: "After-sale Service", link: "/service" },
       { name: "Free Insurance", link: "/insurance" },
-      { name: "Order Tracking", link: "/tracking" },
+      { name: "Order Tracking", link: "/order-history" },
     ],
     ourBrand: [
       { name: "The Company", link: "/about" },

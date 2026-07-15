@@ -6,11 +6,20 @@ import { lightxDevPlugin } from "./vite/lightxDevPlugin";
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
 
+  const apiKeys = [
+    ...(env.LIGHTX_API_KEY?.trim() ? [env.LIGHTX_API_KEY.trim()] : []),
+    ...(env.LIGHTX_API_KEYS || "")
+      .split(/[,;\n]+/)
+      .map((k) => k.trim())
+      .filter(Boolean),
+  ];
+
   return {
     plugins: [
       react(),
       lightxDevPlugin({
         apiKey: env.LIGHTX_API_KEY,
+        apiKeys,
       }),
     ],
     optimizeDeps: {

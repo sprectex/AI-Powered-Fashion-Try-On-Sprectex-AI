@@ -27,7 +27,14 @@ import {
   type LightxSegmentationType,
 } from "../utils/lightxClient";
 import { productToCartStockFields } from "../utils/stock";
-import { canUseNativeShare, openFacebookShare } from "../utils/tryOnShareHelpers";
+import {
+  canUseNativeShare,
+  copyLinkForShare,
+  shareEmail,
+  shareFacebook,
+  shareNative,
+  shareWhatsApp,
+} from "../utils/socialShare";
 import "./QuickTryOn.css";
 
 type ProductState = {
@@ -332,28 +339,45 @@ const QuickTryOn: React.FC = () => {
 
   const openWhatsAppShare = () => {
     const { body } = buildTryOnShare();
-    window.open(`https://wa.me/?text=${encodeURIComponent(body)}`, "_blank", "noopener,noreferrer");
+    shareWhatsApp(body);
+    toast.success("Opening WhatsApp…");
   };
 
-  const openEmailShare = () => {
+  const openEmailShare = async () => {
     const { subject, body } = buildTryOnShare();
-    window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    await shareEmail(subject, body);
+    toast.success("Opening Gmail — message also copied to clipboard");
   };
 
   const handleFacebookShare = () => {
-    openFacebookShare(getQuickTryPageUrl());
+    shareFacebook(getQuickTryPageUrl());
+    toast.success("Opening Facebook…");
+  };
+
+  const handleCopyShareLink = async () => {
+    const ok = await copyLinkForShare(getQuickTryPageUrl());
+    if (ok) toast.success("Link copied");
+    else toast.error("Could not copy link");
   };
 
   const handleNativeShare = async () => {
-    if (!canUseNativeShare()) return;
+    if (!canUseNativeShare()) {
+      await handleCopyShareLink();
+      return;
+    }
     const url = getQuickTryPageUrl();
     const { subject, body } = buildTryOnShare();
-    try {
-      await navigator.share({ title: subject, text: body, url });
-    } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") return;
-      toast.error("Could not open share");
+    const result = await shareNative({
+      title: subject,
+      text: body,
+      url,
+      imageSrc: resultImage || userImg,
+    });
+    if (result === "unsupported" || result === "error") {
+      await handleCopyShareLink();
+      return;
     }
+    if (result === "shared") toast.success("Shared");
   };
 
   const getAISize = () => {
@@ -731,7 +755,6 @@ const QuickTryOn: React.FC = () => {
                   type="button"
                   className="qt-action-btn qt-action-btn--whatsapp"
                   onClick={openWhatsAppShare}
-                  disabled={!userImg && !resultImage}
                   title="Share via WhatsApp"
                   aria-label="Share via WhatsApp"
                 >
@@ -744,7 +767,6 @@ const QuickTryOn: React.FC = () => {
                   type="button"
                   className="qt-action-btn qt-action-btn--email"
                   onClick={openEmailShare}
-                  disabled={!userImg && !resultImage}
                   title="Share via email"
                   aria-label="Share via email"
                 >
@@ -755,9 +777,8 @@ const QuickTryOn: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  className="qt-action-btn qt-action-btn--facebook qt-action-btn--span2"
+                  className="qt-action-btn qt-action-btn--facebook"
                   onClick={handleFacebookShare}
-                  disabled={!userImg && !resultImage}
                   title="Share on Facebook"
                   aria-label="Share on Facebook"
                 >
@@ -766,12 +787,23 @@ const QuickTryOn: React.FC = () => {
                   </span>
                   <span className="qt-action-btn__label">Facebook</span>
                 </button>
+                <button
+                  type="button"
+                  className="qt-action-btn qt-action-btn--native"
+                  onClick={() => void handleCopyShareLink()}
+                  title="Copy share link"
+                  aria-label="Copy share link"
+                >
+                  <span className="qt-action-btn__icon" aria-hidden>
+                    <Share2 size={15} strokeWidth={2} />
+                  </span>
+                  <span className="qt-action-btn__label">Copy link</span>
+                </button>
                 {canUseNativeShare() && (
                   <button
                     type="button"
                     className="qt-action-btn qt-action-btn--native qt-action-btn--span2"
-                    onClick={handleNativeShare}
-                    disabled={!userImg && !resultImage}
+                    onClick={() => void handleNativeShare()}
                     title="Share using your device"
                     aria-label="Share using your device"
                   >
