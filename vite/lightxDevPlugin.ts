@@ -173,13 +173,7 @@ async function pollOrderOutput(orderId: string, apiKey: string): Promise<string>
     }
 
     const out = extractOrderOutputUrl(b);
-    const done =
-      status === "active" || status === "completed" || status === "success" || status === "done";
-    if (out && done) {
-      return out;
-    }
-    /** If API omits status but returns an output URL (observed on some accounts). */
-    if (out && !status && attempt >= 3) {
+    if (out) {
       return out;
     }
   }
@@ -256,8 +250,6 @@ async function runVirtualTryOnWithKey(params: {
 
 export function lightxDevPlugin(options: { apiKey?: string; apiKeys?: string[] }): Plugin {
   const allKeys = parseApiKeys(options);
-  /** Keys that hit credit/auth errors this server session — skip until restart. */
-  const exhaustedKeys = new Set<string>();
 
   return {
     name: "lightx-virtual-tryon-proxy",
@@ -324,8 +316,7 @@ export function lightxDevPlugin(options: { apiKey?: string; apiKeys?: string[] }
         }
 
         const personCt = normalizeContentType(personMimeType, "image/jpeg");
-        const usableKeys = allKeys.filter((k) => !exhaustedKeys.has(k));
-        const keysToTry = usableKeys.length ? usableKeys : allKeys;
+        const keysToTry = allKeys;
 
         let lastError: Error | null = null;
         let outfitCache: { buffer: Buffer; contentType: "image/jpeg" | "image/png" } | undefined;
@@ -353,7 +344,6 @@ export function lightxDevPlugin(options: { apiKey?: string; apiKeys?: string[] }
             const err = e instanceof Error ? e : new Error(String(e));
             lastError = err;
             if (e instanceof LightxRetryableError) {
-              exhaustedKeys.add(apiKey);
               console.warn(
                 `[lightx] key #${i + 1} credit/auth failure — trying next key (${keysToTry.length - i - 1} left)`
               );
@@ -364,16 +354,9 @@ export function lightxDevPlugin(options: { apiKey?: string; apiKeys?: string[] }
         }
 
         const msg = lastError?.message || "Virtual try-on failed";
-        const allExhausted = keysToTry.every((k) => exhaustedKeys.has(k));
         res.statusCode = 502;
         res.setHeader("Content-Type", "application/json");
-        res.end(
-          JSON.stringify({
-            error: allExhausted
-              ? "All LightX API keys are out of credits or unauthorized. Add another key to LIGHTX_API_KEYS."
-              : msg,
-          })
-        );
+        res.end(JSON.stringify({ error: msg }));
       });
     },
   };

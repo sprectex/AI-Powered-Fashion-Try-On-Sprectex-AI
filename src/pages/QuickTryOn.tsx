@@ -251,12 +251,14 @@ const QuickTryOn: React.FC = () => {
         previewGallery.length > 0
           ? previewGallery[Math.min(activeThumb, previewGallery.length - 1)]
           : normalizeAssetPath(selectedColorBaseImage);
-      const styleImageUrl = /^https?:\/\//i.test(stylePath)
+      const styleSrc = /^https?:\/\//i.test(stylePath)
         ? stylePath
         : resolveCatalogueImageUrl(normalizeAssetPath(stylePath));
+      const styleRes = await fetch(styleSrc);
+      const styleBlob = await styleRes.blob();
       const { outputUrl } = await requestVirtualTryOn({
         personBlob,
-        styleImageUrl,
+        styleBlob,
         segmentationType: guessSegmentation(productResolved),
       });
       setResultImage(outputUrl);
