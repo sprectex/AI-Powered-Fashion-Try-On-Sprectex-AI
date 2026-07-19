@@ -32,7 +32,7 @@ const SidebarMenu = ({
           className={`fixed top-0 left-0 w-64 z-50 h-full transition-transform duration-300 ease-in-out shadow-lg transform border-r border-black ${
             isSidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
-          style={{ backgroundColor: '#f2e8da' }}
+          style={{ backgroundColor: '#eceae6' }}
         >
           {/* Close Button */}
           <div className="flex justify-end p-2">

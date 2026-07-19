@@ -1,6 +1,6 @@
 /* Open section on cream — no outer card around the grid */
 .ai-gallery {
-  background-color: #f2e8da;
+  background-color: #eceae6;
   color: #1a1510;
   padding: clamp(72px, 10vw, 120px) clamp(20px, 4vw, 52px) clamp(88px, 12vw, 128px);
   position: relative;
@@ -71,7 +71,7 @@
   align-items: center;
   gap: 12px;
   margin: 0 0 16px;
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.32em;
@@ -88,7 +88,7 @@
 }
 
 .ai-gallery__title {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: clamp(36px, 5vw, 64px);
   font-weight: 500;
   line-height: 1.08;
@@ -104,7 +104,7 @@
 }
 
 .ai-gallery__subtitle {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-size: clamp(14px, 1.55vw, 17px);
   line-height: 1.7;
   color: rgba(26, 21, 16, 0.56);
@@ -310,7 +310,7 @@
   padding: 10px 16px 10px 12px;
   border-radius: 999px;
   pointer-events: none;
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   color: #f8f4ec;
   background: linear-gradient(145deg, rgba(16, 14, 12, 0.88) 0%, rgba(8, 7, 6, 0.94) 100%);
   backdrop-filter: blur(12px);
@@ -326,7 +326,7 @@
   height: 7px;
   border-radius: 50%;
   flex-shrink: 0;
-  background: radial-gradient(circle at 30% 30%, #f0d9a8, #b84d6a 55%, #8a6d3f);
+  background: radial-gradient(circle at 30% 30%, #f0d9a8, #8a6570 55%, #8a6d3f);
   box-shadow: 0 0 0 2px rgba(197, 160, 89, 0.35);
   animation: ai-gallery-pulse 2.4s ease-in-out infinite;
 }

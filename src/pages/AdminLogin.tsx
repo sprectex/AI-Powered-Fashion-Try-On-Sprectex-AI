@@ -28,7 +28,7 @@ const AdminLogin = () => {
   };
 
   return (
-    <section className="min-h-screen bg-[#f2e8da] px-5 py-12">
+    <section className="min-h-screen bg-[#eceae6] px-5 py-12">
       <div className="mx-auto max-w-lg rounded-2xl border border-black/10 bg-white/70 p-6">
         <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-black/40">Admin Panel</p>
         <h1 className="mt-2 text-3xl font-serif">Admin Login</h1>

@@ -33,7 +33,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
 const SocialProof: React.FC = () => {
   return (
     <section
-      className="relative w-full overflow-hidden border-t border-black/[0.06] bg-[#f2e8da] py-16 md:py-28"
+      className="relative w-full overflow-hidden border-t border-black/[0.06] bg-[#eceae6] py-16 md:py-28"
       aria-labelledby="social-proof-heading"
     >
       <div
@@ -55,11 +55,11 @@ const SocialProof: React.FC = () => {
           viewport={{ once: true, amount: 0.35 }}
         >
           <div className="mb-5 flex items-center justify-center gap-4">
-            <div className="h-px w-12 bg-gradient-to-r from-transparent to-[#b84d6a]/70 md:w-16" />
+            <div className="h-px w-12 bg-gradient-to-r from-transparent to-[#8a6570]/70 md:w-16" />
             <span className="text-[9px] font-bold uppercase tracking-[0.45em] text-[#5c574e] md:text-[10px] md:tracking-[0.5em]">
               Social proof
             </span>
-            <div className="h-px w-12 bg-gradient-to-l from-transparent to-[#b84d6a]/70 md:w-16" />
+            <div className="h-px w-12 bg-gradient-to-l from-transparent to-[#8a6570]/70 md:w-16" />
           </div>
           <h2
             id="social-proof-heading"
@@ -103,7 +103,7 @@ const SocialProof: React.FC = () => {
               </div>
               <blockquote
                 className="mb-8 flex-1 text-[1.0625rem] font-normal leading-[1.72] text-[#1f1d1b] antialiased md:text-[1.125rem] md:leading-[1.75]"
-                style={{ fontFamily: '"Merriweather", Georgia, serif' }}
+                style={{ fontFamily: '"Outfit", Georgia, serif' }}
               >
                 “{t.quote}”
               </blockquote>

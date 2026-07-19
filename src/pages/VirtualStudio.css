@@ -6,7 +6,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background: #f2e8da;
+  background: #eceae6;
   box-sizing: border-box;
 }
 
@@ -40,7 +40,7 @@
 }
 
 .vs-intro__title {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   font-size: clamp(26px, 3.2vw, 40px);
   font-weight: 600;
   line-height: 1.15;
@@ -50,7 +50,7 @@
 }
 
 .vs-intro__desc {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-size: clamp(14px, 1.35vw, 16px);
   line-height: 1.65;
   color: rgba(51, 51, 51, 0.88);
@@ -66,7 +66,7 @@
 }
 
 .vs-intro__btn-primary {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -86,7 +86,7 @@
 }
 
 .vs-intro__btn-link {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-size: 13px;
   font-weight: 600;
   color: #1a1a1a;
@@ -283,7 +283,7 @@
   min-height: 88vh;
   display: grid;
   grid-template-columns: minmax(220px, 30%) minmax(0, 1fr) minmax(180px, 20%);
-  background: #f2e8da;
+  background: #eceae6;
   padding: 24px;
   gap: 24px;
   box-sizing: border-box;
@@ -347,7 +347,7 @@
 }
 
 .style-card.active {
-  border-color: #ebe1d1;
+  border-color: #e2dfd8;
   transform: translateY(-3px);
   box-shadow: 0 10px 20px rgba(206, 183, 163, 0.2);
 }
@@ -388,7 +388,7 @@
 
 .upload-card-action {
   margin: 0 12px 12px;
-  border: 1px solid #ebe1d1;
+  border: 1px solid #e2dfd8;
   background: #fff;
   color: #6d4f37;
   border-radius: 12px;
@@ -569,7 +569,7 @@
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #f0d9a8, #b84d6a);
+  background: linear-gradient(135deg, #f0d9a8, #8a6570);
   box-shadow: 0 0 12px rgba(197, 160, 89, 0.9);
   animation: aiDotGlow 1s ease-in-out infinite alternate;
 }
@@ -598,7 +598,7 @@
 }
 
 .pose-status-shimmer {
-  background: linear-gradient(90deg, #666 0%, #b84d6a 50%, #666 100%);
+  background: linear-gradient(90deg, #666 0%, #8a6570 50%, #666 100%);
   background-size: 200% auto;
   background-clip: text;
   -webkit-background-clip: text;
@@ -664,8 +664,8 @@
   z-index: 7;
   width: 100%;
   height: 4px;
-  background: #b84d6a;
-  box-shadow: 0 0 20px #b84d6a;
+  background: #8a6570;
+  box-shadow: 0 0 20px #8a6570;
   animation: scanAnim 3s infinite linear;
 }
 
@@ -921,7 +921,7 @@
 }
 
 .vs-preview__eyebrow {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   margin: 0 0 12px;
   text-transform: uppercase;
   letter-spacing: 0.28em;
@@ -931,7 +931,7 @@
 }
 
 .vs-preview__title {
-  font-family: "Playfair Display", Georgia, serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   margin: 0 0 16px;
   font-size: clamp(28px, 3.4vw, 42px);
   line-height: 1.12;
@@ -947,7 +947,7 @@
 }
 
 .vs-preview__lead {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   margin: 0 0 22px;
   color: rgba(51, 51, 51, 0.88);
   font-size: clamp(14px, 1.4vw, 16px);
@@ -977,7 +977,7 @@
 }
 
 .vs-preview__tip-label {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-size: 11px;
   font-weight: 800;
   letter-spacing: 0.12em;
@@ -987,7 +987,7 @@
 }
 
 .vs-preview__tip-text {
-  font-family: "DM Sans", system-ui, sans-serif;
+  font-family: "Outfit", system-ui, sans-serif;
   font-size: 13px;
   line-height: 1.45;
   color: rgba(51, 51, 51, 0.78);

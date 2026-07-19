@@ -301,7 +301,7 @@ const Search = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#f2e8da] pt-20 pb-24">
+    <div className="w-full min-h-screen bg-[#eceae6] pt-20 pb-24">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         <div className="mb-12 text-center md:text-left">
           <span className="text-[10px] font-bold tracking-[0.5em] text-black/40 uppercase mb-4 block">
@@ -335,7 +335,7 @@ const Search = () => {
                   value={draftQuery}
                   onChange={(e) => setDraftQuery(e.target.value)}
                   placeholder="Search dresses, formal wear, party…"
-                  className="w-full pl-12 pr-4 py-4 rounded-xl bg-[#f2e8da]/80 border border-black/10 text-black placeholder:text-black/35 focus:outline-none focus:ring-2 focus:ring-black/20"
+                  className="w-full pl-12 pr-4 py-4 rounded-xl bg-[#eceae6]/80 border border-black/10 text-black placeholder:text-black/35 focus:outline-none focus:ring-2 focus:ring-black/20"
                   aria-label="Search products"
                 />
               </div>
@@ -368,7 +368,7 @@ const Search = () => {
                       className={`px-4 py-2 rounded-full text-[10px] font-bold uppercase tracking-[0.15em] transition-colors ${
                         active
                           ? "bg-black text-white"
-                          : "bg-[#f2e8da] text-black/70 hover:bg-black/10"
+                          : "bg-[#eceae6] text-black/70 hover:bg-black/10"
                       }`}
                     >
                       {cat}
@@ -437,11 +437,11 @@ const Search = () => {
                   to={`/quick-try-on?productId=${encodeURIComponent(String(product.id))}`}
                   className="block"
                 >
-                  <div className="relative aspect-[3/4] overflow-hidden bg-[#ebe1d1] mb-8">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#e2dfd8] mb-8">
                     <img
                       src={productImageSrc(product)}
                       alt={product.title}
-                      className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110 bg-[#ebe1d1]"
+                      className="w-full h-full object-cover transition-transform duration-[1.5s] group-hover:scale-110 bg-[#e2dfd8]"
                       onError={(e) => {
                         const el = e.currentTarget;
                         if (el.dataset.fallbackApplied === "1") return;

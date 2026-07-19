@@ -116,7 +116,7 @@ const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardPr
       viewport={{ once: true }}
       className="group"
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#ebe1d1] mb-6 md:mb-8 shadow-sm">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[#e2dfd8] mb-6 md:mb-8 shadow-sm">
         <img
           src={`/assets/${displayFile}`}
           alt={product.title}
@@ -129,7 +129,7 @@ const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardPr
           aria-label={saved ? "Remove from saved items" : "Add to saved items"}
           className={`absolute right-3 top-3 z-[2] flex h-9 w-9 items-center justify-center rounded-full border transition-colors md:h-10 md:w-10 ${
             saved
-              ? "border-[#8d273f]/40 bg-[#fff6f8] text-[#8d273f]"
+              ? "border-[#5c3d4a]/40 bg-[#f3ecef] text-[#5c3d4a]"
               : "border-black/10 bg-white/90 text-black/70 hover:bg-white"
           }`}
         >
@@ -229,7 +229,7 @@ const HomeCollectionSection: React.FC = () => {
   };
 
   return (
-    <section className="w-full max-w-[100vw] py-16 md:py-32 bg-[#f2e8da] relative overflow-x-hidden">
+    <section className="w-full max-w-[100vw] py-16 md:py-32 bg-[#eceae6] relative overflow-x-hidden">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
         
         {/* Header Section */}

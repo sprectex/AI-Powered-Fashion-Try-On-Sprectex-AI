@@ -37,7 +37,7 @@ const SavedItems = () => {
   };
 
   return (
-    <section className="min-h-screen bg-[#f2e8da] pb-20 pt-24">
+    <section className="min-h-screen bg-[#eceae6] pb-20 pt-24">
       <div className="mx-auto max-w-[1280px] px-6 md:px-10">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
@@ -63,7 +63,7 @@ const SavedItems = () => {
               <button
                 type="button"
                 onClick={clearAll}
-                className="rounded-full border border-[#8d273f]/30 bg-[#fff6f8] px-5 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#8d273f]"
+                className="rounded-full border border-[#5c3d4a]/30 bg-[#f3ecef] px-5 py-2 text-xs font-semibold uppercase tracking-[0.08em] text-[#5c3d4a]"
               >
                 Clear All
               </button>

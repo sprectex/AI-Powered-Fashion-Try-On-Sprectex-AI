@@ -27,7 +27,7 @@ const OrderConfirmation = () => {
   }, [location.state]);
 
   return (
-    <div className="bg-[#f2e8da] min-h-screen flex flex-col items-center justify-center px-6 py-24">
+    <div className="bg-[#eceae6] min-h-screen flex flex-col items-center justify-center px-6 py-24">
       <div className="max-w-2xl w-full text-center">
         <span className="text-[10px] font-bold tracking-[0.5em] text-black/40 uppercase mb-8 block">
           Transaction Successful
@@ -37,7 +37,7 @@ const OrderConfirmation = () => {
           Thank <span className="italic font-light text-black/70">You.</span>
         </h1>
         
-        <div className="mb-12 inline-block p-6 bg-[#ebe1d1] rounded-full border border-black/5">
+        <div className="mb-12 inline-block p-6 bg-[#e2dfd8] rounded-full border border-black/5">
           <HiCheck className="w-10 h-10 text-black/80" />
         </div>
 
@@ -45,7 +45,7 @@ const OrderConfirmation = () => {
           Your order has been confirmed and is being prepared with care in our atelier.
         </p>
 
-        <div className="bg-[#ebe1d1]/50 border border-black/5 p-12 mb-16 space-y-10">
+        <div className="bg-[#e2dfd8]/50 border border-black/5 p-12 mb-16 space-y-10">
           <div className="border-b border-black/10 pb-8">
             <p className="text-[10px] font-bold uppercase tracking-widest text-black/30 mb-4">Order Reference</p>
             <p className="text-3xl font-mono tracking-tighter text-black">{orderId}</p>

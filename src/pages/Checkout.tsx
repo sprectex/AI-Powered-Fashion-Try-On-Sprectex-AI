@@ -117,7 +117,7 @@ const Checkout = () => {
   };
 
   return (
-    <div className="bg-[#f2e8da] min-h-screen py-24 px-6 lg:px-12">
+    <div className="bg-[#eceae6] min-h-screen py-24 px-6 lg:px-12">
       <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-16">
         
         {/* Left Section: Details & Payment */}
@@ -154,7 +154,7 @@ const Checkout = () => {
 
               {/* Secure Bank Transfer Inputs */}
               {paymentMethod === "bank" && (
-                <div className="p-10 bg-[#ebe1d1]/80 border border-black/5 space-y-8 animate-in fade-in slide-in-from-top-4 duration-500">
+                <div className="p-10 bg-[#e2dfd8]/80 border border-black/5 space-y-8 animate-in fade-in slide-in-from-top-4 duration-500">
                   <div className="flex justify-between items-center border-b border-black/10 pb-4">
                     <h4 className="text-[11px] font-bold uppercase tracking-widest">Transaction Credentials</h4>
                     <div className="flex gap-2">
@@ -194,7 +194,7 @@ const Checkout = () => {
 
         {/* Right Section: Summary */}
         <div className="lg:col-span-5">
-          <div className="bg-[#ebe1d1]/50 p-10 border border-black/5 sticky top-24">
+          <div className="bg-[#e2dfd8]/50 p-10 border border-black/5 sticky top-24">
             <h3 className="text-[10px] font-bold uppercase tracking-[0.4em] mb-10 text-black/40 pb-4 border-b border-black/10">Order Summary</h3>
             <div className="space-y-6 mb-12">
               {productsInCart.map((item) => (

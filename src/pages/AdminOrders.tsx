@@ -37,7 +37,7 @@ const AdminOrders = () => {
   };
 
   return (
-    <section className="min-h-screen bg-[#f2e8da] px-5 py-10 md:px-12">
+    <section className="min-h-screen bg-[#eceae6] px-5 py-10 md:px-12">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-col gap-4 border-b border-black/10 pb-6 md:flex-row md:items-end md:justify-between">
           <div>

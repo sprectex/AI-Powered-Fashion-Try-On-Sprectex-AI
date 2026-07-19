@@ -76,7 +76,7 @@ const StyleShowcase: React.FC = () => {
 
       <style>{`
         .style-showcase-wrapper {
-          background: #f2e8da;
+          background: #eceae6;
           padding: clamp(48px, 10vw, 120px) clamp(14px, 4vw, 24px);
           max-width: 100%;
           overflow-x: hidden;
@@ -107,7 +107,7 @@ const StyleShowcase: React.FC = () => {
         }
 
         .light-theme {
-          background: #f2e8da;
+          background: #eceae6;
           color: #1a1a1a;
         }
 
@@ -135,7 +135,7 @@ const StyleShowcase: React.FC = () => {
         .text-accent { color: #C5A059; opacity: 1; }
 
         .card-title {
-          font-family: "Playfair Display", serif;
+          font-family: "Cormorant Garamond", serif;
           font-size: clamp(2.2rem, 4vw, 4rem);
           font-weight: 400;
           line-height: 1.1;

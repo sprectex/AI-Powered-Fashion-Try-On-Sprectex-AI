@@ -30,7 +30,7 @@ const Footer = () => {
   return (
     <>
       <SocialMediaFooter />
-      <footer className="bg-[#f2e8da] pt-24 pb-12">
+      <footer className="bg-[#eceae6] pt-24 pb-12">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12">
           
           {/* Main Links Grid */}

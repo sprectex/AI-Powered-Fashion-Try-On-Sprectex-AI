@@ -45,7 +45,7 @@ const OrderHistory = () => {
   };
 
   return (
-    <div className="bg-[#f2e8da] min-h-screen py-24">
+    <div className="bg-[#eceae6] min-h-screen py-24">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         
         {/* Page Header */}
@@ -87,7 +87,7 @@ const OrderHistory = () => {
             <motion.div 
               initial={{ opacity: 0 }} 
               animate={{ opacity: 1 }} 
-              className="text-center py-32 border border-black/5 bg-[#ebe1d1]/30 italic font-serif text-black/30"
+              className="text-center py-32 border border-black/5 bg-[#e2dfd8]/30 italic font-serif text-black/30"
             >
               Enter credentials above to view your collection history.
             </motion.div>
@@ -97,7 +97,7 @@ const OrderHistory = () => {
               key="not-found"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-center py-32 border border-black/5 bg-[#ebe1d1]/30"
+              className="text-center py-32 border border-black/5 bg-[#e2dfd8]/30"
             >
               <HiOutlineArchiveBox className="mx-auto text-4xl text-black/20 mb-6" />
               <p className="font-serif text-xl text-black/60 mb-8">No records found for this address.</p>

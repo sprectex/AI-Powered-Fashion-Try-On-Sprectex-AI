@@ -1,12 +1,12 @@
 .virtual-mirror-section {
-  background-color: #f2e8da;
+  background-color: #eceae6;
   padding: clamp(48px, 8vw, 120px) clamp(16px, 4vw, 24px);
   overflow-x: hidden;
   max-width: 100%;
 }
 
 .mirror-title {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Cormorant Garamond', serif;
   font-size: clamp(32px, 8vw, 92px); /* Mobile par chota hoga */
   font-weight: 700;
   text-align: center;
@@ -35,7 +35,7 @@
   border: 1px solid #d4af37;
   overflow: hidden;
   height: clamp(350px, 50vw, 480px); /* Screen size ke sath frame height change hogi */
-  background: #f2e8da;
+  background: #eceae6;
 }
 
 /* Tablet aur Desktop par main arch ko bada rakhein */

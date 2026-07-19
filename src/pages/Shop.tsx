@@ -175,7 +175,7 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
       viewport={{ once: true }}
       className="group"
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#ebe1d1] mb-8">
+      <div className="relative aspect-[3/4] overflow-hidden bg-[#e2dfd8] mb-8">
         <img
           src={src}
           alt={product.title}
@@ -188,7 +188,7 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
           aria-label={saved ? "Remove from saved items" : "Add to saved items"}
           className={`absolute right-3 top-3 z-[2] flex h-10 w-10 items-center justify-center rounded-full border transition-colors ${
             saved
-              ? "border-[#8d273f]/40 bg-[#fff6f8] text-[#8d273f]"
+              ? "border-[#5c3d4a]/40 bg-[#f3ecef] text-[#5c3d4a]"
               : "border-black/10 bg-white/90 text-black/70 hover:bg-white"
           }`}
         >
@@ -312,7 +312,7 @@ const Shop = () => {
   };
 
   return (
-    <div className="w-full min-h-screen bg-[#f2e8da] pt-20 pb-20">
+    <div className="w-full min-h-screen bg-[#eceae6] pt-20 pb-20">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         <div className="mb-20 text-center">
           <span className="text-[10px] font-bold tracking-[0.5em] text-black/40 uppercase mb-4 block">Lamsah Mirror Shop</span>

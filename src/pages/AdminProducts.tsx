@@ -280,7 +280,7 @@ const AdminProducts = () => {
   };
 
   return (
-    <section className="min-h-screen bg-[#f2e8da] px-5 py-10 md:px-12">
+    <section className="min-h-screen bg-[#eceae6] px-5 py-10 md:px-12">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 border-b border-black/10 pb-6">
           <p className="text-[10px] font-bold uppercase tracking-[0.35em] text-black/40">Admin Panel</p>
@@ -340,7 +340,7 @@ const AdminProducts = () => {
                   alt="main preview"
                   loading="lazy"
                   decoding="async"
-                  className="h-20 w-16 rounded border border-black/10 object-cover bg-[#ebe1d1]"
+                  className="h-20 w-16 rounded border border-black/10 object-cover bg-[#e2dfd8]"
                 />
               ) : null}
               {form.imagesCsv
@@ -354,7 +354,7 @@ const AdminProducts = () => {
                     alt={img}
                     loading="lazy"
                     decoding="async"
-                    className="h-20 w-16 rounded border border-black/10 object-cover bg-[#ebe1d1]"
+                    className="h-20 w-16 rounded border border-black/10 object-cover bg-[#e2dfd8]"
                   />
                 ))}
               {form.blackImagesCsv
@@ -366,7 +366,7 @@ const AdminProducts = () => {
                     key={`black-${img}`}
                     src={assetUrl(img)}
                     alt={img}
-                    className="h-20 w-16 rounded border border-black/10 object-cover bg-[#ebe1d1] ring-2 ring-black/20"
+                    className="h-20 w-16 rounded border border-black/10 object-cover bg-[#e2dfd8] ring-2 ring-black/20"
                   />
                 ))}
             </div>
@@ -419,7 +419,7 @@ const AdminProducts = () => {
                       alt={p.title}
                       loading="lazy"
                       decoding="async"
-                      className="h-16 w-12 shrink-0 rounded border border-black/10 object-cover bg-[#ebe1d1]"
+                      className="h-16 w-12 shrink-0 rounded border border-black/10 object-cover bg-[#e2dfd8]"
                     />
                     <div>
                     <p className="text-base font-semibold">{p.title}</p>

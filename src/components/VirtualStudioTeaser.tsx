@@ -44,7 +44,7 @@ const VirtualStudioTeaser: React.FC = () => {
 
   return (
     <section
-      className="relative w-full overflow-x-hidden bg-[#f2e8da] py-16 md:py-28"
+      className="relative w-full overflow-x-hidden bg-[#eceae6] py-16 md:py-28"
       aria-labelledby="virtual-studio-teaser-heading"
     >
       {/* Soft ambient wash */}

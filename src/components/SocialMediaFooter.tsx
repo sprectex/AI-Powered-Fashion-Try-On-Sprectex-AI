@@ -79,7 +79,7 @@ const SocialMediaFooter = () => {
   };
 
   return (
-    <footer className="w-full bg-[#f2e8da] pt-20">
+    <footer className="w-full bg-[#eceae6] pt-20">
       <div className="mx-auto max-w-[1440px] px-6 md:px-12">
         <div
           className="relative z-10 flex justify-center items-center flex-col py-16 gap-8 transition-all duration-700"

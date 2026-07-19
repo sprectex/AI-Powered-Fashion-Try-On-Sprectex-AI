@@ -16,7 +16,7 @@ const Cart = () => {
   const dispatch = useAppDispatch();
 
   return (
-    <div className="bg-[#f2e8da] min-h-screen">
+    <div className="bg-[#eceae6] min-h-screen">
       <div className="mx-auto max-w-[1440px] px-6 md:px-12 py-24">
         {/* Header Section */}
         <div className="mb-16">
@@ -29,7 +29,7 @@ const Cart = () => {
         </div>
 
         {productsInCart.length === 0 ? (
-          <div className="text-center py-20 bg-[#ebe1d1]/50 rounded-sm border border-black/5">
+          <div className="text-center py-20 bg-[#e2dfd8]/50 rounded-sm border border-black/5">
             <p className="font-serif text-2xl text-black/60 mb-8">Your bag is currently empty.</p>
             <Link 
               to="/shop" 
@@ -45,7 +45,7 @@ const Cart = () => {
               <ul role="list" className="divide-y divide-black/5 border-t border-black/10">
                 {productsInCart.map((product) => (
                   <li key={product.id} className="flex py-10">
-                    <div className="flex-shrink-0 bg-[#ebe1d1] overflow-hidden rounded-sm">
+                    <div className="flex-shrink-0 bg-[#e2dfd8] overflow-hidden rounded-sm">
                       <img
                         src={product.image.startsWith('/assets/') ? product.image : `/assets/${product.image}`}
                         alt={product.title}
@@ -130,7 +130,7 @@ const Cart = () => {
 
             {/* Order Summary */}
             <section className="mt-16 lg:col-span-5 lg:mt-0">
-              <div className="bg-[#ebe1d1]/50 border border-black/5 p-8 md:p-12 sticky top-24">
+              <div className="bg-[#e2dfd8]/50 border border-black/5 p-8 md:p-12 sticky top-24">
                 <h2 className="text-2xl font-serif text-black mb-8">Summary</h2>
 
                 <dl className="space-y-6">
