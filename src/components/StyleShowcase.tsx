@@ -76,7 +76,7 @@ const StyleShowcase: React.FC = () => {
 
       <style>{`
         .style-showcase-wrapper {
-          background: #eceae6;
+          background: var(--bg-secondary);
           padding: clamp(48px, 10vw, 120px) clamp(14px, 4vw, 24px);
           max-width: 100%;
           overflow-x: hidden;
@@ -107,13 +107,15 @@ const StyleShowcase: React.FC = () => {
         }
 
         .light-theme {
-          background: #eceae6;
-          color: #1a1a1a;
+          background: var(--bg-card);
+          color: var(--text-primary);
+          border: 1px solid var(--border);
         }
 
         .dark-theme {
-          background: #1a1a1a;
-          color: #ffffff;
+          background: var(--bg-elevated);
+          color: var(--text-primary);
+          border: 1px solid var(--border-strong);
         }
 
         .card-content {
@@ -135,16 +137,17 @@ const StyleShowcase: React.FC = () => {
         .text-accent { color: #C5A059; opacity: 1; }
 
         .card-title {
-          font-family: "Cormorant Garamond", serif;
+          font-family: "Plus Jakarta Sans", system-ui, sans-serif;
           font-size: clamp(2.2rem, 4vw, 4rem);
-          font-weight: 400;
+          font-weight: 600;
           line-height: 1.1;
-          letter-spacing: -1px;
+          letter-spacing: -0.02em;
         }
 
         .italic-font {
-          font-style: italic;
-          font-weight: 300;
+          font-weight: 400;
+          color: inherit;
+          opacity: 0.75;
         }
 
         .premium-link {

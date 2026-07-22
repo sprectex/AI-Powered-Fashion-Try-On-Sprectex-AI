@@ -34,7 +34,7 @@ const OrderConfirmation = () => {
         </span>
         
         <h1 className="text-6xl md:text-8xl font-serif text-black mb-8 leading-tight tracking-tighter">
-          Thank <span className="italic font-light text-black/70">You.</span>
+          Thank <span className="font-light text-black/70">You.</span>
         </h1>
         
         <div className="mb-12 inline-block p-6 bg-[#e2dfd8] rounded-full border border-black/5">
@@ -53,7 +53,7 @@ const OrderConfirmation = () => {
           
           <div>
             <p className="text-[10px] font-bold uppercase tracking-widest text-black/30 mb-4">Estimated Arrival</p>
-            <p className="text-2xl font-serif italic text-black/80">{deliveryDate}</p>
+            <p className="text-2xl font-serif text-black/80">{deliveryDate}</p>
           </div>
         </div>
 

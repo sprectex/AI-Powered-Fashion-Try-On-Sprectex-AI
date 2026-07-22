@@ -58,7 +58,7 @@ const TryOnSteps: React.FC = () => {
             className="max-w-xl font-serif text-3xl tracking-tight text-[#141414] md:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
           >
             Three quiet steps
-            <span className="mt-1 block font-light italic text-black/55">
+            <span className="mt-1 block font-light text-black/55">
               from browse to bag.
             </span>
           </h2>
@@ -75,7 +75,7 @@ const TryOnSteps: React.FC = () => {
               className="relative border-t border-black/10 pt-8 md:border-t-0 md:border-l md:border-black/10 md:pt-0 md:pl-8 lg:pl-10 first:md:border-l-0 first:md:pl-0"
             >
               <div className="mb-5 flex items-center justify-between gap-4 md:mb-6">
-                <span className="font-serif text-sm italic text-[#8a6570]/90 md:text-base">
+                <span className="font-serif text-sm text-[#8a6570]/90 md:text-base">
                   {step}
                 </span>
                 <div className="flex h-11 w-11 items-center justify-center rounded-full border border-black/[0.08] bg-white/60 shadow-sm">

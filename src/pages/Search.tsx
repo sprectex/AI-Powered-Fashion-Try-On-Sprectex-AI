@@ -305,10 +305,10 @@ const Search = () => {
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         <div className="mb-12 text-center md:text-left">
           <span className="text-[10px] font-bold tracking-[0.5em] text-black/40 uppercase mb-4 block">
-            Lamsah Mirror
+            AI Mirror
           </span>
           <h1 className="text-4xl md:text-6xl font-serif text-black leading-tight tracking-tighter mb-4">
-            Search <span className="italic font-light text-black/70">&amp; filter</span>
+            Search <span className="font-light text-black/70">&amp; filter</span>
           </h1>
           <p className="text-sm text-black/50 max-w-xl">
             Full catalogue: home collection ({HOME_COLLECTION_PRODUCTS.length}) plus shop-only pieces (

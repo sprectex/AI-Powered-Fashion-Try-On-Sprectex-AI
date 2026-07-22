@@ -1,11 +1,11 @@
 import React, { forwardRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, Check, Sparkles, Heart } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { ShoppingBag, Check, Heart } from "lucide-react";
 import { useAppDispatch } from "../hooks";
 import { addProductToTheCart } from "../features/cart/cartSlice";
 import toast from "react-hot-toast";
 import { isItemSaved, toggleSavedItem } from "../utils/savedItems";
+import { selectOutfitForStudio } from "../utils/aiMirrorStudioBridge";
 
 // 1. INTERFACE DEFINITION
 interface Product {
@@ -18,64 +18,61 @@ interface Product {
   description?: string;
 }
 
-// 2. DATA ARRAY (6 curated home pieces; Search merges with Shop = 18 total)
+// 2. DATA ARRAY — new try-on catalogue looks
 export const HOME_COLLECTION_PRODUCTS: Product[] = [
   {
     id: 1,
-    title: "Ethereal Elegance",
-    price: "329",
-    image: "Elegance.png",
-    category: "PARTY WEAR",
+    title: "Blue Bloom Midi",
+    price: "189",
+    image: "dress-floral-midi.png",
+    category: "CASUAL WEAR",
     description:
-      "Floor-sweeping evening piece with sculptural drape - made for candlelit rooms, cameras, and quiet luxury.",
+      "Cream midi with blue floral print, square neck, and puff sleeves — cottagecore ease for daytime plans.",
   },
   {
     id: 2,
-    title: "Summer Zest Embroidered Kurti",
-    price: "249",
-    image: "kurti2.png",
-    category: "CASUAL WEAR",
+    title: "Noir Wrap Midi",
+    price: "219",
+    image: "dress-black-wrap.png",
+    category: "PARTY WEAR",
     description:
-      "Sun-washed kurti with playful embroidery - breathable color for markets, lunches, and long summer days.",
+      "Black wrap midi with square neck, puff sleeves, and a side tie — sharp evening silhouette.",
   },
   {
     id: 3,
-    title: "PJ Set",
-    price: "199",
-    image: "pj.png",
-    category: "CASUAL WEAR",
-    images: ["pj.png", "pj-1.png"],
+    title: "Lilac Lace Midi",
+    price: "229",
+    image: "dress-lilac-lace.png",
+    category: "PARTY WEAR",
     description:
-      "Coordinated PJ set in soft fabric with tailored piping - rest-day polish that still feels like a retreat.",
+      "Lavender midi with ruffled collar, lace bodice panels, and a cascading side ruffle.",
   },
   {
     id: 4,
-    title: "Midnight Elegance",
-    price: "450",
-    image: "chiffon.png",
-    category: "TRADITIONAL WEAR",
-    images: ["chiffon.png", "chiffon-1.png", "chiffon-2.png"],
+    title: "Taupe Long Coat",
+    price: "349",
+    image: "coat-taupe-long.png",
+    category: "FORMAL WEAR",
     description:
-      "Sheer-tiered chiffon in deep tones - movement and mist for formal teas and moonlit occasions.",
+      "Tailored taupe longline coat with notched lapels and hourglass waist — structured layering.",
   },
   {
     id: 5,
-    title: "Urban Elegance Skirt Set",
-    price: "180",
-    image: "skirt.png",
-    category: "FORMAL WEAR",
+    title: "Mauve Cascade Gown",
+    price: "329",
+    image: "dress-mauve-maxi.png",
+    category: "PARTY WEAR",
     description:
-      "Modern skirt co-ord with sharp proportion - from gallery openings to rooftop dinners without a wardrobe change.",
+      "Dusty-pink floor-length gown with bishop sleeves and cascade ruffle — soft formal drama.",
   },
   {
     id: 6,
-    title: "Chiffon Long Frock",
-    price: "299",
-    image: "lalic.png",
-    category: "PARTY WEAR",
-    images: ["lalic.png", "lalic-1.png"],
+    title: "Blush & Sky Co-ord",
+    price: "279",
+    image: "set-pink-blue-co-ord.png",
+    category: "FORMAL WEAR",
     description:
-      "Light chiffon long frock with refined detailing - fluid length for evenings and celebrations.",
+      "Pink pleated blouse with pearl buttons and floral embroidery, paired with a powder-blue cascade maxi skirt.",
   },
 ];
 
@@ -116,21 +113,21 @@ const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardPr
       viewport={{ once: true }}
       className="group"
     >
-      <div className="relative aspect-[3/4] overflow-hidden bg-[#e2dfd8] mb-6 md:mb-8 shadow-sm">
+      <div className="relative mb-6 aspect-[3/4] overflow-hidden bg-black shadow-sm md:mb-8">
         <img
           src={`/assets/${displayFile}`}
           alt={product.title}
-          className="w-full h-full object-cover transition-transform duration-[1.5s] md:group-hover:scale-110"
+          className="h-full w-full object-contain transition-transform duration-[1.5s] md:group-hover:scale-105"
         />
 
         <button
           type="button"
           onClick={onToggleSave}
           aria-label={saved ? "Remove from saved items" : "Add to saved items"}
-          className={`absolute right-3 top-3 z-[2] flex h-9 w-9 items-center justify-center rounded-full border transition-colors md:h-10 md:w-10 ${
+          className={`absolute right-3 top-3 z-[2] flex h-9 w-9 items-center justify-center rounded-full border md:h-10 md:w-10 ${
             saved
-              ? "border-[#5c3d4a]/40 bg-[#f3ecef] text-[#5c3d4a]"
-              : "border-black/10 bg-white/90 text-black/70 hover:bg-white"
+              ? "border-gold/50 bg-gold/20 text-gold"
+              : "border-white/20 bg-black/50 text-zinc-200"
           }`}
         >
           <Heart size={15} fill={saved ? "currentColor" : "none"} />
@@ -138,7 +135,7 @@ const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardPr
 
         {gallery.length > 1 && (
           <div
-            className="absolute top-3 left-0 right-0 flex justify-center gap-1.5 z-[1]"
+            className="absolute top-3 left-0 right-0 z-[1] flex justify-center gap-1.5"
             onClick={(e) => e.stopPropagation()}
           >
             {gallery.map((_, i) => (
@@ -147,39 +144,39 @@ const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardPr
                 type="button"
                 aria-label={`View image ${i + 1}`}
                 onClick={() => setActiveIdx(i)}
-                className={`h-1.5 rounded-full transition-all ${
-                  activeIdx === i ? "w-6 bg-white" : "w-1.5 bg-white/50 hover:bg-white/80"
+                className={`h-1.5 rounded-full ${
+                  activeIdx === i ? "w-6 bg-gold" : "w-1.5 bg-white/40"
                 }`}
               />
             ))}
           </div>
         )}
 
-        <div className="absolute inset-x-0 bottom-0 p-3 md:p-4 translate-y-0 md:translate-y-full md:group-hover:translate-y-0 transition-transform duration-500 flex flex-col gap-2 bg-gradient-to-t from-black/40 via-black/5 to-transparent md:bg-none">
+        <div className="absolute inset-x-0 bottom-0 flex translate-y-0 flex-col gap-2 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3 md:translate-y-full md:p-4 md:group-hover:translate-y-0">
           <button
             onClick={() => onAddToCart(product)}
-            className="w-full bg-black text-white py-3 md:py-4 text-[9px] md:text-[10px] font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-neutral-800 transition-colors"
+            className="flex w-full items-center justify-center gap-2 bg-obsidian py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-100 md:py-4 md:text-[10px]"
           >
             <ShoppingBag size={14} /> Add to Cart
           </button>
 
           <button
             onClick={() => onTryOn(product)}
-            className="w-full bg-white text-black py-3 md:py-4 text-[9px] md:text-[10px] font-bold uppercase tracking-[0.2em] flex items-center justify-center gap-2 hover:bg-neutral-100 transition-colors shadow-lg"
+            className="flex w-full items-center justify-center gap-2 bg-gold py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-obsidian md:py-4 md:text-[10px]"
           >
-            <Sparkles size={14} className="text-amber-500" /> Virtual Try-On
+            Virtual Try-On
           </button>
         </div>
       </div>
 
       <div className="flex justify-between items-start gap-4">
         <div className="flex-1">
-          <h3 className="text-xl md:text-2xl font-serif text-black mb-1 leading-tight">{product.title}</h3>
-          <p className="text-[9px] md:text-[10px] font-bold text-black/30 tracking-widest uppercase">
+          <h3 className="mb-1 text-xl font-sans font-medium leading-tight text-zinc-100 md:text-2xl">{product.title}</h3>
+          <p className="text-[9px] font-bold uppercase tracking-widest text-zinc-500 md:text-[10px]">
             {product.category}
           </p>
         </div>
-        <p className="text-lg md:text-xl font-light text-black">${product.price}</p>
+        <p className="text-lg font-light text-gold md:text-xl">${product.price}</p>
       </div>
     </motion.div>
   );
@@ -191,7 +188,6 @@ const HomeCollectionSection: React.FC = () => {
   const [showAll, setShowAll] = useState(false);
   const [cartToast, setCartToast] = useState<{show: boolean, name: string}>({ show: false, name: "" });
   
-  const navigate = useNavigate();
   const dispatch = useAppDispatch();
 
   // Logic to show 3 or all products
@@ -213,33 +209,27 @@ const HomeCollectionSection: React.FC = () => {
   };
 
   const handleTryOn = (product: Product) => {
-    navigate("/quick-try-on", {
-      state: {
-        product: {
-          id: product.id,
-          title: product.title,
-          category: product.category,
-          price: product.price,
-          image: product.image,
-          ...(product.images?.length ? { images: product.images } : {}),
-          ...(product.description ? { description: product.description } : {}),
-        },
-      },
+    selectOutfitForStudio({
+      id: product.id,
+      name: product.title,
+      image: product.image,
+      hem: "hip",
     });
+    toast.success(`Selected ${product.title} — scroll to studio & upload your photo`);
   };
 
   return (
-    <section className="w-full max-w-[100vw] py-16 md:py-32 bg-[#eceae6] relative overflow-x-hidden">
+    <section className="relative w-full max-w-[100vw] overflow-x-hidden bg-obsidian py-16 md:py-32">
       <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
         
         {/* Header Section */}
         <div className="mb-12 md:mb-20">
-          <span className="text-[9px] md:text-[10px] font-bold tracking-[0.4em] md:tracking-[0.5em] text-black/40 uppercase mb-3 md:mb-4 block">
-            Curated Selection
+          <span className="mb-3 block text-[9px] font-bold uppercase tracking-[0.4em] text-gold md:mb-4 md:text-[10px] md:tracking-[0.5em]">
+            Try-On Catalogue
           </span>
-          <h2 className="text-4xl sm:text-5xl md:text-7xl font-serif text-black leading-tight tracking-tighter">
-            The Autumn <br /> 
-            <span className="italic font-light text-black/70">Collection</span>
+          <h2 className="text-4xl font-sans font-semibold leading-tight tracking-tighter text-zinc-100 sm:text-5xl md:text-7xl">
+            Choose a look <br /> 
+            <span className="font-light text-gold">Try it on</span>
           </h2>
         </div>
 
@@ -275,7 +265,7 @@ const HomeCollectionSection: React.FC = () => {
             initial={{ y: 100, x: "-50%", opacity: 0 }}
             animate={{ y: -20, x: "-50%", opacity: 1 }}
             exit={{ y: 100, x: "-50%", opacity: 0 }}
-            className="fixed bottom-0 left-1/2 z-50 bg-black text-white px-6 py-3 rounded-full flex items-center gap-3 shadow-2xl w-[90%] max-w-[320px] justify-center"
+            className="fixed bottom-0 left-1/2 z-50 bg-black text-white px-6 py-3 rounded-full flex items-center gap-3 shadow-2xl w-[90%] max-w-[320px] justify-center font-sans"
           >
             <div className="bg-green-500 rounded-full p-1">
               <Check size={10} className="text-white" />

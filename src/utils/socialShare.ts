@@ -1,5 +1,5 @@
 /**
- * Shared social-share helpers for Lamsah Mirror (try-on + footer).
+ * Shared social-share helpers for AI Mirror (try-on + footer).
  * Prefer opening real share URLs (anchors) so browsers don't treat them as popups.
  */
 
@@ -161,7 +161,7 @@ export async function shareNative(
   if (!canUseNativeShare()) return "unsupported";
 
   const data: ShareData = {
-    title: payload.title || "Lamsah Mirror",
+    title: payload.title || "AI Mirror",
     text: payload.text,
     url: payload.url,
   };

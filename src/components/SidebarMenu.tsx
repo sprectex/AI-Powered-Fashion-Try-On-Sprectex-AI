@@ -1,17 +1,19 @@
 import { useEffect, useState } from "react";
 import { HiXMark } from "react-icons/hi2";
-import { Link } from "react-router-dom";
-import { Sparkles } from "lucide-react"; // AI feel dene ke liye icon
+import { Sparkles } from "lucide-react";
 
 interface SidebarMenuProps {
   isSidebarOpen: boolean;
   setIsSidebarOpen: (prev: boolean) => void;
 }
 
-const SidebarMenu = ({
-  isSidebarOpen,
-  setIsSidebarOpen,
-}: SidebarMenuProps) => {
+const sections = [
+  { id: "catalogue", label: "Catalogue" },
+  { id: "studio", label: "Virtual Try-On" },
+  { id: "how-it-works", label: "How it works" },
+];
+
+const SidebarMenu = ({ isSidebarOpen, setIsSidebarOpen }: SidebarMenuProps) => {
   const [isAnimating, setIsAnimating] = useState(false);
 
   useEffect(() => {
@@ -25,99 +27,65 @@ const SidebarMenu = ({
 
   const closeSidebar = () => setIsSidebarOpen(false);
 
+  const goTo = (id: string) => {
+    closeSidebar();
+    window.setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+  };
+
   return (
     <>
       {(isSidebarOpen || isAnimating) && (
         <div
-          className={`fixed top-0 left-0 w-64 z-50 h-full transition-transform duration-300 ease-in-out shadow-lg transform border-r border-black ${
+          className={`fixed left-0 top-0 z-50 h-full w-64 border-r border-white/10 bg-obsidian-surface font-sans shadow-2xl ${
             isSidebarOpen ? "translate-x-0" : "-translate-x-full"
           }`}
-          style={{ backgroundColor: '#eceae6' }}
         >
-          {/* Close Button */}
           <div className="flex justify-end p-2">
             <HiXMark
-              className="text-3xl cursor-pointer hover:rotate-90 transition-transform duration-200"
+              className="cursor-pointer text-3xl text-zinc-300 hover:text-gold"
               onClick={closeSidebar}
             />
           </div>
 
-          {/* Logo */}
-          <div className="flex justify-center mt-2 px-4">
-            <Link
-              to="/"
-              onClick={closeSidebar}
-              className="text-3xl font-light tracking-[2px] text-center leading-tight uppercase"
+          <div className="mt-2 flex justify-center px-4">
+            <button
+              type="button"
+              onClick={() => {
+                closeSidebar();
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              className="text-center text-3xl font-light uppercase leading-tight tracking-[2px] text-zinc-100"
             >
-              Lamsah <br /> <span className="text-sm tracking-[6px] opacity-50">Mirror</span>
-            </Link>
+              AI <br /> <span className="text-sm tracking-[6px] text-gold">Mirror</span>
+            </button>
           </div>
 
-          {/* Navigation Links */}
-          <div className="flex flex-col items-center mt-10 w-full">
-            
-            {/* VIRTUAL STUDIO LINK (Highlighted) */}
-            <Link
-              to="/virtual-studio"
-              onClick={closeSidebar}
-              className="py-4 border-y border-black/10 w-full flex items-center justify-center gap-2 bg-black text-white hover:bg-zinc-800 transition-colors tracking-widest uppercase text-xs font-bold"
+          <div className="mt-10 flex w-full flex-col items-center">
+            <button
+              type="button"
+              onClick={() => goTo("studio")}
+              className="flex w-full items-center justify-center gap-2 border-y border-gold/20 bg-gold py-4 text-xs font-bold uppercase tracking-widest text-obsidian"
             >
-              <Sparkles size={14} className="text-yellow-400" />
-              Virtual Studio
-            </Link>
+              <Sparkles size={14} />
+              Try On Now
+            </button>
 
-            <Link
-              to="/"
-              onClick={closeSidebar}
-              className="py-4 border-b border-black/5 w-full text-center hover:bg-black/5 transition-colors tracking-widest uppercase text-xs font-semibold"
-            >
-              Home
-            </Link>
-
-            <Link
-              to="/shop"
-              onClick={closeSidebar}
-              className="py-4 border-b border-black/5 w-full text-center hover:bg-black/5 transition-colors tracking-widest uppercase text-xs font-semibold"
-            >
-              Shop
-            </Link>
-
-            <Link
-              to="/search"
-              onClick={closeSidebar}
-              className="py-4 border-b border-black/5 w-full text-center hover:bg-black/5 transition-colors tracking-widest uppercase text-xs font-semibold"
-            >
-              Search
-            </Link>
-
-            <Link
-              to="/cart"
-              onClick={closeSidebar}
-              className="py-4 border-b border-black/5 w-full text-center hover:bg-black/5 transition-colors tracking-widest uppercase text-xs font-semibold"
-            >
-              Cart
-            </Link>
-
-            <Link
-              to="/saved-items"
-              onClick={closeSidebar}
-              className="py-4 border-b border-black/5 w-full text-center hover:bg-black/5 transition-colors tracking-widest uppercase text-xs font-semibold"
-            >
-              Saved Items
-            </Link>
-
-            <Link
-              to="/order-history"
-              onClick={closeSidebar}
-              className="py-4 border-b border-black/5 w-full text-center hover:bg-black/5 transition-colors tracking-widest uppercase text-xs font-semibold"
-            >
-              Orders
-            </Link>
+            {sections.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => goTo(item.id)}
+                className="w-full border-b border-white/[0.06] py-4 text-center text-xs font-semibold uppercase tracking-widest text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100"
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
 
-          {/* Footer inside sidebar */}
-          <div className="absolute bottom-10 w-full text-center opacity-30">
-            <p className="text-[10px] tracking-[4px] uppercase">Premium Tailoring</p>
+          <div className="absolute bottom-10 w-full text-center opacity-40">
+            <p className="text-[10px] uppercase tracking-[4px] text-zinc-500">Fashion Try-On</p>
           </div>
         </div>
       )}

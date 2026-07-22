@@ -24,7 +24,7 @@ const Cart = () => {
             Your Selection
           </span>
           <h1 className="text-5xl md:text-7xl font-serif text-black leading-tight tracking-tighter">
-            Shopping <span className="italic font-light text-black/70">Bag</span>
+            Shopping <span className="font-light text-black/70">Bag</span>
           </h1>
         </div>
 

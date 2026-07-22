@@ -325,13 +325,13 @@ const QuickTryOn: React.FC = () => {
         ? `AI try-on result: ${resultImage}`
         : "Virtual try-on preview (open the link to see the piece).";
     const body = [
-      `I tried on "${productResolved.title}" at Lamsah Mirror.`,
+      `I tried on "${productResolved.title}" at AI Mirror.`,
       "",
       previewLine,
       "",
       tryOnUrl,
     ].join("\n");
-    return { body, subject: `My Lamsah try-on: ${productResolved.title}` };
+    return { body, subject: `My AI Mirror try-on: ${productResolved.title}` };
   };
 
   const openWhatsAppShare = () => {

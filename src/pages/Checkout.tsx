@@ -122,7 +122,7 @@ const Checkout = () => {
         
         {/* Left Section: Details & Payment */}
         <div className="lg:col-span-7 space-y-12">
-          <h2 className="text-5xl font-serif italic text-black tracking-tighter">Secure Checkout</h2>
+          <h2 className="text-5xl font-serif text-black tracking-tighter">Secure Checkout</h2>
           
           <form onSubmit={handleConfirmOrder} className="space-y-10">
             {/* Standard Guest Info */}
@@ -181,7 +181,7 @@ const Checkout = () => {
                         className="bg-transparent border-b border-black/20 py-4 outline-none focus:border-black transition-all text-xs tracking-[0.2em]" 
                     />
                   </div>
-                  <p className="text-[9px] text-black/40 italic uppercase tracking-widest">Encrypted and secured by Lamsah Digital Vault</p>
+                  <p className="text-[9px] text-black/40 uppercase tracking-widest">Encrypted and secured by AI Mirror Vault</p>
                 </div>
               )}
             </div>
@@ -198,7 +198,7 @@ const Checkout = () => {
             <h3 className="text-[10px] font-bold uppercase tracking-[0.4em] mb-10 text-black/40 pb-4 border-b border-black/10">Order Summary</h3>
             <div className="space-y-6 mb-12">
               {productsInCart.map((item) => (
-                <div key={item.id} className="flex justify-between text-sm italic font-serif">
+                <div key={item.id} className="flex justify-between text-sm font-serif">
                   <span className="text-black/70">{item.title} x {item.quantity}</span>
                   <span>{item.price}</span>
                 </div>

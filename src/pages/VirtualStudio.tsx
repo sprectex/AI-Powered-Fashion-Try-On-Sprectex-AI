@@ -1,10 +1,10 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import type { NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { toast } from "react-hot-toast";
-import { Sparkles, RotateCcw, Download, MessageCircle, Mail, Facebook, Share2 } from "lucide-react";
+import { RotateCcw, Download, MessageCircle, Mail, Facebook, Share2 } from "lucide-react";
 import { getPoseLandmarker } from "../utils/poseLandmarkerSingleton";
 import { paintPoseOverlay, clearPoseOverlay } from "../utils/paintPoseOverlay";
-import { paintGarmentWarp, clearGarmentCanvas } from "../utils/paintGarmentWarp";
+import { clearGarmentCanvas } from "../utils/paintGarmentWarp";
 import type { HemMode } from "../utils/torsoQuadFromPose";
 import { requestVirtualTryOn, resolveCatalogueImageUrl, type LightxSegmentationType } from "../utils/lightxClient";
 import {
@@ -15,16 +15,89 @@ import {
   shareNative,
   shareWhatsApp,
 } from "../utils/socialShare";
+import {
+  AI_MIRROR_SELECT_OUTFIT,
+  readPendingOutfit,
+  type AiMirrorOutfitPayload,
+} from "../utils/aiMirrorStudioBridge";
 import "./VirtualStudio.css";
 
 type PoseStatus = "idle" | "loading" | "ok" | "none" | "error";
 
-type DressOption = { id: number; name: string; image: string; hem: HemMode; file?: File };
+type DressOption = {
+  id: number;
+  name: string;
+  image: string;
+  hem: HemMode;
+  category: string;
+  price?: string;
+  file?: File;
+};
+
+const FIT_SHADES: { id: HemMode; label: string; tone: string }[] = [
+  { id: "crop", label: "Crop Cut", tone: "#c5a059" },
+  { id: "waist", label: "Waist Line", tone: "#e8b4b8" },
+  { id: "hip", label: "Hip Drape", tone: "#8a7340" },
+  { id: "knee", label: "Knee Length", tone: "#a78bfa" },
+];
 
 const bestSellers: DressOption[] = [
-  { id: 1, name: "Solid Brown Kameez", image: "/assets/shalwarkameez.jpg", hem: "hip" },
-  { id: 2, name: "Denim Frock", image: "/assets/frok.jpg", hem: "knee" },
-  { id: 3, name: "Floral Long Top", image: "/assets/redvelvet.png", hem: "waist" },
+  {
+    id: 1,
+    name: "Blue Bloom Midi",
+    image: "/assets/dress-floral-midi.png",
+    hem: "knee",
+    category: "Casual",
+    price: "189",
+  },
+  {
+    id: 2,
+    name: "Noir Wrap Midi",
+    image: "/assets/dress-black-wrap.png",
+    hem: "knee",
+    category: "Party",
+    price: "219",
+  },
+  {
+    id: 3,
+    name: "Lilac Lace Midi",
+    image: "/assets/dress-lilac-lace.png",
+    hem: "knee",
+    category: "Party",
+    price: "229",
+  },
+  {
+    id: 4,
+    name: "Taupe Long Coat",
+    image: "/assets/coat-taupe-long.png",
+    hem: "knee",
+    category: "Formal",
+    price: "349",
+  },
+  {
+    id: 5,
+    name: "Mauve Cascade Gown",
+    image: "/assets/dress-mauve-maxi.png",
+    hem: "knee",
+    category: "Party",
+    price: "329",
+  },
+  {
+    id: 6,
+    name: "Blush & Sky Co-ord",
+    image: "/assets/set-pink-blue-co-ord.png",
+    hem: "knee",
+    category: "Formal",
+    price: "279",
+  },
+];
+
+const CATALOGUE_CATEGORIES = [
+  { id: "ALL", label: "All Looks" },
+  ...Array.from(new Set(bestSellers.map((d) => d.category))).map((c) => ({
+    id: c,
+    label: c,
+  })),
 ];
 
 /** LightX segmentationType: 0 upper, 1 lower, 2 full  -  maps catalogue hem hints. */
@@ -41,13 +114,12 @@ function hemToSegmentation(hem: HemMode): LightxSegmentationType {
   }
 }
 
-const STAR_POSITIONS = Array.from({ length: 28 }, (_, i) => ({
-  left: `${(i * 17 + (i % 5) * 11) % 100}%`,
-  top: `${(i * 23 + (i % 3) * 19) % 100}%`,
-  delay: `${(i % 10) * 0.12}s`,
-}));
+type VirtualStudioProps = {
+  /** When true, skip the marketing intro (used on the single AI Mirror home page). */
+  embedded?: boolean;
+};
 
-const VirtualStudio: React.FC = () => {
+const VirtualStudio: React.FC<VirtualStudioProps> = ({ embedded = false }) => {
   const [userImage, setUserImage] = useState<string | null>(null);
   const [resultImage, setResultImage] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -55,10 +127,14 @@ const VirtualStudio: React.FC = () => {
   const [selectedStyle, setSelectedStyle] = useState<string | null>(null);
   const [uploadedDress, setUploadedDress] = useState<DressOption | null>(null);
   const [poseStatus, setPoseStatus] = useState<PoseStatus>("idle");
-  const [garmentApplying, setGarmentApplying] = useState(false);
   const [mannequinYaw, setMannequinYaw] = useState(0);
   const [mannequinZoom, setMannequinZoom] = useState(1);
   const [mannequinAutoSpin, setMannequinAutoSpin] = useState(false);
+  const [catalogueFilter, setCatalogueFilter] = useState("ALL");
+  const [fitShade, setFitShade] = useState<HemMode>("hip");
+  const [showBefore, setShowBefore] = useState(false);
+  const [processPhase, setProcessPhase] = useState<string>("");
+  const [resultVisible, setResultVisible] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const dressInputRef = useRef<HTMLInputElement>(null);
@@ -70,56 +146,23 @@ const VirtualStudio: React.FC = () => {
   const mannequinDragRef = useRef<{ active: boolean; x: number }>({ active: false, x: 0 });
   const workspaceAnchorRef = useRef<HTMLDivElement>(null);
   const introVideoRef = useRef<HTMLVideoElement>(null);
+  const processAbortRef = useRef<AbortController | null>(null);
+  const processIdRef = useRef(0);
 
   const getSelectedDress = useCallback((): DressOption | null => {
     if (!selectedStyle) return null;
-    if (uploadedDress && selectedStyle === uploadedDress.name) return uploadedDress;
-    return bestSellers.find((b) => b.name === selectedStyle) ?? null;
-  }, [selectedStyle, uploadedDress]);
-
-  const applyGarmentLayer = useCallback((lm: NormalizedLandmark[] | null) => {
-    const container = imageContainerRef.current;
-    const imgEl = previewImageRef.current;
-    const gCanvas = garmentCanvasRef.current;
-    const pCanvas = poseCanvasRef.current;
-    if (!container || !imgEl || !gCanvas || !imgEl.naturalWidth) return;
-
-    const restorePoseSkeleton = () => {
-      const lmNow = landmarksRef.current;
-      if (pCanvas && lmNow?.length) {
-        paintPoseOverlay(pCanvas, container, imgEl, lmNow);
-      }
-    };
-
-    if (!lm?.length || !selectedStyle) {
-      clearGarmentCanvas(gCanvas);
-      restorePoseSkeleton();
-      return;
+    if (uploadedDress && selectedStyle === uploadedDress.name) {
+      return { ...uploadedDress, hem: fitShade };
     }
-    const item = getSelectedDress();
-    if (!item) {
-      clearGarmentCanvas(gCanvas);
-      restorePoseSkeleton();
-      return;
-    }
-    setGarmentApplying(true);
-    gCanvas.classList.remove("garment-reveal");
-    const g = new Image();
-    g.onload = () => {
-      paintGarmentWarp(gCanvas, container, imgEl, lm, g, item.hem);
-      if (poseCanvasRef.current) clearPoseOverlay(poseCanvasRef.current);
-      setGarmentApplying(false);
-      gCanvas.classList.add("garment-reveal");
-      window.setTimeout(() => gCanvas.classList.remove("garment-reveal"), 900);
-    };
-    g.onerror = () => {
-      clearGarmentCanvas(gCanvas);
-      restorePoseSkeleton();
-      setGarmentApplying(false);
-      toast.error("Could not load outfit image (check public /assets files).");
-    };
-    g.src = item.image;
-  }, [selectedStyle, getSelectedDress]);
+    const found = bestSellers.find((b) => b.name === selectedStyle);
+    return found ? { ...found, hem: fitShade } : null;
+  }, [selectedStyle, uploadedDress, fitShade]);
+
+  const filteredCatalogue = bestSellers.filter(
+    (d) => catalogueFilter === "ALL" || d.category === catalogueFilter
+  );
+
+  const activeDress = getSelectedDress();
 
   const redrawPose = useCallback(() => {
     const container = imageContainerRef.current;
@@ -127,17 +170,14 @@ const VirtualStudio: React.FC = () => {
     const canvas = poseCanvasRef.current;
     const lm = landmarksRef.current;
     if (!container || !img || !canvas || !lm?.length || !img.naturalWidth) return;
+    if (resultImage) return;
     paintPoseOverlay(canvas, container, img, lm);
-  }, []);
+  }, [resultImage]);
 
   const redrawPoseAndGarment = useCallback(() => {
-    if (selectedStyle && landmarksRef.current?.length) {
-      applyGarmentLayer(landmarksRef.current);
-    } else {
-      redrawPose();
-      applyGarmentLayer(landmarksRef.current);
-    }
-  }, [redrawPose, applyGarmentLayer, selectedStyle]);
+    redrawPose();
+    if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
+  }, [redrawPose]);
 
   const handleUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -149,6 +189,7 @@ const VirtualStudio: React.FC = () => {
     const url = URL.createObjectURL(file);
     setUserImage(url);
     setResultImage(null);
+    setResultVisible(false);
     toast.success("Photo uploaded successfully");
   };
 
@@ -194,11 +235,9 @@ const VirtualStudio: React.FC = () => {
       }
       landmarksRef.current = lm;
       setPoseStatus("ok");
-      if (selectedStyle) {
-        applyGarmentLayer(lm);
-      } else {
-        paintPoseOverlay(canvas, container, img, lm);
-      }
+      // Keep pose HUD only — never warp the dress onto the body until API finishes.
+      paintPoseOverlay(canvas, container, img, lm);
+      if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
     } catch (err) {
       console.error(err);
       landmarksRef.current = null;
@@ -206,23 +245,36 @@ const VirtualStudio: React.FC = () => {
       setPoseStatus("error");
       toast.error("Pose detection failed");
     }
-  }, [applyGarmentLayer, selectedStyle]);
+  }, []);
 
   useEffect(() => {
     const container = imageContainerRef.current;
     if (!container || !userImage) return;
 
-    const ro = new ResizeObserver(() => redrawPoseAndGarment());
+    let timer = 0;
+    const ro = new ResizeObserver(() => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => redrawPoseAndGarment(), 90);
+    });
     ro.observe(container);
-    return () => ro.disconnect();
+    return () => {
+      window.clearTimeout(timer);
+      ro.disconnect();
+    };
   }, [userImage, redrawPoseAndGarment]);
 
   useEffect(() => {
-    applyGarmentLayer(landmarksRef.current);
-  }, [selectedStyle, applyGarmentLayer]);
+    // Clear any leftover live warp when selection changes; final look comes from API only.
+    if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
+    if (!resultImage) {
+      setResultVisible(false);
+      redrawPose();
+    }
+  }, [selectedStyle, resultImage, redrawPose]);
 
   useEffect(() => {
     return () => {
+      processAbortRef.current?.abort();
       if (userImage) URL.revokeObjectURL(userImage);
       if (uploadedDress?.image.startsWith("blob:")) URL.revokeObjectURL(uploadedDress.image);
     };
@@ -236,63 +288,178 @@ const VirtualStudio: React.FC = () => {
     return () => window.clearInterval(timer);
   }, [mannequinAutoSpin]);
 
-  const handleStyleSelect = (name: string) => {
-    setSelectedStyle((prev) => {
-      if (prev === name) {
-        toast("Outfit cleared  -  pose overlay back on", { icon: "✓" });
-        return null;
-      }
-      toast(`Outfit Selected: ${name}`, {
-        icon: "👗",
-        style: { borderRadius: "10px", background: "#333", color: "#fff" },
-      });
-      return name;
+  const preloadImage = (url: string) =>
+    new Promise<void>((resolve, reject) => {
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = () => resolve();
+      img.onerror = () => reject(new Error("Could not load try-on result"));
+      img.src = url;
     });
-  };
 
-  /**
-   * LightX Virtual Try-On (official flow): upload images via their API → aivirtualtryon → poll order-status.
-   * Dev proxy: POST /api/lightx/virtual-try-on  -  set LIGHTX_API_KEY in .env.local only.
-   * Catalogue URL must be fetchable by the dev server (same origin / absolute URL to your site).
-   */
-  const handleProcess = async () => {
+  const handleProcess = async (styleNameOverride?: string) => {
+    const styleName = styleNameOverride ?? selectedStyle;
     if (!userImage) return toast.error("Please upload your photo first");
-    if (!selectedStyle) return toast.error("Select an outfit from Best Sellers");
-    const item = getSelectedDress();
+    if (!styleName) return toast.error("Select an outfit from the catalogue");
+
+    let item: DressOption | null = null;
+    if (uploadedDress && styleName === uploadedDress.name) {
+      item = { ...uploadedDress, hem: fitShade };
+    } else {
+      const found = bestSellers.find((b) => b.name === styleName);
+      item = found ? { ...found, hem: fitShade } : null;
+    }
     if (!item) return toast.error("Invalid outfit selection");
 
+    processAbortRef.current?.abort();
+    const abort = new AbortController();
+    processAbortRef.current = abort;
+    const requestId = ++processIdRef.current;
+
     setIsProcessing(true);
-    toast.loading("Creating your look… this may take up to a minute or two.", { id: "processing" });
+    setProcessPhase("Preparing your photo…");
+    setShowBefore(false);
+    setResultVisible(false);
+    setResultImage(null);
+    if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
+    if (poseCanvasRef.current) clearPoseOverlay(poseCanvasRef.current);
+    toast.loading("Creating your look…", { id: "processing" });
+
+    const phaseTimers = [
+      window.setTimeout(() => {
+        if (processIdRef.current === requestId) setProcessPhase("Fitting the outfit…");
+      }, 1800),
+      window.setTimeout(() => {
+        if (processIdRef.current === requestId) setProcessPhase("Refining the look…");
+      }, 8000),
+      window.setTimeout(() => {
+        if (processIdRef.current === requestId) setProcessPhase("Almost ready…");
+      }, 20000),
+    ];
 
     try {
-      const personRes = await fetch(userImage);
+      const personRes = await fetch(userImage, { signal: abort.signal });
       const personBlob = await personRes.blob();
+      if (processIdRef.current === requestId) setProcessPhase("Fitting the outfit…");
       const styleImageUrl = item.file ? undefined : resolveCatalogueImageUrl(item.image);
       const { outputUrl } = await requestVirtualTryOn({
         personBlob,
         styleBlob: item.file,
         styleImageUrl,
         segmentationType: hemToSegmentation(item.hem),
+        signal: abort.signal,
       });
+      if (processIdRef.current !== requestId) return;
+
+      setProcessPhase("Revealing your look…");
+      await preloadImage(outputUrl);
+      if (processIdRef.current !== requestId) return;
+
       setResultImage(outputUrl);
       setRecentTries((prev) => [outputUrl, ...prev].slice(0, 4));
       if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
-      toast.success("New look generated ✨");
+      if (poseCanvasRef.current) clearPoseOverlay(poseCanvasRef.current);
+      // Next frame so CSS can fade the result in cleanly.
+      requestAnimationFrame(() => {
+        if (processIdRef.current === requestId) setResultVisible(true);
+      });
+      toast.success("Look ready", { id: "processing" });
     } catch (err) {
+      if (abort.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
+        return;
+      }
+      if (processIdRef.current !== requestId) return;
       console.error(err);
-      toast.error(err instanceof Error ? err.message : "Virtual try-on failed");
+      toast.error(err instanceof Error ? err.message : "Virtual try-on failed", { id: "processing" });
+      redrawPose();
     } finally {
-      setIsProcessing(false);
-      toast.dismiss("processing");
+      phaseTimers.forEach((t) => window.clearTimeout(t));
+      if (processIdRef.current === requestId) {
+        setIsProcessing(false);
+        setProcessPhase("");
+      }
     }
   };
+
+  const handleStyleSelect = (name: string) => {
+    const dress = bestSellers.find((b) => b.name === name) ?? (uploadedDress?.name === name ? uploadedDress : null);
+
+    if (selectedStyle === name && !isProcessing) {
+      processAbortRef.current?.abort();
+      processIdRef.current += 1;
+      setIsProcessing(false);
+      setProcessPhase("");
+      setSelectedStyle(null);
+      setResultImage(null);
+      setResultVisible(false);
+      setShowBefore(false);
+      if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
+      redrawPose();
+      return;
+    }
+
+    if (dress) setFitShade(dress.hem);
+    setSelectedStyle(name);
+    setResultImage(null);
+    setResultVisible(false);
+    setShowBefore(false);
+    if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
+    redrawPose();
+
+    // Start API try-on immediately; dress appears only when the final result is ready.
+    // Switching outfits mid-run cancels the previous request.
+    if (userImage) {
+      void handleProcess(name);
+    } else {
+      toast("Upload your photo to generate the look", { icon: "📷" });
+    }
+  };
+
+  const applyCatalogueOutfit = useCallback((payload: AiMirrorOutfitPayload) => {
+    const hem = (payload.hem ?? "hip") as HemMode;
+    const existing = bestSellers.find(
+      (b) => b.name === payload.name || b.image === payload.image
+    );
+    if (existing) {
+      setFitShade(existing.hem);
+      setSelectedStyle(existing.name);
+    } else {
+      const uploaded: DressOption = {
+        id: typeof payload.id === "number" ? payload.id : Date.now(),
+        name: payload.name,
+        image: payload.image,
+        hem,
+        category: "Upload",
+      };
+      setUploadedDress(uploaded);
+      setFitShade(hem);
+      setSelectedStyle(uploaded.name);
+    }
+    setResultImage(null);
+    setResultVisible(false);
+    setShowBefore(false);
+    if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
+    workspaceAnchorRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+
+  useEffect(() => {
+    const pending = readPendingOutfit();
+    if (pending) applyCatalogueOutfit(pending);
+
+    const onSelect = (e: Event) => {
+      const detail = (e as CustomEvent<AiMirrorOutfitPayload>).detail;
+      if (detail) applyCatalogueOutfit(detail);
+    };
+    window.addEventListener(AI_MIRROR_SELECT_OUTFIT, onSelect);
+    return () => window.removeEventListener(AI_MIRROR_SELECT_OUTFIT, onSelect);
+  }, [applyCatalogueOutfit]);
 
   const handleSave = () => {
     const src = resultImage || userImage;
     if (!src) return toast.error("Nothing to download yet");
     const link = document.createElement("a");
     link.href = src;
-    link.download = resultImage ? "Lamsah-AI-Look.png" : "Lamsah-studio-photo.png";
+    link.download = resultImage ? "AI MIRROR-AI-Look.png" : "AI MIRROR-studio-photo.png";
     link.click();
     toast.success("Saved to your device");
   };
@@ -301,9 +468,9 @@ const VirtualStudio: React.FC = () => {
 
   const buildStudioShare = () => {
     const pageUrl = getStudioPageUrl();
-    const lines = ["I'm trying outfits in Lamsah Virtual Studio.", pageUrl];
+    const lines = ["I'm trying outfits in AI Mirror Virtual Studio.", pageUrl];
     if (selectedStyle) lines.splice(1, 0, `Outfit: ${selectedStyle}`);
-    return { subject: "Lamsah Virtual Studio", body: lines.join("\n\n") };
+    return { subject: "AI Mirror Virtual Studio", body: lines.join("\n\n") };
   };
 
   const openWhatsAppShare = () => {
@@ -350,8 +517,7 @@ const VirtualStudio: React.FC = () => {
   };
 
   const aiWorking =
-    Boolean(userImage) &&
-    (poseStatus === "loading" || isProcessing || garmentApplying);
+    Boolean(userImage) && (poseStatus === "loading" || isProcessing);
   const mannequinImage = resultImage || userImage;
 
   const scrollToWorkspace = useCallback(() => {
@@ -381,7 +547,20 @@ const VirtualStudio: React.FC = () => {
   }, []);
 
   return (
-    <div className="virtual-studio-page">
+    <div className={`virtual-studio-page${embedded ? " virtual-studio-page--clean" : ""}`}>
+      {embedded && (
+        <div className="vs-embedded-heading">
+          <span className="vs-embedded-kicker">AI MIRROR</span>
+          <h2 className="vs-embedded-title">
+            Pro <span>Studio</span>
+          </h2>
+          <p className="vs-embedded-desc">
+            Catalogue left · your photo center · fit & details right.
+          </p>
+        </div>
+      )}
+
+      {!embedded && (
       <section className="vs-intro" aria-labelledby="vs-intro-heading">
         <div className="vs-intro__shell">
           <div className="vs-intro__layout">
@@ -433,13 +612,305 @@ const VirtualStudio: React.FC = () => {
           </div>
         </div>
       </section>
+      )}
 
+      {embedded ? (
+      <div className="studio-pro" ref={workspaceAnchorRef}>
+        {/* LEFT — Catalogue */}
+        <aside className="studio-pro__panel studio-pro__left">
+          <div className="studio-pro__panel-head">
+            <h4>Catalogue</h4>
+            <p>Looks to try</p>
+          </div>
+
+          <div className="studio-pro__cats">
+            {CATALOGUE_CATEGORIES.map((cat) => {
+              const count =
+                cat.id === "ALL"
+                  ? bestSellers.length
+                  : bestSellers.filter((d) => d.category === cat.id).length;
+              return (
+                <button
+                  key={cat.id}
+                  type="button"
+                  className={`studio-pro__cat ${catalogueFilter === cat.id ? "is-active" : ""}`}
+                  onClick={() => setCatalogueFilter(cat.id)}
+                >
+                  <span>{cat.label}</span>
+                  <em>{count}</em>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="studio-pro__list">
+            <p className="studio-pro__list-label">Products to try</p>
+            {filteredCatalogue.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                className={`studio-pro__product ${selectedStyle === item.name ? "is-active" : ""} ${isProcessing && selectedStyle !== item.name ? "is-dimmed" : ""}`}
+                onClick={() => handleStyleSelect(item.name)}
+              >
+                <img src={item.image} alt="" loading="lazy" decoding="async" />
+                <div>
+                  <span className="studio-pro__product-cat">{item.category}</span>
+                  <strong>{item.name}</strong>
+                </div>
+              </button>
+            ))}
+
+            <button
+              type="button"
+              className={`studio-pro__product studio-pro__product--upload ${
+                uploadedDress && selectedStyle === uploadedDress.name ? "is-active" : ""
+              }`}
+              onClick={() => {
+                if (uploadedDress) handleStyleSelect(uploadedDress.name);
+                else dressInputRef.current?.click();
+              }}
+            >
+              <span className="studio-pro__upload-plus">+</span>
+              <div>
+                <span className="studio-pro__product-cat">Custom</span>
+                <strong>{uploadedDress ? uploadedDress.name : "Upload outfit"}</strong>
+              </div>
+              <input
+                ref={dressInputRef}
+                type="file"
+                hidden
+                accept="image/*"
+                onChange={handleDressUpload}
+              />
+            </button>
+          </div>
+        </aside>
+
+        {/* CENTER — Upload / Preview */}
+        <main className="studio-pro__center">
+          <div
+            className={`studio-pro__stage ${isProcessing ? "is-scanning" : ""} ${
+              aiWorking ? "is-ai" : ""
+            }`}
+          >
+            {!userImage ? (
+              <div className="studio-pro__hint">Upload a full-body photo to begin</div>
+            ) : (
+              <div className="studio-pro__hint">
+                {isProcessing
+                  ? processPhase || "AI is generating your look…"
+                  : poseStatus === "loading"
+                    ? "Mapping your pose…"
+                    : resultImage
+                      ? selectedStyle
+                        ? `Your look: ${selectedStyle}`
+                        : "Look ready"
+                      : selectedStyle
+                        ? `Selected ${selectedStyle}`
+                        : "Select a look from the catalogue"}
+              </div>
+            )}
+
+            <input type="file" hidden ref={fileInputRef} onChange={handleUpload} accept="image/*" />
+
+            {!userImage ? (
+              <div className="studio-pro__upload" onClick={() => fileInputRef.current?.click()}>
+                <div className="studio-pro__upload-orb">+</div>
+                <h3>Upload your photo</h3>
+                <p>Full-body portrait works best for AI fitting</p>
+              </div>
+            ) : (
+              <div
+                className={`image-container studio-pro__viewport ${isProcessing ? "is-processing" : ""} ${resultImage && resultVisible ? "has-result" : ""}`}
+                ref={imageContainerRef}
+              >
+                <img
+                  ref={previewImageRef}
+                  src={userImage}
+                  className="main-preview main-preview--base"
+                  alt="Your photo"
+                  loading="eager"
+                  decoding="async"
+                  onLoad={() => {
+                    if (!resultImage && !isProcessing) void runPoseOnPreview();
+                  }}
+                />
+                {resultImage && (
+                  <img
+                    src={resultImage}
+                    className={`main-preview main-preview--result ${resultVisible && !showBefore ? "is-visible" : ""}`}
+                    alt="Try-on result"
+                    loading="eager"
+                    decoding="async"
+                  />
+                )}
+                {!showBefore && !resultImage && (
+                  <>
+                    <canvas
+                      ref={garmentCanvasRef}
+                      className="garment-overlay-canvas"
+                      style={{
+                        opacity: isProcessing ? 0 : 1,
+                        pointerEvents: "none",
+                        transition: "opacity 0.35s ease",
+                      }}
+                      aria-hidden
+                    />
+                    <canvas
+                      ref={poseCanvasRef}
+                      className="pose-overlay-canvas"
+                      style={{
+                        opacity: isProcessing ? 0 : 1,
+                        pointerEvents: "none",
+                        transition: "opacity 0.35s ease",
+                      }}
+                      aria-hidden
+                    />
+                  </>
+                )}
+                <div
+                  className={`ai-working-overlay ${aiWorking ? "ai-working-overlay--visible" : ""}`}
+                  aria-live="polite"
+                >
+                  <div className="ai-working-shimmer" />
+                  <div className="ai-working-label">
+                    {isProcessing ? processPhase || "Generating your look" : "Working…"}
+                  </div>
+                </div>
+                {isProcessing && <div className="scanning-bar" />}
+              </div>
+            )}
+
+            <div className="studio-pro__stage-actions">
+              <button
+                type="button"
+                className="studio-pro__pill"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                Change photo
+              </button>
+              <button
+                type="button"
+                className="studio-pro__pill"
+                disabled={!userImage || !resultImage}
+                onClick={() => setShowBefore((v) => !v)}
+              >
+                {showBefore ? "See After" : "See Before & After"}
+              </button>
+              <button
+                type="button"
+                className="studio-pro__pill"
+                onClick={() => {
+                  processAbortRef.current?.abort();
+                  processIdRef.current += 1;
+                  setIsProcessing(false);
+                  setProcessPhase("");
+                  if (userImage) URL.revokeObjectURL(userImage);
+                  landmarksRef.current = null;
+                  if (poseCanvasRef.current) clearPoseOverlay(poseCanvasRef.current);
+                  if (garmentCanvasRef.current) clearGarmentCanvas(garmentCanvasRef.current);
+                  setPoseStatus("idle");
+                  setUserImage(null);
+                  setSelectedStyle(null);
+                  setResultImage(null);
+                  setResultVisible(false);
+                  setShowBefore(false);
+                }}
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+        </main>
+
+        {/* RIGHT — Details + shades */}
+        <aside className="studio-pro__panel studio-pro__right">
+          <div className="studio-pro__brand-row">
+            <span className="studio-pro__brand">AI MIRROR</span>
+          </div>
+
+          <div className="studio-pro__selected">
+            <p className="studio-pro__list-label">Selected look</p>
+            {activeDress ? (
+              <div className="studio-pro__selected-card">
+                <img src={activeDress.image} alt={activeDress.name} />
+                <div>
+                  <span className="studio-pro__product-cat">{activeDress.category}</span>
+                  <strong>{activeDress.name}</strong>
+                  {activeDress.price && <p className="studio-pro__price">${activeDress.price}</p>}
+                </div>
+              </div>
+            ) : (
+              <p className="studio-pro__empty">Choose a catalogue look on the left</p>
+            )}
+
+            <button
+              type="button"
+              className="studio-pro__cta"
+              onClick={() => void handleProcess()}
+              disabled={isProcessing || !userImage || !selectedStyle}
+            >
+              {isProcessing ? "Styling…" : "Generate AI Look"}
+            </button>
+
+            <div className="studio-pro__mini-actions">
+              <button type="button" className="studio-pro__mini" onClick={handleSave} disabled={!userImage && !resultImage}>
+                <Download size={14} /> Save
+              </button>
+              <button type="button" className="studio-pro__mini" onClick={openWhatsAppShare}>
+                <MessageCircle size={14} /> Share
+              </button>
+            </div>
+          </div>
+
+          <div className="studio-pro__shades">
+            <p className="studio-pro__list-label">Choose your fit</p>
+            <div className="studio-pro__shade-list">
+              {FIT_SHADES.map((shade) => (
+                <button
+                  key={shade.id}
+                  type="button"
+                  className={`studio-pro__shade ${fitShade === shade.id ? "is-active" : ""}`}
+                  onClick={() => setFitShade(shade.id)}
+                >
+                  <span className="studio-pro__swatch" style={{ background: shade.tone }} />
+                  <span>{shade.label}</span>
+                  {fitShade === shade.id && <em>✓</em>}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {recentTries.length > 0 && (
+            <div className="studio-pro__recent">
+              <p className="studio-pro__list-label">Recent</p>
+              <div className="studio-pro__recent-row">
+                {recentTries.slice(0, 4).map((img, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    className="studio-pro__recent-thumb"
+                    onClick={() => {
+                      setResultImage(img);
+                      setShowBefore(false);
+                      requestAnimationFrame(() => setResultVisible(true));
+                    }}
+                  >
+                    <img src={img} alt={`Recent ${i + 1}`} loading="lazy" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </aside>
+      </div>
+      ) : (
       <div className="studio-30-50-20" ref={workspaceAnchorRef}>
         {/* 30% - BEST SELLERS */}
         <aside className="panel-left">
         <div className="panel-heading">
-          <h4 className="panel-title">Best Sellers</h4>
-          <p className="panel-subtitle">Pick one outfit or upload your own dress</p>
+          <h4 className="panel-title">Outfits</h4>
+          <p className="panel-subtitle">Select or upload a piece</p>
         </div>
         <div className="cards-grid">
           {bestSellers.map((item) => (
@@ -516,52 +987,59 @@ const VirtualStudio: React.FC = () => {
               </div>
             </div>
           ) : (
-            <div className="image-container" ref={imageContainerRef}>
+            <div className={`image-container ${isProcessing ? "is-processing" : ""}`} ref={imageContainerRef}>
               <img
                 ref={previewImageRef}
-                src={resultImage || userImage}
-                className="main-preview"
-                alt="User Preview"
+                src={userImage}
+                className="main-preview main-preview--base"
+                alt="Your photo"
                 loading="eager"
                 decoding="async"
                 onLoad={() => {
-                  void runPoseOnPreview();
+                  if (!resultImage && !isProcessing) void runPoseOnPreview();
                 }}
               />
-              <canvas ref={garmentCanvasRef} className="garment-overlay-canvas" aria-hidden />
-              <canvas ref={poseCanvasRef} className="pose-overlay-canvas" aria-hidden />
+              {resultImage && (
+                <img
+                  src={resultImage}
+                  className={`main-preview main-preview--result ${resultVisible && !showBefore ? "is-visible" : ""}`}
+                  alt="Try-on result"
+                  loading="eager"
+                  decoding="async"
+                />
+              )}
+              {!resultImage && (
+                <>
+                  <canvas
+                    ref={garmentCanvasRef}
+                    className="garment-overlay-canvas"
+                    style={{ opacity: isProcessing ? 0 : 1, transition: "opacity 0.35s ease" }}
+                    aria-hidden
+                  />
+                  <canvas
+                    ref={poseCanvasRef}
+                    className="pose-overlay-canvas"
+                    style={{ opacity: isProcessing ? 0 : 1, transition: "opacity 0.35s ease" }}
+                    aria-hidden
+                  />
+                </>
+              )}
 
               <div
                 className={`ai-working-overlay ${aiWorking ? "ai-working-overlay--visible" : ""}`}
-                aria-hidden
+                aria-live="polite"
               >
                 <div className="ai-working-shimmer" />
-                {STAR_POSITIONS.map((s, i) => (
-                  <span
-                    key={i}
-                    className={`ai-star ai-star--${i % 4}`}
-                    style={{
-                      left: s.left,
-                      top: s.top,
-                      animationDelay: s.delay,
-                    }}
-                  />
-                ))}
                 <div className="ai-working-label">
                   {poseStatus === "loading" ? (
                     <>
                       <span className="ai-label-dot" aria-hidden />
                       Mapping body & pose
                     </>
-                  ) : garmentApplying ? (
-                    <>
-                      <span className="ai-label-dot" aria-hidden />
-                      Fitting outfit with AI
-                    </>
                   ) : isProcessing ? (
                     <>
                       <span className="ai-label-dot" aria-hidden />
-                      Generating your look
+                      {processPhase || "Generating your look"}
                     </>
                   ) : null}
                 </div>
@@ -577,14 +1055,18 @@ const VirtualStudio: React.FC = () => {
             {poseStatus === "loading" && (
               <span className="pose-status-shimmer">Detecting body pose  -  AI is scanning…</span>
             )}
-            {garmentApplying && poseStatus === "ok" && (
-              <span className="pose-status-shimmer">Placing garment  -  almost there…</span>
+            {isProcessing && poseStatus !== "loading" && (
+              <span className="pose-status-shimmer">Generating your look with AI…</span>
             )}
             {poseStatus === "ok" &&
-              !garmentApplying &&
-              (selectedStyle
-                ? `Try-on: ${selectedStyle}  -  click again to show skeleton`
-                : "Body pose detected  -  pick an outfit to fit")}
+              !isProcessing &&
+              (resultImage
+                ? selectedStyle
+                  ? `Look ready: ${selectedStyle}`
+                  : "Look ready"
+                : selectedStyle
+                  ? `Selected ${selectedStyle} — tap Generate AI Look`
+                  : "Body pose detected  -  pick an outfit to generate")}
             {poseStatus === "none" && "No pose found  -  use a full-body photo"}
             {poseStatus === "error" && "Could not run pose detection"}
           </p>
@@ -594,10 +1076,9 @@ const VirtualStudio: React.FC = () => {
           <button
             type="button"
             className="vs-generate-btn"
-            onClick={handleProcess}
+            onClick={() => void handleProcess()}
             disabled={isProcessing}
           >
-            <Sparkles size={15} strokeWidth={2} />
             {isProcessing ? "Styling…" : "Generate AI Look"}
           </button>
 
@@ -607,6 +1088,10 @@ const VirtualStudio: React.FC = () => {
                 type="button"
                 className="vs-action-btn vs-action-btn--reset"
                 onClick={() => {
+                  processAbortRef.current?.abort();
+                  processIdRef.current += 1;
+                  setIsProcessing(false);
+                  setProcessPhase("");
                   if (userImage) URL.revokeObjectURL(userImage);
                   landmarksRef.current = null;
                   if (poseCanvasRef.current) clearPoseOverlay(poseCanvasRef.current);
@@ -615,6 +1100,8 @@ const VirtualStudio: React.FC = () => {
                   setUserImage(null);
                   setSelectedStyle(null);
                   setResultImage(null);
+                  setResultVisible(false);
+                  setShowBefore(false);
                 }}
                 aria-label="Clear photo, pose, and generated look"
               >
@@ -724,7 +1211,9 @@ const VirtualStudio: React.FC = () => {
         </div>
         </aside>
       </div>
+      )}
 
+      {!embedded && (
       <section className="vs-preview" id="vs-how-it-works" aria-labelledby="vs-preview-heading">
         <div className="vs-preview__shell">
           <div className="vs-preview__grid">
@@ -848,6 +1337,7 @@ const VirtualStudio: React.FC = () => {
           </div>
         </div>
       </section>
+      )}
     </div>
   );
 };

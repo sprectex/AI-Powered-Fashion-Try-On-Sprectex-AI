@@ -40,6 +40,7 @@ export async function requestVirtualTryOn(params: {
   styleBlob?: Blob;
   /** Defaults to 2 (full body). */
   segmentationType?: LightxSegmentationType;
+  signal?: AbortSignal;
 }): Promise<LightxTryOnResult> {
   const endpoint =
     (import.meta.env.VITE_LIGHTX_TRYON_ENDPOINT as string | undefined)?.trim() ||
@@ -53,6 +54,7 @@ export async function requestVirtualTryOn(params: {
   const r = await fetch(endpoint, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
+    signal: params.signal,
     body: JSON.stringify({
       personImageBase64,
       personMimeType,

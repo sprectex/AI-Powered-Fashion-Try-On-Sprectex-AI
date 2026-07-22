@@ -1,3 +1,10 @@
+export { default as BrandStats } from "./BrandStats";
+export { default as FeaturedCategories } from "./FeaturedCategories";
+export { default as WhyLamsah } from "./WhyLamsah";
+export { default as PricingSection } from "./PricingSection";
+export { default as BookApiForm } from "./BookApiForm";
+export { default as PowerCTA } from "./PowerCTA";
+export { default as NewsletterSection } from "./NewsletterSection";
 export { default as Footer } from "./Footer";
 export { default as Header } from "./Header";
 export { default as Hero } from "./Hero";
@@ -11,6 +18,7 @@ export { default as HomeCollectionSection } from "./HomeCollectionSection";
 export { default as AboutVirtualTryOn } from "./AboutVirtualTryOn";
 export { default as VirtualStudioTeaser } from "./VirtualStudioTeaser";
 export { default as AiModelGallery } from "./AiModelGallery";
+export { default as FashionChatbot } from "./FashionChatbot";
 export { default as SocialProof } from "./SocialProof";
 export { default as SocialMediaFooter } from "./SocialMediaFooter";
 export { default as ShopFilterAndSort } from "./ShopFilterAndSort";

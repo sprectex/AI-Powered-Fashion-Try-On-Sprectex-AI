@@ -1,94 +1,41 @@
-import SocialMediaFooter from "./SocialMediaFooter";
-import { HiChevronDown } from "react-icons/hi2";
-import { Link } from "react-router-dom";
-
 const Footer = () => {
   const currentYear = new Date().getFullYear();
 
-  const footerLinks = {
-    clientService: [
-      { name: "After-sale Service", link: "/service" },
-      { name: "Free Insurance", link: "/insurance" },
-      { name: "Order Tracking", link: "/order-history" },
-    ],
-    ourBrand: [
-      { name: "The Company", link: "/about" },
-      { name: "The Excellence", link: "/excellence" },
-      { name: "International Awards", link: "/awards" },
-      { name: "Our Story", link: "/story" },
-    ],
-    collections: [
-      { name: "Special Edition", link: "/special" },
-      { name: "Summer Edition", link: "/summer" },
-      { name: "Unique Collection", link: "/unique" },
-    ],
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
 
-  const linkStyle = "text-[13px] text-black/50 hover:text-black transition-colors duration-300 tracking-wide font-light";
-  const titleStyle = "text-[11px] font-bold uppercase tracking-[0.3em] text-black mb-6";
-
   return (
-    <>
-      <SocialMediaFooter />
-      <footer className="bg-[#eceae6] pt-24 pb-12">
-        <div className="max-w-[1440px] mx-auto px-6 md:px-12">
-          
-          {/* Main Links Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-16 text-center border-b border-black/5 pb-20">
-            
-            <div className="flex flex-col items-center">
-              <h3 className={titleStyle}>Client Service</h3>
-              <ul className="space-y-3">
-                {footerLinks.clientService.map((item) => (
-                  <li key={item.name}><Link to={item.link} className={linkStyle}>{item.name}</Link></li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="flex flex-col items-center">
-              <h3 className={titleStyle}>Our Brand</h3>
-              <ul className="space-y-3">
-                {footerLinks.ourBrand.map((item) => (
-                  <li key={item.name}><Link to={item.link} className={linkStyle}>{item.name}</Link></li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="flex flex-col items-center">
-              <h3 className={titleStyle}>Luxury Clothing</h3>
-              <ul className="space-y-3">
-                {footerLinks.collections.map((item) => (
-                  <li key={item.name}><Link to={item.link} className={linkStyle}>{item.name}</Link></li>
-                ))}
-              </ul>
-            </div>
-          </div>
-
-          {/* Branding & Legal Section */}
-          <div className="mt-20 flex flex-col items-center">
-            <button className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.2em] text-black/60 hover:text-black transition-all mb-12">
-              Worldwide / English <HiChevronDown className="text-sm" />
+    <footer className="bg-obsidian-surface pt-16 pb-12 font-sans">
+      <div className="mx-auto max-w-[1440px] px-6 md:px-12">
+        <div className="flex flex-col items-center border-b border-white/[0.06] pb-12 text-center">
+          <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.4em] text-gold">AI MIRROR</p>
+          <h2 className="mb-6 text-4xl font-semibold tracking-tighter text-zinc-100 md:text-6xl">
+            Fashion try-on, <span className="font-light text-gold">reimagined</span>
+          </h2>
+          <div className="flex flex-wrap justify-center gap-4">
+            <button type="button" onClick={() => scrollTo("catalogue")} className="btn-outline-gold">
+              Catalogue
             </button>
-
-            <h2 className="text-7xl md:text-9xl font-serif text-black/90 tracking-tighter mb-12 select-none">
-              Lamsah <span className="italic font-light text-black/40">Mirror</span>
-            </h2>
-
-            <div className="w-full flex flex-col md:flex-row justify-between items-center gap-8 pt-8 border-t border-black/5">
-              <p className="text-[10px] text-black/40 uppercase tracking-widest">
-                © {currentYear} All rights reserved
-              </p>
-
-              <ul className="flex gap-8 text-[10px] font-bold uppercase tracking-widest text-black/40">
-                <li className="hover:text-black cursor-pointer transition-colors">Cookie Policy</li>
-                <li className="hover:text-black cursor-pointer transition-colors">Privacy Policy</li>
-                <li className="hover:text-black cursor-pointer transition-colors">Legal Notes</li>
-              </ul>
-            </div>
+            <button type="button" onClick={() => scrollTo("studio")} className="btn-gold">
+              Open Studio
+            </button>
+            <button type="button" onClick={() => scrollTo("book-api")} className="btn-outline-gold">
+              Book API
+            </button>
           </div>
         </div>
-      </footer>
-    </>
+
+        <div className="flex w-full flex-col items-center justify-between gap-6 pt-8 md:flex-row">
+          <p className="text-[10px] uppercase tracking-widest text-zinc-600">
+            © {currentYear} AI MIRROR — Virtual fashion try-on
+          </p>
+          <p className="text-[10px] uppercase tracking-[0.22em] text-zinc-500">
+            Powered by <span className="font-semibold text-gold">Sprectex AI</span>
+          </p>
+        </div>
+      </div>
+    </footer>
   );
 };
 

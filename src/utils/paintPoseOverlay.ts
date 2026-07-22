@@ -1,21 +1,77 @@
 import type { NormalizedLandmark } from "@mediapipe/tasks-vision";
 import { PoseLandmarker } from "@mediapipe/tasks-vision";
-import { POSE_LANDMARK_LABELS } from "./poseLandmarkLabels";
-import { containRect } from "./imageContainGeometry";
+import { fittedImageRectFromElement } from "./imageContainGeometry";
 
-/** MediaPipe pose overlay colors (bones vs joints). */
-const POSE_LINE_COLOR = "rgba(37, 99, 235, 0.92)";
-const POSE_JOINT_FILL = "rgba(191, 219, 254, 0.98)";
-const POSE_JOINT_OUTLINE = "rgba(30, 64, 175, 0.85)";
-const POSE_LABEL_FILL = "rgba(30, 58, 138, 0.98)";
-const POSE_LABEL_STROKE = "rgba(255, 255, 255, 0.92)";
+/** AI Mirror tech overlay — gold neural lines (no text labels). */
+const LINE_GLOW = "rgba(197, 160, 89, 0.28)";
+const LINE_CORE = "rgba(232, 200, 114, 0.95)";
+const LINE_CORE_SOFT = "rgba(197, 160, 89, 0.75)";
+const NODE_RING = "rgba(232, 200, 114, 0.9)";
+const NODE_CORE = "rgba(255, 248, 230, 0.98)";
+const NODE_HALO = "rgba(197, 160, 89, 0.22)";
 
-/** Only these landmarks get text labels (reduces overlap on face/hands/feet). */
-const LABELED_LANDMARK_INDICES = new Set([
+/** Key body joints get diamond markers; others stay as small dots. */
+const PRIMARY_JOINTS = new Set([
   0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28,
 ]);
 
-/** Draws pose skeleton on a canvas aligned with an `object-fit: contain` image inside `container`. */
+type Pt = { x: number; y: number };
+
+function drawAiBone(ctx: CanvasRenderingContext2D, a: Pt, b: Pt) {
+  ctx.strokeStyle = LINE_GLOW;
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+
+  ctx.strokeStyle = LINE_CORE_SOFT;
+  ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+
+  ctx.strokeStyle = LINE_CORE;
+  ctx.lineWidth = 1.15;
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+}
+
+function drawAiNode(ctx: CanvasRenderingContext2D, p: Pt, primary: boolean) {
+  const r = primary ? 5.2 : 2.8;
+
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, r + (primary ? 4 : 2), 0, Math.PI * 2);
+  ctx.fillStyle = NODE_HALO;
+  ctx.fill();
+
+  if (primary) {
+    const s = r + 1.5;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y - s);
+    ctx.lineTo(p.x + s, p.y);
+    ctx.lineTo(p.x, p.y + s);
+    ctx.lineTo(p.x - s, p.y);
+    ctx.closePath();
+    ctx.strokeStyle = NODE_RING;
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  }
+
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, primary ? 2.4 : 1.6, 0, Math.PI * 2);
+  ctx.fillStyle = NODE_CORE;
+  ctx.fill();
+  ctx.strokeStyle = NODE_RING;
+  ctx.lineWidth = 1;
+  ctx.stroke();
+}
+
+/** Draws an AI-style pose HUD aligned with the preview image. */
 export function paintPoseOverlay(
   canvas: HTMLCanvasElement,
   container: HTMLElement,
@@ -40,64 +96,32 @@ export function paintPoseOverlay(
   const nh = img.naturalHeight;
   if (!nw || !nh || landmarks.length === 0) return;
 
-  const { x: ox, y: oy, w: dw, h: dh } = containRect(cw, ch, nw, nh);
+  const { x: ox, y: oy, w: dw, h: dh } = fittedImageRectFromElement(container, img);
 
-  const toCanvas = (lm: NormalizedLandmark) => ({
+  const toCanvas = (lm: NormalizedLandmark): Pt => ({
     x: ox + lm.x * dw,
     y: oy + lm.y * dh,
   });
 
-  const visible = (lm: NormalizedLandmark) => (lm.visibility ?? 1) >= 0.5;
+  const visible = (lm: NormalizedLandmark) => (lm.visibility ?? 1) >= 0.45;
 
-  ctx.strokeStyle = POSE_LINE_COLOR;
-  ctx.lineWidth = 2.5;
-  ctx.lineCap = "round";
   ctx.lineJoin = "round";
+  ctx.shadowColor = "rgba(197, 160, 89, 0.35)";
+  ctx.shadowBlur = 6;
+
   for (const { start, end } of PoseLandmarker.POSE_CONNECTIONS) {
     const a = landmarks[start];
     const b = landmarks[end];
     if (!a || !b || !visible(a) || !visible(b)) continue;
-    const pa = toCanvas(a);
-    const pb = toCanvas(b);
-    ctx.beginPath();
-    ctx.moveTo(pa.x, pa.y);
-    ctx.lineTo(pb.x, pb.y);
-    ctx.stroke();
+    drawAiBone(ctx, toCanvas(a), toCanvas(b));
   }
+
+  ctx.shadowBlur = 0;
 
   for (let i = 0; i < landmarks.length; i++) {
     const lm = landmarks[i];
     if (!visible(lm)) continue;
-    const p = toCanvas(lm);
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-    ctx.fillStyle = POSE_JOINT_OUTLINE;
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 2.6, 0, Math.PI * 2);
-    ctx.fillStyle = POSE_JOINT_FILL;
-    ctx.fill();
-
-    if (!LABELED_LANDMARK_INDICES.has(i)) continue;
-
-    const name = POSE_LANDMARK_LABELS[i] ?? `#${i}`;
-    const towardRight = p.x < cw * 0.52;
-    ctx.textAlign = towardRight ? "left" : "right";
-    ctx.textBaseline = "middle";
-    const padX = towardRight ? 10 : -10;
-    const stagger = ((i * 7) % 3) - 1;
-    const tx = p.x + padX;
-    const ty = p.y + stagger;
-
-    ctx.font = "600 10px system-ui, -apple-system, sans-serif";
-    ctx.lineJoin = "round";
-    ctx.miterLimit = 2;
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = POSE_LABEL_STROKE;
-    ctx.strokeText(name, tx, ty);
-    ctx.lineWidth = 1;
-    ctx.fillStyle = POSE_LABEL_FILL;
-    ctx.fillText(name, tx, ty);
+    drawAiNode(ctx, toCanvas(lm), PRIMARY_JOINTS.has(i));
   }
 }
 

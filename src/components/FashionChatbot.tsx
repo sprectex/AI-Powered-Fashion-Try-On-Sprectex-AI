@@ -12,13 +12,10 @@ import {
   RotateCcw,
   Shirt,
   Gem,
-  Wine,
   Gift,
   Briefcase,
-  GraduationCap,
   Ruler,
   ScanFace,
-  Sparkles,
   Info,
 } from "lucide-react";
 import { nanoid } from "nanoid";
@@ -37,10 +34,11 @@ const REPLY_DELAY_MS = 380;
 const COMPOSER_MAX_PX = 160;
 
 /** Matches concierge panel info box; keep thread greeting short. */
-const WELCOME_TEXT = "What would you like to find today?";
+const WELCOME_TEXT =
+  "Hi — I'm your AI Assistant. Ask for your size from chest/waist/hips, open the size chart, or find clothes by occasion and budget.";
 
 const CATALOGUE_INFO =
-  "I only recommend styles from our live or bundled catalogue. Use the suggestions above or describe occasion, vibe, color, or budget.";
+  "I help with size recommendations (chart + measurements) and catalogue looks by occasion, vibe, color, or budget. Try the shortcuts above or type freely.";
 
 type ChatMessage = {
   id: string;
@@ -94,7 +92,7 @@ function RichAssistantText({
           <button
             key={k++}
             type="button"
-            className="relative z-10 inline touch-manipulation font-semibold text-black underline decoration-black/35 underline-offset-2 transition hover:decoration-black/70"
+            className="relative z-10 inline touch-manipulation font-semibold text-zinc-100 underline decoration-black/35 underline-offset-2 transition hover:decoration-black/70"
             onClick={(e) => {
               e.stopPropagation();
               onOpenSizeChart();
@@ -110,7 +108,7 @@ function RichAssistantText({
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="relative z-10 inline touch-manipulation font-semibold text-black underline decoration-black/35 underline-offset-2 transition hover:decoration-black/70"
+            className="relative z-10 inline touch-manipulation font-semibold text-zinc-100 underline decoration-black/35 underline-offset-2 transition hover:decoration-black/70"
             onClick={(e) => e.stopPropagation()}
           >
             {label}
@@ -122,7 +120,7 @@ function RichAssistantText({
         <a
           key={k++}
           href={href}
-          className="relative z-10 inline touch-manipulation font-semibold text-black underline decoration-black/35 underline-offset-2 transition hover:decoration-black/70"
+          className="relative z-10 inline touch-manipulation font-semibold text-zinc-100 underline decoration-black/35 underline-offset-2 transition hover:decoration-black/70"
           onClick={(e) => {
             e.stopPropagation();
             if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return;
@@ -171,7 +169,7 @@ function TypingIndicator() {
     <motion.div
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
-      className="mr-auto flex max-w-[95%] items-center gap-1.5 rounded-2xl border border-[#B59461]/22 bg-white px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
+      className="mr-auto flex max-w-[95%] items-center gap-1.5 rounded-2xl border border-gold/25 bg-obsidian-elevated px-4 py-3 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
       aria-hidden
     >
       {[0, 120, 240].map((d) => (
@@ -207,7 +205,7 @@ function ProductHighlightCard({
   return (
     <Link
       to={to}
-      className="group relative z-10 flex min-w-0 max-w-full gap-2.5 rounded-xl border border-black/[0.08] bg-white p-2 shadow-sm transition hover:border-black/18 hover:shadow-md sm:gap-3 sm:p-2.5"
+      className="group relative z-10 flex min-w-0 max-w-full gap-2.5 rounded-xl border border-black/[0.08] bg-obsidian-elevated p-2 shadow-sm transition hover:border-black/18 hover:shadow-md sm:gap-3 sm:p-2.5"
       onClick={(e) => {
         e.stopPropagation();
         onActivate?.();
@@ -216,7 +214,7 @@ function ProductHighlightCard({
       <div className="relative h-[4.75rem] w-14 shrink-0 overflow-hidden rounded-lg bg-[#ebe3d6] sm:h-[5.25rem] sm:w-16">
         {imgFailed ? (
           <div
-            className="flex h-full w-full items-center justify-center text-black/25 transition group-hover:text-black/35"
+            className="flex h-full w-full items-center justify-center text-zinc-100/25 transition group-hover:text-zinc-100/35"
             aria-hidden
           >
             <Shirt className="h-8 w-8" strokeWidth={1.25} />
@@ -233,15 +231,15 @@ function ProductHighlightCard({
         )}
       </div>
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-0.5">
-        <p className="line-clamp-1 text-[10px] font-medium tracking-wide text-black/45">
+        <p className="line-clamp-1 text-[10px] font-medium tracking-wide text-zinc-100/45">
           {product.category}
         </p>
-        <p className="font-serif text-[13px] font-medium leading-snug text-neutral-900 line-clamp-2">
+        <p className="font-sans text-[13px] font-medium leading-snug text-zinc-100 line-clamp-2">
           {product.title}
         </p>
         <div className="flex items-center justify-between gap-2 pt-1">
           <span className="text-sm font-semibold tabular-nums">{formatPriceDisplay(product.price)}</span>
-          <span className="flex items-center gap-0.5 text-[10px] font-medium text-black/50">
+          <span className="flex items-center gap-0.5 text-[10px] font-medium text-zinc-100/50">
             Try-on <ExternalLink className="h-3 w-3 opacity-50" strokeWidth={2} />
           </span>
         </div>
@@ -251,17 +249,17 @@ function ProductHighlightCard({
 }
 
 const QUICK_MAIN: (FashionFollowUp & { Icon: LucideIcon })[] = [
+  { label: "Find my size", prompt: "Help me find my size with chest waist hips", Icon: Ruler },
+  { label: "Size chart", prompt: "Show me the size chart and how to measure", Icon: Ruler },
+  { label: "Size M", prompt: "What are the measurements for size medium?", Icon: Shirt },
   { ...OCCASION_CHIPS[0], Icon: Gem },
-  { ...OCCASION_CHIPS[1], Icon: Wine },
-  { ...OCCASION_CHIPS[2], Icon: Gift },
   { ...OCCASION_CHIPS[3], Icon: Shirt },
   { ...OCCASION_CHIPS[4], Icon: Briefcase },
-  { ...OCCASION_CHIPS[5], Icon: GraduationCap },
 ];
 
 const QUICK_TAIL: (FashionFollowUp & { Icon: LucideIcon })[] = [
-  { label: "Sizing guide", prompt: "How do I measure for the size chart?", Icon: Ruler },
-  { label: "Virtual try-on", prompt: "How does virtual try-on work?", Icon: ScanFace },
+  { label: "Try-on tips", prompt: "How does virtual try-on work?", Icon: ScanFace },
+  { label: "Party looks", prompt: "party wear for birthday celebration under 400", Icon: Gift },
 ];
 
 function SuggestedChip({
@@ -279,10 +277,10 @@ function SuggestedChip({
       type="button"
       disabled={disabled}
       onClick={() => onPick(item.prompt)}
-      className="flex min-h-[4.25rem] w-full flex-col items-center justify-center gap-1 rounded-xl border border-[#B59461]/40 bg-white/85 px-2 py-2.5 text-center shadow-sm transition hover:border-[#B59461]/70 hover:bg-white disabled:opacity-50 sm:min-h-[4.5rem] sm:gap-1.5 sm:py-3"
+      className="flex min-h-[4.25rem] w-full flex-col items-center justify-center gap-1 rounded-xl border border-gold/40 bg-obsidian-elevated px-2 py-2.5 text-center shadow-sm transition hover:border-gold/70 hover:bg-obsidian-elevated disabled:opacity-50 sm:min-h-[4.5rem] sm:gap-1.5 sm:py-3"
     >
       <Icon className="h-[18px] w-[18px] shrink-0 text-[#B59461] sm:h-5 sm:w-5" strokeWidth={1.35} aria-hidden />
-      <span className="text-[10px] font-medium leading-snug text-neutral-900 sm:text-[11px]">{item.label}</span>
+      <span className="text-[10px] font-medium leading-snug text-zinc-100 sm:text-[11px]">{item.label}</span>
     </button>
   );
 }
@@ -453,7 +451,7 @@ const FashionChatbot = () => {
         >
           <img
             src="/assets/sizeguide.png"
-            alt="Lamsah Mirror size chart"
+            alt="AI Mirror size chart"
             className="max-h-[90dvh] w-auto max-w-full cursor-pointer rounded-lg object-contain shadow-2xl"
             loading="lazy"
             decoding="async"
@@ -469,7 +467,7 @@ const FashionChatbot = () => {
         />
       )}
       <div
-        className={`pointer-events-none fixed bottom-0 right-0 z-[200] flex w-full max-w-[100vw] flex-col-reverse px-3 pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pt-0 font-sans text-black sm:right-4 sm:w-auto sm:max-w-none sm:items-end sm:p-0 sm:pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] sm:pl-0 sm:pr-4 ${open ? "gap-1.5 sm:gap-2" : "gap-3"}`}
+        className={`pointer-events-none fixed bottom-0 left-0 z-[200] flex w-full max-w-[100vw] flex-col-reverse px-3 pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] pl-[max(0.75rem,env(safe-area-inset-left,0px))] pr-[max(0.75rem,env(safe-area-inset-right,0px))] pt-0 font-sans text-zinc-100 sm:left-4 sm:w-auto sm:max-w-none sm:items-start sm:p-0 sm:pb-[calc(0.25rem+env(safe-area-inset-bottom,0px))] sm:pl-4 sm:pr-0 ${open ? "gap-1.5 sm:gap-2" : "gap-3"}`}
       >
       <AnimatePresence>
         {open && (
@@ -478,22 +476,22 @@ const FashionChatbot = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 12, scale: 0.98 }}
             transition={{ type: "spring", stiffness: 380, damping: 28 }}
-            className="pointer-events-auto isolate flex w-full min-h-0 min-w-0 max-h-[min(94dvh,calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-3.5rem))] max-w-[440px] flex-col overflow-hidden overflow-x-hidden rounded-[1.75rem] border border-[#B59461]/25 bg-[#F9F6F1] font-sans antialiased text-neutral-900 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.4),0_0_0_1px_rgba(181,148,97,0.12)_inset] sm:max-h-[min(88dvh,50rem)] sm:w-[min(100vw-2rem,440px)]"
+            className="pointer-events-auto isolate flex w-full min-h-0 min-w-0 max-h-[min(94dvh,calc(100dvh-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px)-3.5rem))] max-w-[440px] flex-col overflow-hidden overflow-x-hidden rounded-[1.75rem] border border-gold/30 bg-obsidian-card font-sans antialiased text-zinc-100 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.4),0_0_0_1px_rgba(181,148,97,0.12)_inset] sm:max-h-[min(88dvh,50rem)] sm:w-[min(100vw-2rem,440px)]"
             role="dialog"
-            aria-label="Lamsah stylist"
+            aria-label="AI Assistant"
           >
-            <header className="shrink-0 border-b border-[#B59461]/20 bg-[#F9F6F1] px-3 py-3 sm:px-4 sm:py-3.5">
+            <header className="shrink-0 border-b border-gold/25 bg-obsidian-card px-3 py-3 sm:px-4 sm:py-3.5">
               <div className="flex min-w-0 items-start justify-between gap-2">
                 <div className="flex min-w-0 flex-1 gap-2 sm:gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-black text-[#F9F6F1] shadow-inner sm:h-11 sm:w-11">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gold/15 text-gold shadow-inner sm:h-11 sm:w-11">
                     <MessageCircle className="h-[17px] w-[17px] sm:h-[18px] sm:w-[18px]" strokeWidth={1.75} aria-hidden />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="font-serif text-[1.05rem] font-medium leading-tight tracking-tight text-black sm:text-[1.15rem]">
-                      Lamsah stylist
+                    <p className="font-sans text-[1.05rem] font-medium leading-tight tracking-tight text-zinc-100 sm:text-[1.15rem]">
+                      AI Assistant
                     </p>
-                    <p className="mt-0.5 text-[11px] font-semibold leading-snug tracking-wide text-[#555555] sm:text-xs">
-                      Catalogue concierge
+                    <p className="mt-0.5 text-[11px] font-semibold leading-snug tracking-wide text-zinc-500 sm:text-xs">
+                      Size · style · catalogue
                     </p>
                   </div>
                 </div>
@@ -502,7 +500,7 @@ const FashionChatbot = () => {
                     type="button"
                     onClick={copyLastReply}
                     disabled={isTyping}
-                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#B59461]/12 hover:text-black disabled:opacity-40"
+                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#B59461]/12 hover:text-zinc-100 disabled:opacity-40"
                     title="Copy last reply"
                     aria-label="Copy last reply"
                   >
@@ -512,7 +510,7 @@ const FashionChatbot = () => {
                     type="button"
                     onClick={resetChat}
                     disabled={isTyping}
-                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#B59461]/12 hover:text-black disabled:opacity-40"
+                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#B59461]/12 hover:text-zinc-100 disabled:opacity-40"
                     title="Clear chat"
                     aria-label="Clear conversation"
                   >
@@ -521,7 +519,7 @@ const FashionChatbot = () => {
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#B59461]/12 hover:text-black"
+                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#B59461]/12 hover:text-zinc-100"
                     aria-label="Close"
                   >
                     <X className="h-4 w-4" />
@@ -533,7 +531,7 @@ const FashionChatbot = () => {
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             <div
               ref={listRef}
-              className="min-h-[6.5rem] flex-1 touch-pan-y space-y-3 overflow-y-auto overflow-x-hidden overscroll-contain border-b border-[#B59461]/15 bg-[#F9F6F1] px-3 py-2.5 sm:min-h-[7.5rem] sm:px-4 sm:py-3 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[#B59461]/35 [&::-webkit-scrollbar-track]:bg-transparent"
+              className="min-h-[6.5rem] flex-1 touch-pan-y space-y-3 overflow-y-auto overflow-x-hidden overscroll-contain border-b border-gold/20 bg-obsidian-card px-3 py-2.5 sm:min-h-[7.5rem] sm:px-4 sm:py-3 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-gold/35 [&::-webkit-scrollbar-track]:bg-transparent"
             >
               <AnimatePresence initial={false}>
                 {messages.map((msg) => (
@@ -548,8 +546,8 @@ const FashionChatbot = () => {
                     <div
                       className={`max-w-[min(93%,100%)] min-w-0 rounded-2xl px-3.5 py-3 text-[15px] leading-[1.55] sm:px-4 ${
                         msg.role === "user"
-                          ? "bg-neutral-950 text-[#F9F6F1]"
-                          : "border border-[#B59461]/20 bg-white text-neutral-900 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
+                          ? "bg-neutral-950 text-zinc-100"
+                          : "border border-gold/25 bg-obsidian-elevated text-zinc-100 shadow-[0_1px_3px_rgba(0,0,0,0.06)]"
                       }`}
                     >
                       <div className="mb-1.5 flex items-center justify-between gap-2">
@@ -560,7 +558,7 @@ const FashionChatbot = () => {
                             <MessageCircle className="h-3 w-3 shrink-0 opacity-70" strokeWidth={2} aria-hidden />
                           )}
                           <span className="text-[10px] font-semibold tracking-wide text-current/80">
-                            {msg.role === "user" ? "You" : "Stylist"}
+                            {msg.role === "user" ? "You" : "Assistant"}
                           </span>
                         </span>
                         <time
@@ -618,14 +616,14 @@ const FashionChatbot = () => {
             </div>
             </div>
 
-            <div className="max-h-[min(38dvh,16rem)] shrink-0 overflow-y-auto overscroll-y-contain border-b border-[#B59461]/15 bg-[#F9F6F1] px-3 py-3 sm:max-h-[min(34dvh,17.5rem)] sm:px-4 sm:py-4">
+            <div className="max-h-[min(38dvh,16rem)] shrink-0 overflow-y-auto overscroll-y-contain border-b border-gold/20 bg-obsidian-card px-3 py-3 sm:max-h-[min(34dvh,17.5rem)] sm:px-4 sm:py-4">
               <div className="mb-3 flex items-center gap-2 sm:mb-3.5 sm:gap-3">
                 <div className="h-px min-w-[1rem] flex-1 bg-gradient-to-r from-transparent to-[#B59461]/45" />
-                <Sparkles className="h-3 w-3 shrink-0 text-[#B59461] sm:h-3.5 sm:w-3.5" strokeWidth={1.75} aria-hidden />
-                <p className="shrink-0 text-center text-[11px] font-semibold tracking-wide text-[#555555] sm:text-xs">
-                  Suggested searches
+                <Ruler className="h-3 w-3 shrink-0 text-[#B59461] sm:h-3.5 sm:w-3.5" strokeWidth={1.75} aria-hidden />
+                <p className="shrink-0 text-center text-[11px] font-semibold tracking-wide text-zinc-500 sm:text-xs">
+                  Size & style shortcuts
                 </p>
-                <Sparkles className="h-3 w-3 shrink-0 text-[#B59461] sm:h-3.5 sm:w-3.5" strokeWidth={1.75} aria-hidden />
+                <Ruler className="h-3 w-3 shrink-0 text-[#B59461] sm:h-3.5 sm:w-3.5" strokeWidth={1.75} aria-hidden />
                 <div className="h-px min-w-[1rem] flex-1 bg-gradient-to-l from-transparent to-[#B59461]/45" />
               </div>
               <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
@@ -641,7 +639,7 @@ const FashionChatbot = () => {
                 ))}
               </div>
               <div className="mt-3 flex gap-3 rounded-2xl border border-[#B59461]/28 bg-[#ebe3d6]/90 px-3 py-3 sm:mt-3.5 sm:px-3.5 sm:py-3.5">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#B59461]/45 bg-[#F9F6F1]">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/45 bg-obsidian-card">
                   <Info className="h-4 w-4 text-[#B59461]" strokeWidth={1.75} aria-hidden />
                 </div>
                 <p className="min-w-0 text-left text-[12px] font-normal leading-snug text-[#555555] sm:text-[13px]">
@@ -651,7 +649,7 @@ const FashionChatbot = () => {
             </div>
 
             <form
-              className="shrink-0 border-t border-[#B59461]/20 bg-[#F9F6F1] px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-2.5 sm:px-4 sm:pb-4 sm:pt-3"
+              className="shrink-0 border-t border-gold/25 bg-obsidian-card px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] pt-2.5 sm:px-4 sm:pb-4 sm:pt-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 send(input);
@@ -665,9 +663,9 @@ const FashionChatbot = () => {
                   onKeyDown={onComposerKeyDown}
                   disabled={isTyping}
                   rows={1}
-                  placeholder="Message..."
-                  className="min-h-[2.75rem] max-h-[160px] min-w-0 flex-1 resize-none rounded-xl border border-[#B59461]/35 bg-white px-3 py-2.5 text-[15px] leading-snug text-neutral-900 placeholder:text-[#555555]/55 outline-none ring-[#B59461]/20 focus:ring-2 focus:ring-[#B59461]/35 sm:px-3.5 sm:py-2.5 disabled:cursor-not-allowed disabled:opacity-50"
-                  aria-label="Message"
+                  placeholder="e.g. chest 92 waist 74 hips 100 — or party under $400"
+                  className="min-h-[2.75rem] max-h-[160px] min-w-0 flex-1 resize-none rounded-xl border border-gold/35 bg-obsidian-elevated px-3 py-2.5 text-[15px] leading-snug text-zinc-100 placeholder:text-zinc-500 outline-none ring-gold/20 focus:ring-2 focus:ring-gold/35 sm:px-3.5 sm:py-2.5 disabled:cursor-not-allowed disabled:opacity-50"
+                  aria-label="Message AI Assistant"
                 />
                 <button
                   type="submit"
@@ -678,9 +676,9 @@ const FashionChatbot = () => {
                   <Send className="h-4 w-4" />
                 </button>
               </div>
-              <p className="mt-3 text-center text-[10px] leading-relaxed text-[#555555]/75 sm:text-[11px]">
+              <p className="mt-3 text-center text-[10px] leading-relaxed text-zinc-600 sm:text-[11px]">
                 <span className="hidden sm:inline">Esc to close. </span>
-                Catalogue information only. Not medical advice.
+                Size tips are conceptual — check the chart before you buy.
               </p>
             </form>
           </motion.div>
@@ -692,11 +690,17 @@ const FashionChatbot = () => {
           type="button"
           onClick={() => setOpen(true)}
           whileTap={{ scale: 0.94 }}
-          className="pointer-events-auto flex h-12 w-12 shrink-0 touch-manipulation items-center justify-center self-end rounded-full bg-[#F9F6F1] text-black shadow-xl ring-2 ring-[#B59461]/30 ring-offset-2 ring-offset-[#F9F6F1] transition hover:ring-[#B59461]/45 sm:h-14 sm:w-14"
+          className="pointer-events-auto flex touch-manipulation items-center gap-2.5 self-start rounded-full border border-gold/40 bg-obsidian-card py-2.5 pl-3 pr-4 text-zinc-100 shadow-xl ring-2 ring-gold/25 ring-offset-2 ring-offset-obsidian transition hover:ring-gold/45 sm:py-3 sm:pl-3.5 sm:pr-5"
           aria-expanded={false}
-          aria-label="Open chat"
+          aria-label="Open AI Assistant"
         >
-          <MessageCircle className="h-6 w-6 sm:h-7 sm:w-7" strokeWidth={1.75} aria-hidden />
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gold text-obsidian sm:h-10 sm:w-10">
+            <MessageCircle className="h-5 w-5" strokeWidth={1.75} aria-hidden />
+          </span>
+          <span className="text-left leading-tight">
+            <span className="block text-[11px] font-bold uppercase tracking-[0.14em] text-gold">AI Assistant</span>
+            <span className="block text-[10px] text-zinc-500">Size & style help</span>
+          </span>
         </motion.button>
       )}
     </div>

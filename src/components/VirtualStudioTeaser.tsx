@@ -63,14 +63,14 @@ const VirtualStudioTeaser: React.FC = () => {
 
       {/* Oversized watermark */}
       <motion.p
-        className="pointer-events-none absolute left-1/2 top-[8%] z-0 -translate-x-1/2 select-none whitespace-nowrap font-serif text-[clamp(4rem,18vw,14rem)] font-light italic leading-none tracking-tighter text-[#C5A059]/[0.06]"
+        className="pointer-events-none absolute left-1/2 top-[8%] z-0 -translate-x-1/2 select-none whitespace-nowrap font-serif text-[clamp(4rem,18vw,14rem)] font-light leading-none tracking-tighter text-[#C5A059]/[0.06]"
         initial={{ opacity: 0, letterSpacing: "0.2em" }}
         whileInView={{ opacity: 1, letterSpacing: "-0.04em" }}
         transition={{ duration: 1.6, ease: introEase }}
         viewport={{ once: true }}
         aria-hidden
       >
-        LAMSAH
+        AI MIRROR
       </motion.p>
 
       <div className="relative z-10 mx-auto max-w-[1440px] px-5 sm:px-8 md:px-12">
@@ -108,7 +108,7 @@ const VirtualStudioTeaser: React.FC = () => {
             className="font-serif text-[clamp(2.25rem,5.5vw,4.5rem)] leading-[1.05] tracking-[-0.03em] text-[#141414]"
           >
             Virtual Studio
-            <span className="mt-1 block font-light italic text-black/55">in motion.</span>
+            <span className="mt-1 block font-light text-black/55">in motion.</span>
           </motion.h2>
 
           <motion.p
@@ -178,7 +178,7 @@ const VirtualStudioTeaser: React.FC = () => {
                     preload="auto"
                     disablePictureInPicture
                     controlsList="nodownload nopictureinpicture nofullscreen noremoteplayback"
-                    aria-label="Lamsah Mirror homepage fashion reel"
+                    aria-label="AI Mirror homepage fashion reel"
                     onError={() => setVideoFailed(true)}
                     onContextMenu={(e) => e.preventDefault()}
                     initial={reduceMotion ? false : { scale: 1.06 }}
@@ -220,9 +220,9 @@ const VirtualStudioTeaser: React.FC = () => {
                       <p className="mb-2 text-[9px] font-bold uppercase tracking-[0.4em] text-[#C5A059]/90">
                         Atelier Collection
                       </p>
-                      <p className="font-serif text-lg italic leading-snug text-white/[0.95] [text-shadow:0_2px_28px_rgba(0,0,0,0.55)] md:text-xl lg:text-2xl">
+                      <p className="font-serif text-lg leading-snug text-white/[0.95] [text-shadow:0_2px_28px_rgba(0,0,0,0.55)] md:text-xl lg:text-2xl">
                         Cloth, light, and quiet luxury —
-                        <span className="font-light not-italic text-white/70"> framed for you.</span>
+                        <span className="font-light text-white/70"> framed for you.</span>
                       </p>
                     </div>
 
@@ -230,7 +230,7 @@ const VirtualStudioTeaser: React.FC = () => {
                       <div className="hidden items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.28em] text-white/40 sm:flex">
                         <span>SS26</span>
                         <span className="h-px w-8 bg-white/20" />
-                        <span>Lamsah</span>
+                        <span>AI Mirror</span>
                       </div>
                       <Link
                         to="/virtual-studio"

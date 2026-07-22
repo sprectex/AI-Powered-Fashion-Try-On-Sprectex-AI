@@ -1,4 +1,4 @@
-/** Lamsah Mirror official chart — chest / waist / hips in cm (inclusive ranges). */
+/** AI Mirror official chart — chest / waist / hips in cm (inclusive ranges). */
 export type LamsahSizeRow = {
   size: string;
   chest: readonly [number, number];

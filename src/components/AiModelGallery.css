@@ -1,11 +1,11 @@
 /* Open section on cream — no outer card around the grid */
 .ai-gallery {
-  background-color: #eceae6;
-  color: #1a1510;
+  background-color: var(--bg-secondary);
+  color: var(--text-primary);
   padding: clamp(72px, 10vw, 120px) clamp(20px, 4vw, 52px) clamp(88px, 12vw, 128px);
   position: relative;
   overflow: hidden;
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  border-top: 1px solid var(--border);
 }
 
 .ai-gallery__glow {
@@ -71,12 +71,12 @@
   align-items: center;
   gap: 12px;
   margin: 0 0 16px;
-  font-family: "Outfit", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.32em;
   text-transform: uppercase;
-  color: rgba(90, 72, 58, 0.72);
+  color: var(--text-muted);
 }
 
 .ai-gallery__eyebrow::before,
@@ -88,26 +88,25 @@
 }
 
 .ai-gallery__title {
-  font-family: "Cormorant Garamond", Georgia, serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: clamp(36px, 5vw, 64px);
   font-weight: 500;
   line-height: 1.08;
   margin: 0 0 18px;
-  color: #1a1216;
+  color: var(--text-primary);
   letter-spacing: -0.02em;
 }
 
 .ai-gallery__title-italic {
-  font-style: italic;
-  font-weight: 400;
-  color: rgba(10, 10, 10, 0.72);
+  font-weight: 500;
+  color: var(--text-muted);
 }
 
 .ai-gallery__subtitle {
-  font-family: "Outfit", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   font-size: clamp(14px, 1.55vw, 17px);
   line-height: 1.7;
-  color: rgba(26, 21, 16, 0.56);
+  color: var(--text-dim);
   margin: 0 auto;
   max-width: 36em;
 }
@@ -310,7 +309,7 @@
   padding: 10px 16px 10px 12px;
   border-radius: 999px;
   pointer-events: none;
-  font-family: "Outfit", system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
   color: #f8f4ec;
   background: linear-gradient(145deg, rgba(16, 14, 12, 0.88) 0%, rgba(8, 7, 6, 0.94) 100%);
   backdrop-filter: blur(12px);

@@ -235,7 +235,7 @@ const ShopProductCard: React.FC<ShopProductCardProps> = ({
 
       <div className="flex justify-between items-start">
         <div>
-          <h4 className="text-xl font-serif text-black mb-1">{product.title}</h4>
+          <h4 className="text-xl font-sans font-medium text-black mb-1">{product.title}</h4>
           <p className="text-[9px] font-bold text-black/30 tracking-widest uppercase">{product.category}</p>
         </div>
         <p className="text-lg font-light text-black">${product.price.replace("$", "")}</p>
@@ -315,9 +315,9 @@ const Shop = () => {
     <div className="w-full min-h-screen bg-[#eceae6] pt-20 pb-20">
       <div className="max-w-[1440px] mx-auto px-6 md:px-12">
         <div className="mb-20 text-center">
-          <span className="text-[10px] font-bold tracking-[0.5em] text-black/40 uppercase mb-4 block">Lamsah Mirror Shop</span>
-          <h2 className="text-6xl md:text-8xl font-serif text-black leading-tight tracking-tighter">
-            Our <span className="italic font-light text-black/70">Categories</span>
+          <span className="text-[10px] font-bold tracking-[0.5em] text-black/40 uppercase mb-4 block">AI Mirror Shop</span>
+          <h2 className="text-6xl md:text-8xl font-sans font-semibold text-black leading-tight tracking-tighter">
+            Our <span className="font-light text-black/70">Categories</span>
           </h2>
         </div>
 
@@ -348,7 +348,7 @@ const Shop = () => {
             initial={{ y: 100, x: "-50%", opacity: 0 }} 
             animate={{ y: -40, x: "-50%", opacity: 1 }} 
             exit={{ y: 100, x: "-50%", opacity: 0 }} 
-            className="fixed bottom-0 left-1/2 z-50 bg-black text-white px-8 py-4 rounded-full flex items-center gap-4 shadow-2xl min-w-[320px] justify-center"
+            className="fixed bottom-0 left-1/2 z-50 bg-black text-white px-8 py-4 rounded-full flex items-center gap-4 shadow-2xl min-w-[320px] justify-center font-sans"
           >
             <div className="bg-green-500 rounded-full p-1"><Check size={12} className="text-white" /></div>
             <span className="text-[11px] font-bold tracking-widest uppercase">{cartToast.name} Added to Bag</span>

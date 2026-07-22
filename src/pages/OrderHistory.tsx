@@ -54,13 +54,13 @@ const OrderHistory = () => {
             Guest Order Retrieval
           </span>
           <h1 className="text-5xl md:text-7xl font-serif text-black leading-tight tracking-tighter">
-            Order <span className="italic font-light text-black/70">Archive</span>
+            Order <span className="font-light text-black/70">Archive</span>
           </h1>
         </div>
 
         {/* Email Credentials Form */}
         <div className="max-w-xl mb-24">
-          <p className="text-sm text-black/60 mb-8 font-serif italic leading-relaxed">
+          <p className="text-sm text-black/60 mb-8 font-serif leading-relaxed">
             As a guest user, please provide the email address used during your purchase to retrieve your personalized order history.
           </p>
           <form onSubmit={handleSearch} className="relative group">
@@ -87,7 +87,7 @@ const OrderHistory = () => {
             <motion.div 
               initial={{ opacity: 0 }} 
               animate={{ opacity: 1 }} 
-              className="text-center py-32 border border-black/5 bg-[#e2dfd8]/30 italic font-serif text-black/30"
+              className="text-center py-32 border border-black/5 bg-[#e2dfd8]/30 font-serif text-black/30"
             >
               Enter credentials above to view your collection history.
             </motion.div>

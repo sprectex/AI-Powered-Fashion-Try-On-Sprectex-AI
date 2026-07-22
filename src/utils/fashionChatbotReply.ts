@@ -120,9 +120,9 @@ function formatLamsahRowReply(row: LamsahSizeRow): string {
   const [wLo, wHi] = row.waist;
   const [hLo, hHi] = row.hips;
   return (
-    `Size ${row.size} (Lamsah chart)\n` +
+    `Size ${row.size} (AI Mirror chart)\n` +
     `Chest ${cLo}–${cHi} cm (${cmPairToInchRange(cLo, cHi)}); waist ${wLo}–${wHi} cm (${cmPairToInchRange(wLo, wHi)}); hips ${hLo}–${hHi} cm (${cmPairToInchRange(hLo, hHi)}).\n` +
-    `Bust at fullest point, waist at natural crease, hips at fullest. Open the [Lamsah Mirror size chart](/assets/sizeguide.png).`
+    `Bust at fullest point, waist at natural crease, hips at fullest. Open the [AI Mirror size chart](/assets/sizeguide.png).`
   );
 }
 
@@ -380,13 +380,13 @@ export function getFashionBotResponse(
 
   if (/^(hi|hello|hey|salam|assalam)\b/.test(m)) {
     return botResponse(
-      `Hello. I’m the Lamsah stylist: catalogue-based recommendations and sizing only. Choose a suggestion or type your occasion, budget, and preferences. Shop by category: ${markdownCategoryBrowseLinks()}.`
+      `Hello. I’m the AI Mirror stylist: catalogue-based recommendations and sizing only. Choose a suggestion or type your occasion, budget, and preferences. Shop by category: ${markdownCategoryBrowseLinks()}.`
     );
   }
 
   if (m.includes("size chart") || (m.includes("how") && m.includes("measure"))) {
     return botResponse(
-      "Measure bust at the fullest point, waist at the natural crease, and hips at the fullest. Full ranges: [Lamsah Mirror size chart](/assets/sizeguide.png). You may also send three numbers (cm or inches): chest, waist, hips."
+      "Measure bust at the fullest point, waist at the natural crease, and hips at the fullest. Full ranges: [AI Mirror size chart](/assets/sizeguide.png). You may also send three numbers (cm or inches): chest, waist, hips."
     );
   }
 
@@ -394,7 +394,7 @@ export function getFashionBotResponse(
 
   if (!measures && hasIncompleteLabeledMeasures(query)) {
     return botResponse(
-      "Please send all three: chest (bust), waist, and hips — cm or inches. Example: 90, 76, 98 or chest 90, waist 76, hips 98. Diagram: [Lamsah Mirror size chart](/assets/sizeguide.png)."
+      "Please send all three: chest (bust), waist, and hips — cm or inches. Example: 90, 76, 98 or chest 90, waist 76, hips 98. Diagram: [AI Mirror size chart](/assets/sizeguide.png)."
     );
   }
 
@@ -418,7 +418,7 @@ export function getFashionBotResponse(
     const { exact, closest, closestTotalDist } = recommendLamsahSize(measures);
     if (exact) {
       return botResponse(
-        `Best chart match: size ${exact}. Confirm on the [Lamsah Mirror size chart](/assets/sizeguide.png) before purchase. Try-on is indicative only; measurements take priority.`
+        `Best chart match: size ${exact}. Confirm on the [AI Mirror size chart](/assets/sizeguide.png) before purchase. Try-on is indicative only; measurements take priority.`
       );
     }
     if (closestTotalDist < 8) {
@@ -475,7 +475,7 @@ export function getFashionBotResponse(
 
   if (m.includes("help") || m.includes("what can you")) {
     return botResponse(
-      `I recommend pieces from our catalogue by occasion and budget, map body measurements to the Lamsah chart, compare two products by name, and outline virtual try-on. Use the suggestion chips or type a specific request. Categories: ${markdownCategoryBrowseLinks()}.`
+      `I recommend pieces from our catalogue by occasion and budget, map body measurements to the AI Mirror chart, compare two products by name, and outline virtual try-on. Use the suggestion chips or type a specific request. Categories: ${markdownCategoryBrowseLinks()}.`
     );
   }
 
@@ -485,7 +485,7 @@ export function getFashionBotResponse(
     !hasIncompleteLabeledMeasures(query)
   ) {
     return botResponse(
-      "Send chest, waist, and hips in one line (e.g. 90, 76, 98), or ask for a letter size (e.g. medium). Chart: [Lamsah Mirror size chart](/assets/sizeguide.png)."
+      "Send chest, waist, and hips in one line (e.g. 90, 76, 98), or ask for a letter size (e.g. medium). Chart: [AI Mirror size chart](/assets/sizeguide.png)."
     );
   }
 

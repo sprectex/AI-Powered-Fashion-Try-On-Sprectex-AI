@@ -1,126 +1,86 @@
-import React from "react";
-import { motion } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { ChevronDown } from "lucide-react";
 import "../Hero.css";
 
+const VIDEO_SRC = "/assets/homepagevideo.mp4";
+
 const Hero: React.FC = () => {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [videoFailed, setVideoFailed] = useState(false);
+
+  useEffect(() => {
+    if (videoFailed) return;
+    const el = videoRef.current;
+    if (!el) return;
+
+    el.load();
+    const tryPlay = () => {
+      void el.play().catch(() => undefined);
+    };
+
+    tryPlay();
+    el.addEventListener("canplay", tryPlay);
+    el.addEventListener("loadeddata", tryPlay);
+    return () => {
+      el.removeEventListener("canplay", tryPlay);
+      el.removeEventListener("loadeddata", tryPlay);
+    };
+  }, [videoFailed]);
+
+  const scrollDown = () => {
+    document.querySelector(".hero-copy")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
-    <section className="hero">
-      {/* LEFT SIDE - BEIGE SECTION */}
-      <div className="hero-left">
-        <motion.span 
-          initial={{ opacity: 0, letterSpacing: "5px" }}
-          animate={{ opacity: 1, letterSpacing: "2px" }}
-          transition={{ duration: 1 }}
-          className="collection"
-        >
-          Elegant Collection 2026
-        </motion.span>
+    <section className="hero" aria-label="Homepage hero">
+      <div className="hero-video-wrap">
+        <div className="hero-video-stage">
+          {!videoFailed ? (
+            <video
+              ref={videoRef}
+              className="hero-video"
+              autoPlay
+              muted
+              loop
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              controlsList="nodownload nopictureinpicture nofullscreen noremoteplayback"
+              aria-label="AI Mirror fashion reel"
+              onError={() => setVideoFailed(true)}
+              onContextMenu={(e) => e.preventDefault()}
+            >
+              <source src={VIDEO_SRC} type="video/mp4" />
+            </video>
+          ) : (
+            <div className="hero-video-fallback" aria-hidden />
+          )}
+          <div className="hero-video-vignette" aria-hidden />
 
-        <motion.h1
-          initial={{ opacity: 0, x: -30 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-        >
-          Timeless fashion,
-          <br />
-          <span className="italic-serif">made for you!</span>
-        </motion.h1>
-
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.5 }}
-          className="subtitle"
-        >
-          Where each piece is a blend of classic elegance and modern style,
-          crafted to reflect your unique identity.
-        </motion.p>
-
-        <motion.div 
-          initial={{ opacity: 0, y: 40 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.7, ease: "easeOut" }}
-          className="hero-image-left"
-        >
-          <img
-            src="/assets/hero2.png"
-            alt="Elegant outfit"
-            loading="eager"
-            decoding="async"
-            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
-          />
-        </motion.div>
+          <button
+            type="button"
+            className="hero-scroll-btn"
+            onClick={scrollDown}
+            aria-label="Scroll down"
+          >
+            <span className="hero-scroll-btn__label">Scroll</span>
+            <ChevronDown size={20} strokeWidth={2.25} aria-hidden />
+          </button>
+        </div>
       </div>
 
-      {/* RIGHT SIDE - BLACK SECTION */}
-      <div className="hero-right">
-        <motion.div 
-          initial={{ opacity: 0, scale: 0.9 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 1.2, delay: 0.2 }}
-          className="circle-image shadow-premium"
-        >
-          <img
-            src="/assets/hero1.png"
-            alt="Fashion close-up"
-            loading="eager"
-            decoding="async"
-            {...({ fetchpriority: "high" } as React.ImgHTMLAttributes<HTMLImageElement>)}
-          />
-        </motion.div>
-
-        <motion.p 
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1 }}
-          className="digital-text"
-        >
-          Explore endless styles and virtually try them on from home, 
-          finding your perfect fit in just a few clicks.
-        </motion.p>
-
-        <div className="small-images" aria-label="Shop on desktop and mobile">
-          <motion.div
-            className="hero-device-card hero-device-card--left"
-            initial={{ opacity: 0, y: 24, rotate: -10 }}
-            animate={{ opacity: 1, y: 0, rotate: -5.5 }}
-            transition={{ delay: 1.05, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{
-              rotate: -2,
-              y: -6,
-              scale: 1.03,
-              transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
-            }}
-          >
-            <img
-              src="/assets/laptop.png"
-              alt="Virtual try-on on desktop"
-              className="hero-device-card__img"
-              loading="lazy"
-              decoding="async"
-            />
-          </motion.div>
-          <motion.div
-            className="hero-device-card hero-device-card--right"
-            initial={{ opacity: 0, y: 24, rotate: 10 }}
-            animate={{ opacity: 1, y: 0, rotate: 5.5 }}
-            transition={{ delay: 1.2, duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-            whileHover={{
-              rotate: 2,
-              y: -6,
-              scale: 1.03,
-              transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] },
-            }}
-          >
-            <img
-              src="/assets/mobile.png"
-              alt="Virtual try-on on mobile"
-              className="hero-device-card__img"
-              loading="lazy"
-              decoding="async"
-            />
-          </motion.div>
-        </div>
+      <div className="hero-copy">
+        <p className="hero-brand-label">AI MIRROR</p>
+        <span className="collection">Elegant Collection 2026</span>
+        <h1>
+          Timeless fashion,
+          <br />
+          <span className="hero-headline-accent">made for you!</span>
+        </h1>
+        <p className="subtitle">
+          Where each piece is a blend of classic elegance and modern style,
+          crafted to reflect your unique identity.
+        </p>
       </div>
     </section>
   );

@@ -2,32 +2,229 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Global Reset to remove unexpected gaps */
-* {
+:root {
+  --bg-primary: #0a0a0b;
+  --bg-secondary: #111113;
+  --bg-card: #1a1a1e;
+  --bg-elevated: #222226;
+  --text-primary: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --text-dim: #71717a;
+  --accent: #c5a059;
+  --accent-bright: #e8c872;
+  --accent-dim: #8a7340;
+  --border: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(197, 160, 89, 0.35);
+  --glow: rgba(197, 160, 89, 0.15);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    font-style: normal;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  body {
+    @apply font-sans antialiased;
+  }
+
+  button,
+  input,
+  textarea,
+  select,
+  footer,
+  header,
+  nav,
+  a,
+  p,
+  span,
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: inherit;
+    font-style: normal;
+  }
+}
+
+*,
+*::before,
+*::after {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-body {
-  font-family: "Merriweather", serif;
-  overflow-x: hidden; /* Horizontal scroll se bachne ke liye */
-  background: #f2e8da; /* Aapka theme background */
+.brand-label-bar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 16px;
+  background: rgba(10, 10, 11, 0.92);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(8px);
 }
 
-/* Fixed height ki bajaye min-height use karein */
+.brand-label-text {
+  margin: 0;
+  font-size: clamp(14px, 2.2vw, 18px);
+  font-weight: 700;
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.brand-label-ai {
+  color: #f4f4f5;
+  margin-right: 0.35em;
+}
+
+.brand-label-mirror {
+  color: var(--accent);
+}
+
+/* Keep UI snappy — no global motion kill (was causing weird overrides).
+   Heavy continuous animations are avoided in studio CSS instead. */
+
+body {
+  font-style: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+  background: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+/* Premium Lenis scroll — avoid fighting CSS smooth-behavior */
+html.has-smooth-scroll {
+  scroll-behavior: auto;
+}
+
+html.has-smooth-scroll,
+html.has-smooth-scroll body {
+  overscroll-behavior-y: none;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+@layer components {
+  .section-dark {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  .section-surface {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.45em;
+    color: var(--accent);
+  }
+
+  .section-title {
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+    font-size: clamp(1.875rem, 4vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    color: #f4f4f5;
+  }
+
+  .section-subtitle {
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: #a1a1aa;
+  }
+
+  @media (min-width: 768px) {
+    .section-subtitle {
+      font-size: 1rem;
+    }
+  }
+
+  .gold-line {
+    height: 1px;
+    width: 3rem;
+    background: linear-gradient(to right, transparent, rgba(197, 160, 89, 0.6));
+  }
+
+  .btn-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    background-color: var(--accent);
+    padding: 0.875rem 1.75rem;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    color: var(--bg-primary);
+  }
+
+  .btn-outline-gold {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid rgba(197, 160, 89, 0.5);
+    background-color: transparent;
+    padding: 0.875rem 1.75rem;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.28em;
+    color: var(--accent);
+  }
+}
+
+/* Single-page visual rhythm */
+#catalogue,
+#studio,
+#how-it-works,
+#pricing,
+#book-api {
+  scroll-margin-top: 5rem;
+}
+
+#studio {
+  width: 100%;
+  max-width: none;
+}
+
+#studio .virtual-studio-page {
+  min-height: calc(100vh - 4.5rem);
+  width: 100%;
+  max-width: none;
+}
+
 .StyleShowcase {
-  min-height: 100vh; /* Pura viewport cover karega */
+  min-height: 100vh;
   width: 100%;
   display: flex;
   align-items: center;
   background: linear-gradient(
       0deg,
-      rgba(0, 0, 0, 0.25) 0%,
-      rgba(0, 0, 0, 0.15) 100%
+      rgba(0, 0, 0, 0.55) 0%,
+      rgba(0, 0, 0, 0.35) 100%
     ),
     url("/assets/StyleShowcase1.jpg") lightgray 50% / cover no-repeat;
-  background-position: center; /* Behtar alignment */
-  margin: 0; /* Extra margin khatam */
+  background-position: center;
+  margin: 0;
 }
-

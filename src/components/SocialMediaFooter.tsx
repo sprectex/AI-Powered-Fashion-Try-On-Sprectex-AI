@@ -19,7 +19,7 @@ import {
 } from "../utils/socialShare";
 
 const SHARE_TEXT =
-  "Discover Lamsah Mirror — AI fashion try-on & couture shopping.";
+  "Discover AI Mirror — AI fashion try-on & couture shopping.";
 
 type SocialItem =
   | {
@@ -79,26 +79,26 @@ const SocialMediaFooter = () => {
   };
 
   return (
-    <footer className="w-full bg-[#eceae6] pt-20">
+    <footer className="w-full bg-obsidian pt-20 font-sans">
       <div className="mx-auto max-w-[1440px] px-6 md:px-12">
         <div
-          className="relative z-10 flex justify-center items-center flex-col py-16 gap-8 transition-all duration-700"
-          style={{ backgroundColor: "#725841" }}
+          className="relative z-10 flex flex-col items-center justify-center gap-8 py-16"
+          style={{ background: "linear-gradient(135deg, #1a1510, #111113)" }}
         >
-          <div className="text-center space-y-2">
-            <span className="text-[10px] font-bold tracking-[0.4em] text-white/50 uppercase block">
+          <div className="space-y-2 text-center">
+            <span className="block text-[10px] font-bold uppercase tracking-[0.4em] text-gold/70">
               Share The Atelier
             </span>
-            <p className="text-2xl md:text-3xl font-serif italic text-white/90">
-              Share our <span className="font-light">journey</span>
+            <p className="text-2xl font-medium text-zinc-100 md:text-3xl">
+              Share our <span className="text-gold">journey</span>
             </p>
-            <p className="text-[11px] text-white/45 tracking-wide max-w-md mx-auto pt-1">
+            <p className="mx-auto max-w-md pt-1 text-[11px] tracking-wide text-zinc-500">
               Tap an icon to share. Instagram / TikTok / YouTube / Copy link copies
               the site URL to your clipboard.
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-8 md:gap-12 text-white/80">
+          <div className="flex flex-wrap justify-center gap-8 text-zinc-400 md:gap-12">
             {socialLinks.map((social) =>
               social.kind === "link" ? (
                 <a
@@ -108,7 +108,7 @@ const SocialMediaFooter = () => {
                   rel="noopener noreferrer"
                   aria-label={`Share via ${social.label}`}
                   title={`Share via ${social.label}`}
-                  className="text-lg hover:text-white hover:-translate-y-1 transition-all duration-300 ease-out"
+                  className="text-lg hover:text-gold"
                   onClick={(e) => {
                     // Localhost URL often fails on Facebook/LinkedIn scrapers — still open + copy backup
                     const isLocal =
@@ -138,7 +138,7 @@ const SocialMediaFooter = () => {
                   onClick={() => void onCopy()}
                   aria-label={`${social.label}`}
                   title={social.label}
-                  className="text-lg hover:text-white hover:-translate-y-1 transition-all duration-300 ease-out"
+                  className="text-lg hover:text-gold"
                 >
                   {social.icon}
                 </button>
@@ -146,7 +146,7 @@ const SocialMediaFooter = () => {
             )}
           </div>
 
-          <div className="w-24 h-[1px] bg-white/20 mt-4" />
+          <div className="mt-4 h-px w-24 bg-gold/30" />
         </div>
       </div>
     </footer>

@@ -1,5 +1,5 @@
 import type { NormalizedLandmark } from "@mediapipe/tasks-vision";
-import { containRect } from "./imageContainGeometry";
+import { fittedImageRectFromElement } from "./imageContainGeometry";
 import { homographyUvToPixels, invert3x3 } from "./homography";
 import { renderGarmentHomographyWebGL } from "./garmentWebGLWarp";
 import { torsoQuadNormalized, quadToCanvas, type HemMode } from "./torsoQuadFromPose";
@@ -119,7 +119,7 @@ export function paintGarmentWarp(
   const gh = garmentImg.naturalHeight;
   if (!nw || !nh || !gw || !gh) return;
 
-  const { x: ox, y: oy, w: dw, h: dh } = containRect(cw, ch, nw, nh);
+  const { x: ox, y: oy, w: dw, h: dh } = fittedImageRectFromElement(container, previewImg);
 
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);

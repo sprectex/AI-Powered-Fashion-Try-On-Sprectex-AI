@@ -18,8 +18,9 @@ export function getPoseLandmarker(): Promise<PoseLandmarker> {
         },
         runningMode: "IMAGE",
         numPoses: 1,
-        minPoseDetectionConfidence: 0.25,
-        minPosePresenceConfidence: 0.25,
+        minPoseDetectionConfidence: 0.5,
+        minPosePresenceConfidence: 0.5,
+        minTrackingConfidence: 0.5,
       });
     })();
   }
