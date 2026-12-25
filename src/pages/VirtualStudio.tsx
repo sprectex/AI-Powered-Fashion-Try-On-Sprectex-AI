@@ -90,6 +90,70 @@ const bestSellers: DressOption[] = [
     category: "Formal",
     price: "279",
   },
+  {
+    id: 7,
+    name: "Sky Shirt Dress",
+    image: "/assets/dress-sky-shirt.png",
+    hem: "knee",
+    category: "Casual",
+    price: "199",
+  },
+  {
+    id: 8,
+    name: "Crimson Velvet Gown",
+    image: "/assets/redvelvet.png",
+    hem: "knee",
+    category: "Party",
+    price: "389",
+  },
+  {
+    id: 9,
+    name: "Blush Tulle Gown",
+    image: "/assets/pinkfrok.png",
+    hem: "knee",
+    category: "Party",
+    price: "359",
+  },
+  {
+    id: 10,
+    name: "Noir Column Dress",
+    image: "/assets/blackbodycon.png",
+    hem: "knee",
+    category: "Party",
+    price: "249",
+  },
+  {
+    id: 11,
+    name: "Ivory Silk Wrap",
+    image: "/assets/Silk.png",
+    hem: "knee",
+    category: "Formal",
+    price: "299",
+  },
+  {
+    id: 12,
+    name: "Pearl Blazer Dress",
+    image: "/assets/white.png",
+    hem: "hip",
+    category: "Formal",
+    price: "269",
+  },
+  {
+    id: 13,
+    name: "Emerald Lehenga",
+    image: "/assets/lehnga.png",
+    hem: "knee",
+    category: "Formal",
+    price: "429",
+  },
+  {
+    id: 14,
+    name: "Azure Long Coat",
+    image: "/assets/blue.png",
+    hem: "knee",
+    category: "Formal",
+    price: "339",
+  },
 ];
 
 const CATALOGUE_CATEGORIES = [
@@ -206,6 +270,7 @@ const VirtualStudio: React.FC<VirtualStudioProps> = ({ embedded = false }) => {
       name: file.name.replace(/\.[^/.]+$/, "") || "Uploaded Dress",
       image: url,
       hem: "hip",
+      category: "CUSTOM",
       file,
     };
     setUploadedDress(uploaded);
@@ -550,7 +615,8 @@ const VirtualStudio: React.FC<VirtualStudioProps> = ({ embedded = false }) => {
     <div className={`virtual-studio-page${embedded ? " virtual-studio-page--clean" : ""}`}>
       {embedded && (
         <div className="vs-embedded-heading">
-          <span className="vs-embedded-kicker">AI MIRROR</span>
+          <img src="/assets/sprectex-logo.png" alt="Sprectex AI" className="vs-embedded-logo" />
+          <span className="vs-embedded-kicker">SPRECTEX AI</span>
           <h2 className="vs-embedded-title">
             Pro <span>Studio</span>
           </h2>
@@ -826,7 +892,8 @@ const VirtualStudio: React.FC<VirtualStudioProps> = ({ embedded = false }) => {
         {/* RIGHT — Details + shades */}
         <aside className="studio-pro__panel studio-pro__right">
           <div className="studio-pro__brand-row">
-            <span className="studio-pro__brand">AI MIRROR</span>
+            <img src="/assets/sprectex-logo.png" alt="Sprectex AI" className="studio-pro__logo" />
+            <span className="studio-pro__brand">SPRECTEX AI</span>
           </div>
 
           <div className="studio-pro__selected">
@@ -837,7 +904,7 @@ const VirtualStudio: React.FC<VirtualStudioProps> = ({ embedded = false }) => {
                 <div>
                   <span className="studio-pro__product-cat">{activeDress.category}</span>
                   <strong>{activeDress.name}</strong>
-                  {activeDress.price && <p className="studio-pro__price">${activeDress.price}</p>}
+                  <p className="studio-pro__price">Sample look</p>
                 </div>
               </div>
             ) : (

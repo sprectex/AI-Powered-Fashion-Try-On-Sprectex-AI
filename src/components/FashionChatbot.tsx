@@ -35,7 +35,7 @@ const COMPOSER_MAX_PX = 160;
 
 /** Matches concierge panel info box; keep thread greeting short. */
 const WELCOME_TEXT =
-  "Hi — I'm your AI Assistant. Ask for your size from chest/waist/hips, open the size chart, or find clothes by occasion and budget.";
+  "Hi — I'm the Sprectex AI assistant. We sell virtual try-on, not clothing. Ask how the studio, store plugin, API, or in-store kiosk works.";
 
 const CATALOGUE_INFO =
   "I help with size recommendations (chart + measurements) and catalogue looks by occasion, vibe, color, or budget. Try the shortcuts above or type freely.";
@@ -175,7 +175,7 @@ function TypingIndicator() {
       {[0, 120, 240].map((d) => (
         <span
           key={d}
-          className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#B59461]/55"
+          className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#e10600]/55"
           style={{ animationDelay: `${d}ms` }}
         />
       ))}
@@ -211,7 +211,7 @@ function ProductHighlightCard({
         onActivate?.();
       }}
     >
-      <div className="relative h-[4.75rem] w-14 shrink-0 overflow-hidden rounded-lg bg-[#ebe3d6] sm:h-[5.25rem] sm:w-16">
+      <div className="relative h-[4.75rem] w-14 shrink-0 overflow-hidden rounded-lg bg-[#fff1f2] sm:h-[5.25rem] sm:w-16">
         {imgFailed ? (
           <div
             className="flex h-full w-full items-center justify-center text-zinc-100/25 transition group-hover:text-zinc-100/35"
@@ -279,7 +279,7 @@ function SuggestedChip({
       onClick={() => onPick(item.prompt)}
       className="flex min-h-[4.25rem] w-full flex-col items-center justify-center gap-1 rounded-xl border border-gold/40 bg-obsidian-elevated px-2 py-2.5 text-center shadow-sm transition hover:border-gold/70 hover:bg-obsidian-elevated disabled:opacity-50 sm:min-h-[4.5rem] sm:gap-1.5 sm:py-3"
     >
-      <Icon className="h-[18px] w-[18px] shrink-0 text-[#B59461] sm:h-5 sm:w-5" strokeWidth={1.35} aria-hidden />
+      <Icon className="h-[18px] w-[18px] shrink-0 text-[#e10600] sm:h-5 sm:w-5" strokeWidth={1.35} aria-hidden />
       <span className="text-[10px] font-medium leading-snug text-zinc-100 sm:text-[11px]">{item.label}</span>
     </button>
   );
@@ -500,7 +500,7 @@ const FashionChatbot = () => {
                     type="button"
                     onClick={copyLastReply}
                     disabled={isTyping}
-                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#B59461]/12 hover:text-zinc-100 disabled:opacity-40"
+                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#e10600]/12 hover:text-zinc-100 disabled:opacity-40"
                     title="Copy last reply"
                     aria-label="Copy last reply"
                   >
@@ -510,7 +510,7 @@ const FashionChatbot = () => {
                     type="button"
                     onClick={resetChat}
                     disabled={isTyping}
-                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#B59461]/12 hover:text-zinc-100 disabled:opacity-40"
+                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#e10600]/12 hover:text-zinc-100 disabled:opacity-40"
                     title="Clear chat"
                     aria-label="Clear conversation"
                   >
@@ -519,7 +519,7 @@ const FashionChatbot = () => {
                   <button
                     type="button"
                     onClick={() => setOpen(false)}
-                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#B59461]/12 hover:text-zinc-100"
+                    className="rounded-full p-2 text-[#555555] transition hover:bg-[#e10600]/12 hover:text-zinc-100"
                     aria-label="Close"
                   >
                     <X className="h-4 w-4" />
@@ -601,7 +601,7 @@ const FashionChatbot = () => {
                               type="button"
                               disabled={isTyping}
                               onClick={() => send(f.prompt)}
-                              className="rounded-full border border-[#B59461]/30 bg-[#ebe3d6] px-3 py-1.5 text-[11px] font-medium text-neutral-800 transition hover:bg-[#e5dccf] disabled:opacity-50"
+                              className="rounded-full border border-[#e10600]/30 bg-[#fff1f2] px-3 py-1.5 text-[11px] font-medium text-neutral-800 transition hover:bg-[#ffe4e6] disabled:opacity-50"
                             >
                               {f.label}
                             </button>
@@ -618,13 +618,13 @@ const FashionChatbot = () => {
 
             <div className="max-h-[min(38dvh,16rem)] shrink-0 overflow-y-auto overscroll-y-contain border-b border-gold/20 bg-obsidian-card px-3 py-3 sm:max-h-[min(34dvh,17.5rem)] sm:px-4 sm:py-4">
               <div className="mb-3 flex items-center gap-2 sm:mb-3.5 sm:gap-3">
-                <div className="h-px min-w-[1rem] flex-1 bg-gradient-to-r from-transparent to-[#B59461]/45" />
-                <Ruler className="h-3 w-3 shrink-0 text-[#B59461] sm:h-3.5 sm:w-3.5" strokeWidth={1.75} aria-hidden />
+                <div className="h-px min-w-[1rem] flex-1 bg-gradient-to-r from-transparent to-[#e10600]/45" />
+                <Ruler className="h-3 w-3 shrink-0 text-[#e10600] sm:h-3.5 sm:w-3.5" strokeWidth={1.75} aria-hidden />
                 <p className="shrink-0 text-center text-[11px] font-semibold tracking-wide text-zinc-500 sm:text-xs">
                   Size & style shortcuts
                 </p>
-                <Ruler className="h-3 w-3 shrink-0 text-[#B59461] sm:h-3.5 sm:w-3.5" strokeWidth={1.75} aria-hidden />
-                <div className="h-px min-w-[1rem] flex-1 bg-gradient-to-l from-transparent to-[#B59461]/45" />
+                <Ruler className="h-3 w-3 shrink-0 text-[#e10600] sm:h-3.5 sm:w-3.5" strokeWidth={1.75} aria-hidden />
+                <div className="h-px min-w-[1rem] flex-1 bg-gradient-to-l from-transparent to-[#e10600]/45" />
               </div>
               <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
                 {QUICK_MAIN.map((q) => (
@@ -638,9 +638,9 @@ const FashionChatbot = () => {
                   </div>
                 ))}
               </div>
-              <div className="mt-3 flex gap-3 rounded-2xl border border-[#B59461]/28 bg-[#ebe3d6]/90 px-3 py-3 sm:mt-3.5 sm:px-3.5 sm:py-3.5">
+              <div className="mt-3 flex gap-3 rounded-2xl border border-[#e10600]/28 bg-[#fff1f2]/90 px-3 py-3 sm:mt-3.5 sm:px-3.5 sm:py-3.5">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-gold/45 bg-obsidian-card">
-                  <Info className="h-4 w-4 text-[#B59461]" strokeWidth={1.75} aria-hidden />
+                  <Info className="h-4 w-4 text-[#e10600]" strokeWidth={1.75} aria-hidden />
                 </div>
                 <p className="min-w-0 text-left text-[12px] font-normal leading-snug text-[#555555] sm:text-[13px]">
                   {CATALOGUE_INFO}
@@ -670,7 +670,7 @@ const FashionChatbot = () => {
                 <button
                   type="submit"
                   disabled={isTyping || !input.trim()}
-                  className="flex h-[2.75rem] w-[2.75rem] shrink-0 items-center justify-center rounded-xl bg-[#B59461] text-white shadow-md transition hover:bg-[#a38456] disabled:opacity-40 sm:h-11 sm:w-11"
+                  className="flex h-[2.75rem] w-[2.75rem] shrink-0 items-center justify-center rounded-xl bg-[#e10600] text-white shadow-md transition hover:bg-[#9b0000] disabled:opacity-40 sm:h-11 sm:w-11"
                   aria-label="Send"
                 >
                   <Send className="h-4 w-4" />

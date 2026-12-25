@@ -31,8 +31,8 @@ html.has-custom-cursor * {
   height: 6px;
   margin: -3px 0 0 -3px;
   border-radius: 50%;
-  background: #e8c872;
-  box-shadow: 0 0 10px rgba(232, 200, 114, 0.7);
+  background: #e10600;
+  box-shadow: 0 0 10px rgba(225, 6, 0, 0.45);
   transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -41,10 +41,10 @@ html.has-custom-cursor * {
   height: 34px;
   margin: -17px 0 0 -17px;
   border-radius: 50%;
-  border: 1.5px solid rgba(197, 160, 89, 0.85);
+  border: 1.5px solid rgba(225, 6, 0, 0.85);
   box-shadow:
-    0 0 0 1px rgba(10, 10, 11, 0.35),
-    inset 0 0 12px rgba(197, 160, 89, 0.12);
+    0 0 0 1px rgba(255, 255, 255, 0.7),
+    inset 0 0 12px rgba(225, 6, 0, 0.12);
   transition:
     width 0.22s ease,
     height 0.22s ease,
@@ -59,7 +59,7 @@ html.has-custom-cursor * {
 .aim-cursor__ring::after {
   content: "";
   position: absolute;
-  background: rgba(197, 160, 89, 0.9);
+  background: rgba(225, 6, 0, 0.9);
   border-radius: 1px;
 }
 
@@ -69,7 +69,7 @@ html.has-custom-cursor * {
   left: 50%;
   top: -9px;
   transform: translateX(-50%);
-  box-shadow: 0 50px 0 rgba(197, 160, 89, 0.9);
+  box-shadow: 0 50px 0 rgba(225, 6, 0, 0.9);
 }
 
 .aim-cursor__ring::after {
@@ -78,7 +78,7 @@ html.has-custom-cursor * {
   top: 50%;
   left: -9px;
   transform: translateY(-50%);
-  box-shadow: 50px 0 0 rgba(197, 160, 89, 0.9);
+  box-shadow: 50px 0 0 rgba(225, 6, 0, 0.9);
 }
 
 /* Hovering interactive targets */
@@ -86,23 +86,23 @@ html.has-custom-cursor * {
   width: 46px;
   height: 46px;
   margin: -23px 0 0 -23px;
-  border-color: #e8c872;
-  background: rgba(197, 160, 89, 0.1);
+  border-color: #ff3b3b;
+  background: rgba(225, 6, 0, 0.1);
 }
 
 .aim-cursor.is-pointer .aim-cursor__ring::before {
-  box-shadow: 0 62px 0 rgba(232, 200, 114, 0.95);
-  background: rgba(232, 200, 114, 0.95);
+  box-shadow: 0 62px 0 rgba(255, 59, 59, 0.95);
+  background: rgba(255, 59, 59, 0.95);
 }
 
 .aim-cursor.is-pointer .aim-cursor__ring::after {
-  box-shadow: 62px 0 0 rgba(232, 200, 114, 0.95);
-  background: rgba(232, 200, 114, 0.95);
+  box-shadow: 62px 0 0 rgba(255, 59, 59, 0.95);
+  background: rgba(255, 59, 59, 0.95);
 }
 
 .aim-cursor.is-pointer .aim-cursor__dot {
   background: #f4f0ea;
-  box-shadow: 0 0 14px rgba(232, 200, 114, 0.9);
+  box-shadow: 0 0 14px rgba(255, 59, 59, 0.9);
 }
 
 /* Text fields — slim I-beam feel */
@@ -111,7 +111,7 @@ html.has-custom-cursor * {
   height: 28px;
   margin: -14px 0 0 -9px;
   border-radius: 4px;
-  border-color: rgba(232, 200, 114, 0.55);
+  border-color: rgba(255, 59, 59, 0.55);
   background: transparent;
   opacity: 0.85;
 }
@@ -134,7 +134,7 @@ html.cursor-press .aim-cursor__ring {
   width: 28px;
   height: 28px;
   margin: -14px 0 0 -14px;
-  border-color: #e8c872;
+  border-color: #ff3b3b;
 }
 
 html.cursor-press .aim-cursor.is-pointer .aim-cursor__ring {

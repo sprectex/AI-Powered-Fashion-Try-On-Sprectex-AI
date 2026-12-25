@@ -5,14 +5,15 @@ import {
   HomeCollectionSection,
   AboutVirtualTryOn,
   WhyLamsah,
-  PricingSection,
   BookApiForm,
+  ProductOffer,
+  TrustShowcase,
 } from "../components";
 import VirtualStudio from "./VirtualStudio";
 
 /**
  * Single-page AI Mirror experience:
- * Hero → Gallery → Catalogue → Virtual Try-On → How it works → Why → Pricing → Book API
+ * Hero → Products → Gallery → How it works → Sample looks → Studio → Why → Book demo
  */
 const Landing = () => {
   useEffect(() => {
@@ -27,18 +28,19 @@ const Landing = () => {
   return (
     <>
       <Hero />
+      <ProductOffer />
+      <TrustShowcase />
       <AiModelGallery />
+      <div id="how-it-works">
+        <AboutVirtualTryOn />
+      </div>
       <div id="catalogue">
         <HomeCollectionSection />
       </div>
       <div id="studio">
         <VirtualStudio embedded />
       </div>
-      <div id="how-it-works">
-        <AboutVirtualTryOn />
-      </div>
       <WhyLamsah />
-      <PricingSection />
       <BookApiForm />
     </>
   );

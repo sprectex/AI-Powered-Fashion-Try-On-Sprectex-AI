@@ -125,7 +125,7 @@ const AiModelGallery: React.FC = () => {
             AI Model <span className="ai-gallery__title-italic">Gallery</span>
           </h2>
           <p className="ai-gallery__subtitle">
-            Everything you need for fashion content creation, shown as a living wall of looks.
+            Try-on results and campaign looks, shown as a living wall of the experience.
           </p>
         </motion.header>
 

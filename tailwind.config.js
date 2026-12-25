@@ -10,15 +10,15 @@ export default {
       colors: {
         secondaryBrown: "#8A8475",
         obsidian: {
-          DEFAULT: "#0a0a0b",
-          surface: "#111113",
-          card: "#1a1a1e",
-          elevated: "#222226",
+          DEFAULT: "#ffffff",
+          surface: "#fff5f6",
+          card: "#ffffff",
+          elevated: "#fff1f2",
         },
         gold: {
-          DEFAULT: "#c5a059",
-          bright: "#e8c872",
-          dim: "#8a7340",
+          DEFAULT: "#e10600",
+          bright: "#ff3b3b",
+          dim: "#9b0000",
         },
       },
     },

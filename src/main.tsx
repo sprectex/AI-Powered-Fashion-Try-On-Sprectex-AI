@@ -14,9 +14,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
           style: {
             fontFamily: '"Plus Jakarta Sans", system-ui, -apple-system, sans-serif',
             fontStyle: "normal",
-            background: "#1a1a1e",
-            color: "#f4f4f5",
-            border: "1px solid rgba(197, 160, 89, 0.3)",
+            background: "#ffffff",
+            color: "#1a1214",
+            border: "1px solid rgba(225, 6, 0, 0.28)",
           },
         }}
       />

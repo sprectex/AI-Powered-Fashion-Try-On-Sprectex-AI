@@ -1,0 +1,13 @@
+RewriteEngine On
+
+# Keep the LightX key private
+RewriteRule ^api/lightx/config\.php$ - [F,L]
+RewriteRule ^api/lightx/config\.example\.php$ - [F,L]
+
+# Production try-on proxy
+RewriteRule ^api/lightx/virtual-try-on/?$ api/lightx/virtual-try-on.php [L,QSA]
+
+# React Router fallback
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^ index.html [L]

@@ -83,16 +83,17 @@ const SmoothScroll = () => {
     };
 
     window.scrollTo = ((...args: Parameters<typeof window.scrollTo>) => {
-      if (args.length === 1 && typeof args[0] === "object" && args[0] !== null) {
-        const opts = args[0] as ScrollToOptionsLike;
+      const first = args[0];
+      if (first && typeof first === "object") {
+        const opts = first as ScrollToOptionsLike;
         if (opts.behavior === "smooth" && typeof opts.top === "number") {
           lenis.scrollTo(opts.top, { duration: 1.25 });
           return;
         }
       }
-      if (args.length === 2 && typeof args[0] === "number") {
+      if (typeof args[0] === "number" && typeof args[1] === "number") {
         // legacy scrollTo(x, y) — keep native (instant)
-        return originalScrollTo(...args);
+        return originalScrollTo(args[0], args[1]);
       }
       return originalScrollTo(...args);
     }) as typeof window.scrollTo;

@@ -13,6 +13,7 @@ dist-ssr
 *.local
 .env
 .env.local
+public/api/lightx/config.php
 
 # Editor directories and files
 .vscode/*

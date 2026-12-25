@@ -1,8 +1,6 @@
 import React, { forwardRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ShoppingBag, Check, Heart } from "lucide-react";
-import { useAppDispatch } from "../hooks";
-import { addProductToTheCart } from "../features/cart/cartSlice";
+import { Heart } from "lucide-react";
 import toast from "react-hot-toast";
 import { isItemSaved, toggleSavedItem } from "../utils/savedItems";
 import { selectOutfitForStudio } from "../utils/aiMirrorStudioBridge";
@@ -74,16 +72,87 @@ export const HOME_COLLECTION_PRODUCTS: Product[] = [
     description:
       "Pink pleated blouse with pearl buttons and floral embroidery, paired with a powder-blue cascade maxi skirt.",
   },
+  {
+    id: 7,
+    title: "Sky Shirt Dress",
+    price: "199",
+    image: "dress-sky-shirt.png",
+    category: "CASUAL WEAR",
+    description:
+      "Powder-blue shirt dress with a waist tie and tiered hem — easy daytime polish.",
+  },
+  {
+    id: 8,
+    title: "Crimson Velvet Gown",
+    price: "389",
+    image: "redvelvet.png",
+    category: "PARTY WEAR",
+    description:
+      "Off-shoulder red velvet gown with a draped bodice and a long train for evening events.",
+  },
+  {
+    id: 9,
+    title: "Blush Tulle Gown",
+    price: "359",
+    image: "pinkfrok.png",
+    category: "PARTY WEAR",
+    description:
+      "Soft pink tulle gown with a fitted bodice and full skirt — light, romantic volume.",
+  },
+  {
+    id: 10,
+    title: "Noir Column Dress",
+    price: "249",
+    image: "blackbodycon.png",
+    category: "PARTY WEAR",
+    description:
+      "Black long-sleeve column dress with a square neck — clean line for night plans.",
+  },
+  {
+    id: 11,
+    title: "Ivory Silk Wrap",
+    price: "299",
+    image: "Silk.png",
+    category: "FORMAL WEAR",
+    description:
+      "Ivory silk wrap gown with bishop sleeves and a waist sash — fluid formal drape.",
+  },
+  {
+    id: 12,
+    title: "Pearl Blazer Dress",
+    price: "269",
+    image: "white.png",
+    category: "FORMAL WEAR",
+    description:
+      "White double-breasted blazer dress with gold buttons — sharp tailoring in a short line.",
+  },
+  {
+    id: 13,
+    title: "Emerald Lehenga",
+    price: "429",
+    image: "lehnga.png",
+    category: "FORMAL WEAR",
+    description:
+      "Emerald lehenga with gold embroidery, cropped blouse, and a full flared skirt.",
+  },
+  {
+    id: 14,
+    title: "Azure Long Coat",
+    price: "339",
+    image: "blue.png",
+    category: "FORMAL WEAR",
+    description:
+      "Structured azure long coat with notched lapels — a cool layer over evening looks.",
+  },
 ];
 
 type CollectionProductCardProps = {
   product: Product;
-  onAddToCart: (product: Product) => void;
   onTryOn: (product: Product) => void;
 };
 
 const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardProps>(
-  function CollectionProductCard({ product, onAddToCart, onTryOn }, ref) {
+  function CollectionProductCard({ product, onTryOn }, ref) {
   const gallery = product.images?.length ? product.images : [product.image];
   const [activeIdx, setActiveIdx] = useState(0);
   const [saved, setSaved] = useState(() => isItemSaved(product.id));
@@ -113,7 +182,7 @@ const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardPr
       viewport={{ once: true }}
       className="group"
     >
-      <div className="relative mb-6 aspect-[3/4] overflow-hidden bg-black shadow-sm md:mb-8">
+      <div className="relative mb-6 aspect-[3/4] overflow-hidden bg-[#fff5f6] shadow-sm md:mb-8">
         <img
           src={`/assets/${displayFile}`}
           alt={product.title}
@@ -154,17 +223,10 @@ const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardPr
 
         <div className="absolute inset-x-0 bottom-0 flex translate-y-0 flex-col gap-2 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-3 md:translate-y-full md:p-4 md:group-hover:translate-y-0">
           <button
-            onClick={() => onAddToCart(product)}
-            className="flex w-full items-center justify-center gap-2 bg-obsidian py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-zinc-100 md:py-4 md:text-[10px]"
-          >
-            <ShoppingBag size={14} /> Add to Cart
-          </button>
-
-          <button
             onClick={() => onTryOn(product)}
-            className="flex w-full items-center justify-center gap-2 bg-gold py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-obsidian md:py-4 md:text-[10px]"
+            className="flex w-full items-center justify-center gap-2 bg-gold py-3 text-[9px] font-bold uppercase tracking-[0.2em] text-white md:py-4 md:text-[10px]"
           >
-            Virtual Try-On
+            Try this look
           </button>
         </div>
       </div>
@@ -176,7 +238,7 @@ const CollectionProductCard = forwardRef<HTMLDivElement, CollectionProductCardPr
             {product.category}
           </p>
         </div>
-        <p className="text-lg font-light text-gold md:text-xl">${product.price}</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-gold">Sample look</p>
       </div>
     </motion.div>
   );
@@ -186,27 +248,9 @@ CollectionProductCard.displayName = "CollectionProductCard";
 
 const HomeCollectionSection: React.FC = () => {
   const [showAll, setShowAll] = useState(false);
-  const [cartToast, setCartToast] = useState<{show: boolean, name: string}>({ show: false, name: "" });
-  
-  const dispatch = useAppDispatch();
 
-  // Logic to show 3 or all products
-  const visibleProducts = showAll ? HOME_COLLECTION_PRODUCTS : HOME_COLLECTION_PRODUCTS.slice(0, 3);
-
-  const handleAddToCart = (product: Product) => {
-    dispatch(addProductToTheCart({
-      id: product.id,
-      title: product.title,
-      price: product.price, 
-      image: product.image,
-      quantity: 1,
-      stock: true
-    }));
-
-    setCartToast({ show: true, name: product.title });
-    setTimeout(() => setCartToast({ show: false, name: "" }), 3000);
-    toast.success(`${product.title} added to bag!`);
-  };
+  // Show two rows first, then the full collection
+  const visibleProducts = showAll ? HOME_COLLECTION_PRODUCTS : HOME_COLLECTION_PRODUCTS.slice(0, 6);
 
   const handleTryOn = (product: Product) => {
     selectOutfitForStudio({
@@ -219,28 +263,29 @@ const HomeCollectionSection: React.FC = () => {
   };
 
   return (
-    <section className="relative w-full max-w-[100vw] overflow-x-hidden bg-obsidian py-16 md:py-32">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 md:px-12">
+    <section className="section-pad relative w-full max-w-[100vw] overflow-x-hidden bg-white">
+      <div className="page-wrap">
         
         {/* Header Section */}
-        <div className="mb-12 md:mb-20">
-          <span className="mb-3 block text-[9px] font-bold uppercase tracking-[0.4em] text-gold md:mb-4 md:text-[10px] md:tracking-[0.5em]">
-            Try-On Catalogue
+        <div className="mb-16 max-w-3xl md:mb-20">
+          <span className="section-label mb-5 block">
+            Sample catalogue
           </span>
-          <h2 className="text-4xl font-sans font-semibold leading-tight tracking-tighter text-zinc-100 sm:text-5xl md:text-7xl">
-            Choose a look <br /> 
-            <span className="font-light text-gold">Try it on</span>
+          <h2 className="section-title">
+            Demo looks <span className="font-light text-gold">for try-on</span>
           </h2>
+          <p className="section-subtitle mt-6 max-w-xl">
+            These garments are examples only. They show how a brand catalogue appears inside Sprectex AI. Nothing here is for sale.
+          </p>
         </div>
 
         {/* Product Grid - Responsive Columns */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-8 md:gap-x-12 gap-y-12 md:gap-y-20">
+        <div className="grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 md:gap-x-10 lg:grid-cols-3 lg:gap-y-20">
           <AnimatePresence mode="popLayout">
             {visibleProducts.map((product) => (
               <CollectionProductCard
                 key={product.id}
                 product={product}
-                onAddToCart={handleAddToCart}
                 onTryOn={handleTryOn}
               />
             ))}
@@ -248,34 +293,15 @@ const HomeCollectionSection: React.FC = () => {
         </div>
 
         {/* Action: Discover More */}
-        <div className="mt-16 md:mt-32 text-center">
+        <div className="mt-20 text-center md:mt-28">
           <button 
             onClick={() => setShowAll(!showAll)}
-            className="text-[10px] md:text-[11px] font-bold tracking-[0.3em] md:tracking-[0.4em] uppercase border-b-2 border-black pb-2 hover:opacity-50 transition-all"
+            className="text-[11px] font-bold tracking-[0.28em] uppercase border-b-2 border-black pb-2 hover:opacity-50 transition-all"
           >
             {showAll ? "Show Less" : "Discover Full Collection"}
           </button>
         </div>
       </div>
-
-      {/* CUSTOM TOAST */}
-      <AnimatePresence>
-        {cartToast.show && (
-          <motion.div 
-            initial={{ y: 100, x: "-50%", opacity: 0 }}
-            animate={{ y: -20, x: "-50%", opacity: 1 }}
-            exit={{ y: 100, x: "-50%", opacity: 0 }}
-            className="fixed bottom-0 left-1/2 z-50 bg-black text-white px-6 py-3 rounded-full flex items-center gap-3 shadow-2xl w-[90%] max-w-[320px] justify-center font-sans"
-          >
-            <div className="bg-green-500 rounded-full p-1">
-              <Check size={10} className="text-white" />
-            </div>
-            <span className="text-[9px] md:text-[10px] font-bold tracking-widest uppercase truncate">
-              {cartToast.name} Added
-            </span>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </section>
   );
 };

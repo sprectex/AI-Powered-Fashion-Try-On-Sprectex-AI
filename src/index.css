@@ -3,19 +3,19 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #0a0a0b;
-  --bg-secondary: #111113;
-  --bg-card: #1a1a1e;
-  --bg-elevated: #222226;
-  --text-primary: #f4f4f5;
-  --text-muted: #a1a1aa;
-  --text-dim: #71717a;
-  --accent: #c5a059;
-  --accent-bright: #e8c872;
-  --accent-dim: #8a7340;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(197, 160, 89, 0.35);
-  --glow: rgba(197, 160, 89, 0.15);
+  --bg-primary: #ffffff;
+  --bg-secondary: #fff5f6;
+  --bg-card: #ffffff;
+  --bg-elevated: #fff1f2;
+  --text-primary: #1a1214;
+  --text-muted: #5c4a4e;
+  --text-dim: #8a6d73;
+  --accent: #e10600;
+  --accent-bright: #ff3b3b;
+  --accent-dim: #9b0000;
+  --border: rgba(225, 6, 0, 0.12);
+  --border-strong: rgba(225, 6, 0, 0.4);
+  --glow: rgba(225, 6, 0, 0.12);
 }
 
 @layer base {
@@ -67,24 +67,71 @@
   z-index: 60;
   display: flex;
   align-items: center;
-  justify-content: center;
-  padding: 14px 16px;
-  background: rgba(10, 10, 11, 0.92);
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px clamp(16px, 4vw, 40px);
+  background: rgba(255, 255, 255, 0.94);
   border-bottom: 1px solid var(--border);
   backdrop-filter: blur(8px);
+}
+
+.brand-label-home {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.brand-visit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 10px 16px;
+  background: #e10600;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-decoration: none;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.brand-visit:hover {
+  background: #9b0000;
+}
+
+@media (max-width: 640px) {
+  .brand-label-text {
+    display: none;
+  }
+
+  .brand-visit {
+    padding: 9px 12px;
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+}
+
+.brand-label-logo {
+  height: 46px;
+  width: auto;
+  display: block;
+  object-fit: contain;
 }
 
 .brand-label-text {
   margin: 0;
   font-size: clamp(14px, 2.2vw, 18px);
   font-weight: 700;
-  letter-spacing: 0.42em;
+  letter-spacing: 0.28em;
   text-transform: uppercase;
   line-height: 1;
 }
 
 .brand-label-ai {
-  color: #f4f4f5;
+  color: #1a1214;
   margin-right: 0.35em;
 }
 
@@ -131,37 +178,57 @@ html.lenis body {
   }
 
   .section-label {
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.45em;
+    letter-spacing: 0.38em;
     color: var(--accent);
   }
 
   .section-title {
     font-family: "Plus Jakarta Sans", system-ui, sans-serif;
-    font-size: clamp(1.875rem, 4vw, 3rem);
+    font-size: clamp(2.15rem, 4.4vw, 3.5rem);
     font-weight: 600;
-    letter-spacing: -0.03em;
-    color: #f4f4f5;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    color: #1a1214;
   }
 
   .section-subtitle {
-    font-size: 0.875rem;
-    line-height: 1.65;
-    color: #a1a1aa;
+    font-size: 1rem;
+    line-height: 1.75;
+    color: #5c4a4e;
   }
 
   @media (min-width: 768px) {
     .section-subtitle {
-      font-size: 1rem;
+      font-size: 1.0625rem;
     }
+  }
+
+  .page-wrap {
+    width: 100%;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding-left: clamp(24px, 6vw, 80px);
+    padding-right: clamp(24px, 6vw, 80px);
+  }
+
+  .section-pad {
+    padding-top: clamp(96px, 12vw, 168px);
+    padding-bottom: clamp(96px, 12vw, 168px);
+  }
+
+  .premium-card {
+    border: 1px solid rgba(225, 6, 0, 0.1);
+    background: #ffffff;
+    box-shadow: 0 18px 40px rgba(26, 18, 20, 0.04);
   }
 
   .gold-line {
     height: 1px;
     width: 3rem;
-    background: linear-gradient(to right, transparent, rgba(197, 160, 89, 0.6));
+    background: linear-gradient(to right, transparent, rgba(225, 6, 0, 0.7));
   }
 
   .btn-gold {
@@ -170,12 +237,12 @@ html.lenis body {
     justify-content: center;
     gap: 0.5rem;
     background-color: var(--accent);
-    padding: 0.875rem 1.75rem;
-    font-size: 10px;
+    padding: 1rem 2rem;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.28em;
-    color: var(--bg-primary);
+    letter-spacing: 0.24em;
+    color: #ffffff;
   }
 
   .btn-outline-gold {
@@ -183,24 +250,25 @@ html.lenis body {
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: 1px solid rgba(197, 160, 89, 0.5);
+    border: 1px solid rgba(225, 6, 0, 0.5);
     background-color: transparent;
-    padding: 0.875rem 1.75rem;
-    font-size: 10px;
+    padding: 1rem 2rem;
+    font-size: 11px;
     font-weight: 700;
     text-transform: uppercase;
-    letter-spacing: 0.28em;
+    letter-spacing: 0.24em;
     color: var(--accent);
   }
 }
 
 /* Single-page visual rhythm */
+#products,
 #catalogue,
 #studio,
 #how-it-works,
-#pricing,
-#book-api {
-  scroll-margin-top: 5rem;
+#book-api,
+#official {
+  scroll-margin-top: 6rem;
 }
 
 #studio {
@@ -212,6 +280,59 @@ html.lenis body {
   min-height: calc(100vh - 4.5rem);
   width: 100%;
   max-width: none;
+}
+
+/* Red & white theme: remap remaining dark/gold utilities */
+.bg-obsidian,
+.bg-obsidian-card {
+  background-color: #ffffff !important;
+}
+
+.bg-obsidian-surface,
+.bg-obsidian-elevated {
+  background-color: #fff5f6 !important;
+}
+
+.text-gold,
+.hover\:text-gold:hover {
+  color: #e10600 !important;
+}
+
+.bg-gold {
+  background-color: #e10600 !important;
+  color: #ffffff !important;
+}
+
+.border-gold\/40,
+.border-gold\/25,
+.border-gold\/30 {
+  border-color: rgba(225, 6, 0, 0.35) !important;
+}
+
+/* Red & white theme: leftover light-on-dark utility text */
+.text-zinc-50,
+.text-zinc-100,
+.text-zinc-200 {
+  color: #1a1214 !important;
+}
+
+.text-zinc-300,
+.text-zinc-400,
+.text-zinc-500,
+.text-zinc-600 {
+  color: #6b5559 !important;
+}
+
+.border-white\/\[0\.06\],
+.border-white\/\[0\.08\],
+.border-white\/10,
+.border-white\/15 {
+  border-color: rgba(225, 6, 0, 0.14) !important;
+}
+
+.bg-black\/40,
+.bg-black\/50 {
+  background-color: rgba(255, 245, 246, 0.92) !important;
 }
 
 .StyleShowcase {

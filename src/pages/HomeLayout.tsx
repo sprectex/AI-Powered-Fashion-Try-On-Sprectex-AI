@@ -12,7 +12,7 @@ const HomeLayout = () => {
       <SmoothScroll />
       <ScrollToTop />
       <CustomCursor />
-      <div className="font-sans bg-obsidian text-zinc-100">
+      <div className="font-sans bg-white text-[#1a1214]">
         <BrandLabel />
         <Outlet />
         <Footer />

@@ -1,8 +1,10 @@
 export { default as BrandStats } from "./BrandStats";
 export { default as FeaturedCategories } from "./FeaturedCategories";
 export { default as WhyLamsah } from "./WhyLamsah";
-export { default as PricingSection } from "./PricingSection";
 export { default as BookApiForm } from "./BookApiForm";
+export { default as ProductOffer } from "./ProductOffer";
+export { default as TrustShowcase } from "./TrustShowcase";
+export { default as OfficialSiteLink } from "./OfficialSiteLink";
 export { default as PowerCTA } from "./PowerCTA";
 export { default as NewsletterSection } from "./NewsletterSection";
 export { default as Footer } from "./Footer";

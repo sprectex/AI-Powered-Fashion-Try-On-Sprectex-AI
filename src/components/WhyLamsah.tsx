@@ -1,56 +1,49 @@
-import { Scan, Shield, Truck, Gem } from "lucide-react";
+import { Monitor, Plug, Scan, Store } from "lucide-react";
 
 const features = [
   {
     icon: Scan,
-    title: "AI Virtual Try-On",
-    desc: "See fit, drape, and proportion on your body before you order — powered by advanced body mapping.",
+    title: "Body-aware try-on",
+    desc: "The system reads the shopper photo and places the selected garment on that person, so fit and proportion are visible before a decision.",
   },
   {
-    icon: Gem,
-    title: "Premium Fabrics",
-    desc: "Silk, satin, and heavyweight cottons sourced for texture, longevity, and a couture hand-feel.",
+    icon: Plug,
+    title: "Plugin and API",
+    desc: "Online stores can add a Try-On button with the plugin, or call the API from a custom site, app, or marketplace.",
   },
   {
-    icon: Truck,
-    title: "Express Delivery",
-    desc: "Tracked shipping with premium packaging — your pieces arrive as carefully as they were made.",
+    icon: Store,
+    title: "Kiosk for retail floors",
+    desc: "Showrooms and boutiques can run the same try-on on a touchscreen, with camera capture and the brand catalogue on screen.",
   },
   {
-    icon: Shield,
-    title: "Secure Checkout",
-    desc: "Encrypted payments, order protection, and dedicated after-sale support on every purchase.",
+    icon: Monitor,
+    title: "Built for operators",
+    desc: "Catalogues, sessions, and results stay under the brand. Sprectex AI supplies the try-on product. The store keeps the customer and the sale.",
   },
 ];
 
 const WhyLamsah = () => (
-  <section className="section-surface border-t border-white/[0.06] py-16 md:py-28" aria-labelledby="why-heading">
-    <div className="mx-auto max-w-[1440px] px-6 md:px-12">
-      <div className="mb-12 text-center md:mb-16">
-        <div className="mb-5 flex items-center justify-center gap-4">
-          <span className="gold-line" />
-          <span className="section-label">The Experience</span>
-          <span className="gold-line rotate-180" />
-        </div>
+  <section className="section-pad border-t border-[rgba(225,6,0,0.12)] bg-white" aria-labelledby="why-heading">
+    <div className="page-wrap">
+      <div className="mb-16 text-center md:mb-20">
+        <p className="section-label mb-5">Why Sprectex AI</p>
         <h2 id="why-heading" className="section-title">
-          Why <span className="text-gold">AI MIRROR</span>
+          Enterprise try-on, <span className="text-gold">ready to deploy</span>
         </h2>
-        <p className="section-subtitle mx-auto mt-4 max-w-lg">
-          A powerful fusion of technology and tailoring — built for women who demand more from fashion.
+        <p className="section-subtitle mx-auto mt-6 max-w-2xl">
+          One product for online stores and physical retail. Clothing stays with the brand. Sprectex AI provides the try-on experience.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
         {features.map(({ icon: Icon, title, desc }) => (
-          <article
-            key={title}
-            className="border border-white/[0.08] bg-obsidian-card p-7 md:p-8"
-          >
-            <div className="mb-5 flex h-11 w-11 items-center justify-center border border-gold/30 bg-gold/10 text-gold">
-              <Icon size={20} strokeWidth={1.75} />
+          <article key={title} className="premium-card bg-[#fff8f8] p-8 md:p-12">
+            <div className="mb-7 flex h-12 w-12 items-center justify-center border border-gold/30 bg-gold/10 text-gold">
+              <Icon size={22} strokeWidth={1.75} />
             </div>
-            <h3 className="text-base font-semibold text-zinc-100">{title}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-zinc-400">{desc}</p>
+            <h3 className="text-xl font-semibold text-[#1a1214]">{title}</h3>
+            <p className="mt-4 text-base leading-relaxed text-[#5c4a4e]">{desc}</p>
           </article>
         ))}
       </div>
